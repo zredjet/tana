@@ -17,7 +17,7 @@ var (
 )
 
 // cursorModel は、書かれたものから、カーソル位置の問い合わせへの応答を作る（最後の位置の指定から、文字の幅だけ進める）。
-// 自動改行が付いていて右端を越えたら、次の行に移る。join が true なら、位置を指定し直しても a と b を 1 つにまとめる端末にする。
+// 自動改行が付いていて右端を越えたら、次の行に移る。join が true なら、位置を再指定しても a と b を 1 つにまとめる端末にする。
 func cursorModel(cols int, join map[string]bool) func(string) (string, bool) {
 	wrap := false
 	return func(w string) (string, bool) {
@@ -33,7 +33,7 @@ func cursorModel(cols int, join map[string]bool) func(string) (string, bool) {
 		col, _ := strconv.Atoi(w[last[4]:last[5]])
 		text := csiPattern.ReplaceAllString(w[last[1]:], "")
 		col += textwidth.Width(text)
-		// 位置を指定し直しても結合する端末: 直前の欄の文字と b をまとめ、b の幅だけ戻る。
+		// 位置を再指定しても結合する端末: 直前の欄の文字と b をまとめ、b の幅だけ戻る。
 		if len(m) >= 2 {
 			prev := csiPattern.ReplaceAllString(w[m[len(m)-2][1]:last[0]], "")
 			if join[prev+"|"+text] {
@@ -87,7 +87,7 @@ func TestRunModes(t *testing.T) {
 	}
 }
 
-// TestRunModesNoDECRQM は、-decrqm=false で DECRQM を送らないことを確かめる（Terminal.app は問い合わせを文字として表示する）。
+// TestRunModesNoDECRQM は、-decrqm=false で DECRQM を送らないことを確認する（Terminal.app は問い合わせを文字として表示する）。
 func TestRunModesNoDECRQM(t *testing.T) {
 	t.Parallel()
 	f := newFake(cursorModel(80, nil))
@@ -105,7 +105,7 @@ func TestRunModesNoDECRQM(t *testing.T) {
 	}
 }
 
-// TestRunModesNoResponse は、カーソル位置の問い合わせに応答しない端末でも、止まらずに誤りを記録することを確かめる。
+// TestRunModesNoResponse は、カーソル位置の問い合わせに応答しない端末でも、止まらずに誤りを記録することを確認する。
 func TestRunModesNoResponse(t *testing.T) {
 	t.Parallel()
 	f := newFake(func(string) (string, bool) { return "", false })
@@ -124,7 +124,7 @@ func TestRunModesNoResponse(t *testing.T) {
 }
 
 // TestJoinCasesCanJoin は、VT7 の組が、続けて書くと 1 つの書記素クラスタになること（比較用の ascii を除く）と、
-// 端末に出してよい通常の文字であることを確かめる（screen が位置を指定し直すのは、この場合）。
+// 端末に出してよい通常の文字であることを確認する（screen が位置を再指定するのは、この場合）。
 func TestJoinCasesCanJoin(t *testing.T) {
 	t.Parallel()
 	for _, jc := range joinCases {
@@ -141,7 +141,7 @@ func TestJoinCasesCanJoin(t *testing.T) {
 	}
 }
 
-// TestRunModesTooFewRows は、結合の確かめの行が収まらない端末では、測らずに理由を返すことを確かめる
+// TestRunModesTooFewRows は、結合の確認の行が収まらない端末では、測らずに理由を返すことを確認する
 // （画面の外の行は端末が最後の行に収めるので、行が重なって結果を誤る）。
 func TestRunModesTooFewRows(t *testing.T) {
 	t.Parallel()

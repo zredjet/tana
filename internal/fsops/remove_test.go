@@ -53,7 +53,7 @@ func checkMarkers(t *testing.T, root string) {
 }
 
 // TestDeleteKeepsLinkTargets は、シンボリックリンク・ジャンクションを含むツリーを完全削除しても、
-// リンクの先の目印ファイルが残ることを確かめる（§18.4 の I4）。
+// リンクの先の目印ファイルが残ることを確認する（§18.4 の I4）。
 func TestDeleteKeepsLinkTargets(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct {
@@ -86,7 +86,7 @@ func TestDeleteKeepsLinkTargets(t *testing.T) {
 	}
 }
 
-// TestDeleteTopLevelLinks は、トップレベルのリンクを完全削除すると、リンク自体だけが消えることを確かめる（§14.2）。
+// TestDeleteTopLevelLinks は、トップレベルのリンクを完全削除すると、リンク自体だけが消えることを確認する（§14.2）。
 func TestDeleteTopLevelLinks(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct {
@@ -131,7 +131,7 @@ func replaceWithLink(t *testing.T, root, dir string) {
 }
 
 // TestDeleteDirReplacedByLinkBeforeEnter は、完全削除の走査で、フォルダと判定した後・入り込む前に
-// そのフォルダをリンクへ置き換えても、リンクの先に入り込まないことを確かめる（§18.4 の I4、§13.1）。
+// そのフォルダをリンクへ置き換えても、リンクの先に入り込まないことを確認する（§18.4 の I4、§13.1）。
 func TestDeleteDirReplacedByLinkBeforeEnter(t *testing.T) {
 	t.Parallel()
 	for _, target := range []string{"tree/sub", "tree"} {
@@ -167,7 +167,7 @@ func TestDeleteDirReplacedByLinkBeforeEnter(t *testing.T) {
 	}
 }
 
-// TestDeleteDirReplacedByFileBeforeRemove は、削除の直前にフォルダをファイルに置き換えても、そのファイルが消えないことを確かめる（§18.4、§13.2）。
+// TestDeleteDirReplacedByFileBeforeRemove は、削除の直前にフォルダをファイルに置き換えても、そのファイルが消えないことを確認する（§18.4、§13.2）。
 func TestDeleteDirReplacedByFileBeforeRemove(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -198,7 +198,7 @@ func hasKind(it ItemResult, kind Kind) bool {
 	return slices.ContainsFunc(it.Details, func(e EntryResult) bool { return e.Err != nil && e.Err.Kind == kind })
 }
 
-// TestDeleteTree は、ツリーの完全削除（§13.2）を確かめる。長いパス、Win32 の正規化で変わる名前、日本語の名前を含む。
+// TestDeleteTree は、ツリーの完全削除（§13.2）を確認する。長いパス、Win32 の正規化で変わる名前、日本語の名前を含む。
 func TestDeleteTree(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -231,7 +231,7 @@ func TestDeleteTree(t *testing.T) {
 	}
 }
 
-// TestDeleteSpecial は、FIFO などの特殊なファイルをエントリ自体だけ削除することを確かめる（Unix）。
+// TestDeleteSpecial は、FIFO などの特殊なファイルをエントリ自体だけ削除することを確認する（Unix）。
 func TestDeleteSpecial(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -247,9 +247,9 @@ func TestDeleteSpecial(t *testing.T) {
 	}
 }
 
-// TestDeleteReadOnly は、読み取り専用のエントリを含むツリーの完全削除を確かめる（§13.2、§18.4「読み取り専用」）。
+// TestDeleteReadOnly は、読み取り専用のエントリを含むツリーの完全削除を確認する（§13.2、§18.4「読み取り専用」）。
 // Windows: 読み取り専用のファイルは属性を外さず KindReadOnly で残り、読み取り専用のフォルダは属性を外して削除する。
-// macOS: ロック（UF_IMMUTABLE）のファイルは KindReadOnly で残る。Unix: 書き込み権限のないフォルダの中身は KindPermission で残る。
+// macOS: ロック（UF_IMMUTABLE）のファイルは KindReadOnly で残る。Unix: 書き込み権限のないフォルダの内容は KindPermission で残る。
 func TestDeleteReadOnly(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -289,7 +289,7 @@ func TestDeleteReadOnly(t *testing.T) {
 	}
 }
 
-// TestDeleteLocked は、使用中のファイルを含むツリーの削除で、その項目が KindLocked になり、ほかは削除されることを確かめる（Windows）。
+// TestDeleteLocked は、使用中のファイルを含むツリーの削除で、その項目が KindLocked になり、ほかは削除されることを確認する（Windows）。
 func TestDeleteLocked(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -310,7 +310,7 @@ func TestDeleteLocked(t *testing.T) {
 	}
 }
 
-// TestDeleteCancel は、削除中のキャンセルで、そこで止まり、処理中の項目が Partial、残りが Skipped（KindCanceled）になることを確かめる（§16）。
+// TestDeleteCancel は、削除中のキャンセルで、そこで止まり、処理中の項目が Partial、残りが Skipped（KindCanceled）になることを確認する（§16）。
 func TestDeleteCancel(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -347,7 +347,7 @@ func TestDeleteCancel(t *testing.T) {
 	}
 }
 
-// TestDeleteSourceGone は、計画後に消えた項目が Failed（KindNotFound）になることを確かめる（§7.3）。
+// TestDeleteSourceGone は、計画後に消えた項目が Failed（KindNotFound）になることを確認する（§7.3）。
 func TestDeleteSourceGone(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -365,7 +365,7 @@ func TestDeleteSourceGone(t *testing.T) {
 	}
 }
 
-// TestDeleteVanishedEntries は、列挙の後に消えたエントリを失敗にしないことを確かめる（消すものがない。§6.3）。
+// TestDeleteVanishedEntries は、列挙の後に消えたエントリを失敗にしないことを確認する（消すものがない。§6.3）。
 func TestDeleteVanishedEntries(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -391,8 +391,8 @@ func TestDeleteVanishedEntries(t *testing.T) {
 	}
 }
 
-// TestDeleteTopLevelMovedAway は、完全削除で、確かめた後にトップレベルの項目が別の場所へ移されたら（フックで注入）、
-// 何も削除していないので Done にせず、Failed（KindNotFound）にすることを確かめる（§7.3。報告を実際の状態と合わせる）。
+// TestDeleteTopLevelMovedAway は、完全削除で、確認した後にトップレベルの項目が別の場所へ移されたら（フックで注入）、
+// 何も削除していないので Done にせず、Failed（KindNotFound）にすることを確認する（§7.3。報告を実際の状態と合わせる）。
 func TestDeleteTopLevelMovedAway(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -428,8 +428,8 @@ func TestDeleteTopLevelMovedAway(t *testing.T) {
 	wantFiles(t, root, map[string]string{"dir-moved/sub/b": "b", "f.txt-moved": "f"})
 }
 
-// TestRemoveErrNameForm は、削除が「見つからない」を返したのに、調べ直すと同じエントリがある場合（macOS の exFAT の NFC の名前。V17）を
-// KindNameForm にし、別のエントリがある場合や本当に消えた場合と区別することを確かめる（§8.5）。
+// TestRemoveErrNameForm は、削除が「見つからない」を返したのに、再確認すると同じエントリがある場合（macOS の exFAT の NFC の名前。V17）を
+// KindNameForm にし、別のエントリがある場合や本当に消えた場合と区別することを確認する（§8.5）。
 func TestRemoveErrNameForm(t *testing.T) {
 	t.Parallel()
 	e := dirEntry{name: "x", info: EntryInfo{Type: TypeFile}, id: fileID{method: idMethodDevIno, vol: 1, id: [16]byte{7}}}

@@ -10,9 +10,9 @@ import (
 
 // openSourceSys は、コピー元のファイル s を開く（§10.1 の手順 1）。
 // O_NOFOLLOW|O_NONBLOCK で開き（FIFO に置き換えられていても open で止まらないため）、fstat で通常のファイルであることと、
-// fileID が走査時の want と一致することを確かめる。違えば KindSourceChanged の *OpError を返す。
+// fileID が走査時の want と一致することを確認する。違えば KindSourceChanged の *OpError を返す。
 // 開いたファイルの fstat で、大きさ・更新日時・パーミッションを記録する（extra は含めない）。
-// 検証（§10.4）で一時ファイルを読み直すときにも使う。
+// 検証（§10.4）で一時ファイルを再読み込みするときにも使う。
 func openSourceSys(s string, want fileID) (*os.File, srcMeta, error) {
 	return openRegularAt(unix.AT_FDCWD, s, want)
 }

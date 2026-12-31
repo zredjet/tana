@@ -46,7 +46,7 @@ func readHeadSys(s string, max int) (Head, error) {
 	return Head{Data: buf[:n], Size: st.Size}, nil
 }
 
-// checkHeadStat は、st が通常のファイルでなければエラーを、中身が手元になければ NotLocal を返す（done が真）。
+// checkHeadStat は、st が通常のファイルでなければエラーを、内容がローカルになければ NotLocal を返す（done が真）。
 func checkHeadStat(s string, st *unix.Stat_t) (h Head, done bool, err error) {
 	switch {
 	case st.Mode&unix.S_IFMT != unix.S_IFREG:

@@ -54,9 +54,9 @@ func TestEntryTypeFromAttrs(t *testing.T) {
 }
 
 // TestLstatEntryWOF は、compact /exe で透過圧縮（WOF）したファイルが TypeFile になり、
-// サイズが元のサイズのままであることを確かめる（SPEC §14.1）。
+// サイズが元のサイズのままであることを確認する（SPEC §14.1）。
 // WOF のフィルタが動いている通常の状態では、属性に FILE_ATTRIBUTE_REPARSE_POINT が現れない（2026-09-23 の CI で確認）。
-// 現れる場合は、タグが WOF でなければ TypeSpecial になるので、同じ確認でタグの扱いも確かめられる。
+// 現れる場合は、タグが WOF でなければ TypeSpecial になるので、同じ確認でタグの扱いも確認できる。
 func TestLstatEntryWOF(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

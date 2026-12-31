@@ -13,7 +13,7 @@ type Class uint8
 const (
 	// Normal は通常の文字。そのまま表示する。
 	Normal Class = iota
-	// Forbidden は端末に出してはいけない文字（制御文字、双方向の制御文字と方向の印、行区切り・段落区切り）。? で表示する。
+	// Forbidden は端末に出してはいけない文字（制御文字、双方向の制御文字と方向マーク、行区切り・段落区切り）。? で表示する。
 	Forbidden
 	// InvalidByte は不正な UTF-8 のバイト（1 バイトずつ）。? で表示する。
 	InvalidByte
@@ -91,7 +91,7 @@ func forbidden(r rune) bool {
 		return true
 	case 0x202a <= r && r <= 0x202e, 0x2066 <= r && r <= 0x2069: // 双方向の制御文字
 		return true
-	case r == 0x200e, r == 0x200f, r == 0x061c: // 方向の印
+	case r == 0x200e, r == 0x200f, r == 0x061c: // 方向マーク
 		return true
 	case r == 0x2028, r == 0x2029: // 行区切り・段落区切り
 		return true
@@ -193,8 +193,8 @@ func classify(text string) Cluster {
 		class, display = Unstable, b.String()
 	}
 	if class == Unstable {
-		// 規則を当てた後の形が、さらに規則に当たることがある（例: 0 U+20E3 U+FE0F は、VS16 を除くと 0 U+20E3 になり、キーキャップの規則で 0 になる）。
-		// 当てるたびに短くなるので、通常の文字になるまで当てる。幅は、その形を分類したときに数えたものを使う。
+		// 規則を適用した後の形が、さらに規則に当たることがある（例: 0 U+20E3 U+FE0F は、VS16 を除くと 0 U+20E3 になり、キーキャップの規則で 0 になる）。
+		// 適用するたびに短くなるので、通常の文字になるまで適用する。幅は、その形を分類したときに数えたものを使う。
 		d := classify(display)
 		if d.Class != Normal && d.Class != Unstable {
 			return replaced(text, Invisible)

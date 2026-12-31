@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// checkTrashed は、src がごみ箱の trashed に入ったことを確かめる（§18.4「ごみ箱」。macOS: TrashedPath）。
+// checkTrashed は、src がごみ箱の trashed に入ったことを確認する（§18.4「ごみ箱」。macOS: TrashedPath）。
 func checkTrashed(t *testing.T, src, trashed string, info EntryInfo) {
 	t.Helper()
 	if trashed == "" {

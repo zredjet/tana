@@ -9,7 +9,7 @@ import (
 
 // 重ねる部品の配置と描き方（filer §4 の「UI の骨格」。G4・G8）。
 // 配置（どこに、どの大きさで）は役割ごとの表 drawers で決め、描き方は与えられた領域の中だけに描く。
-// 後の版で、同じ部品をパネル（寄せる領域）に置くときは、配置を足すだけで、描き方は変えない。
+// 後のバージョンで、同じ部品をパネル（寄せる領域）に置くときは、配置を追加するだけで、描き方は変えない。
 
 // placement は、重ねる部品の置き場所。
 type placement int
@@ -22,7 +22,7 @@ const (
 
 // frame は、1 回の描画で、描き方に渡す情報と、描き方から集めるもの。
 type frame struct {
-	focused bool // 道筋の一番内側の部品。本物のカーソル（IME）は、これだけが置く（G8）
+	focused bool // 経路の一番内側の部品。本物のカーソル（IME）は、これだけが置く（G8）
 	rows    int  // 描いた一覧の行数（ページ単位の移動に使う。app.SetListRows に渡す）。一覧がなければ 0
 }
 
@@ -55,7 +55,7 @@ func fixed(w, h int) func(*Filer, *screen.Screen, app.View) (int, int) {
 	return func(*Filer, *screen.Screen, app.View) (int, int) { return w, h }
 }
 
-// drawers は、重ねる部品の役割ごとの配置と描き方。テストで、すべての役割（作業場とペインを除く）にあることを確かめる。
+// drawers は、重ねる部品の役割ごとの配置と描き方。テストで、すべての役割（ワークスペースとペインを除く）にあることを確認する。
 var drawers = map[app.Role]drawer{
 	app.RoleHelp:      {placeDialog, func(*Filer, *screen.Screen, app.View) (int, int) { return 76, len(keymap.HelpRows) + 2 }, (*Filer).drawHelp},
 	app.RolePath:      {placeDialog, fixed(76, 3), (*Filer).drawPathInput},
@@ -84,7 +84,7 @@ func (f *Filer) region(s *screen.Screen, d drawer, v app.View) screen.Region {
 	return dialogRegion(s, w, h)
 }
 
-// drawModals は、作業場の上に重ねた部品を、下から順に描く。一番上の部品が、道筋の一番内側（v0.1 の重ねる部品は子を持たない）。
+// drawModals は、ワークスペースの上に重ねた部品を、下から順に描く。一番上の部品が、経路の一番内側（v0.1 の重ねる部品は子を持たない）。
 func (f *Filer) drawModals(s *screen.Screen) {
 	views := f.app.Modals()
 	for i, v := range views {

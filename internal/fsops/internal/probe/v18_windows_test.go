@@ -68,7 +68,7 @@ type comObj struct{ vtbl *[32]uintptr }
 
 // call は、COM のメソッド method を呼ぶ。args には uintptr にしたポインタを渡してよい。
 // go:uintptrescapes により、それらが指すものはヒープに置かれ、呼び出しの間は保たれる（syscall.SyscallN を直接呼ぶ場合と同じ扱い）。
-// これがないと、スタックに置かれたもの（進捗通知の受け取り口など）を COM が使っている間に、
+// これがないと、スタックに置かれたもの（進捗通知のシンクなど）を COM が使っている間に、
 // Go のコールバックでゴルーチンのスタックが伸びて移り、COM が古い場所を指し続ける。
 //
 //go:uintptrescapes
@@ -172,7 +172,7 @@ func ifoTrash(path string, init coInit, abortIfNotRecycle bool) string {
 	return ifoTrashFlags(path, init, abortIfNotRecycle, defaultIFileOperationFlagsSet|fofxRecycleOnDelete)
 }
 
-// ifoTrashFlags は ifoTrash の、SetOperationFlags に渡すフラグを指定できる版。
+// ifoTrashFlags は ifoTrash の、SetOperationFlags に渡すフラグを指定できるバージョン。
 func ifoTrashFlags(path string, init coInit, abortIfNotRecycle bool, flags uint32) string {
 	sinkMu.Lock()
 	defer sinkMu.Unlock()

@@ -10,14 +10,14 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// macOS の exFAT・FAT32 の AppleDouble ファイル（`._名前`）と、§15 で保持する com.apple.quarantine（総点検の穴 12、V22、§8.5）。
+// macOS の exFAT・FAT32 の AppleDouble ファイル（`._名前`）と、§15 で保持する com.apple.quarantine（総点検の指摘 12、V22、§8.5）。
 // FAT 系のボリュームでは、拡張属性は `._名前` に保存され、列挙にはそれも通常のファイルとして現れる。OS は名前の変更・削除で
 // `._名前` を `名前` と一緒に移す・消す。fsops は `名前` があるときの `._名前` を付属として扱い、独立した項目にしない。
-// コピー元・移動元が FAT 系のボリュームにあっても、各操作の後に com.apple.quarantine が残り、付属がファイルとして増えないことを確かめる。
+// コピー元・移動元が FAT 系のボリュームにあっても、各操作の後に com.apple.quarantine が残り、付属がファイルとして増えないことを確認する。
 // `名前` のない `._名前`（孤立したもの）は通常のファイルとして扱う。
 
 // TestAppleDoubleQuarantineOtherVolumes は、exFAT・FAT32 の中のファイル（拡張属性つき）のコピー・移動の後に、
-// 移動先・コピー先のファイルに com.apple.quarantine が残ることを確かめる（§15）。
+// 移動先・コピー先のファイルに com.apple.quarantine が残ることを確認する（§15）。
 func TestAppleDoubleQuarantineOtherVolumes(t *testing.T) {
 	t.Parallel()
 	const q = "0081;6500a000;Safari;"
@@ -33,7 +33,7 @@ func TestAppleDoubleQuarantineOtherVolumes(t *testing.T) {
 		}
 		t.Logf("src/m = %+q", testfs.ListNames(t, filepath.Join(root, "src", "m")))
 	}
-	// check は、dir/dl.txt と dir/plain.txt の内容と、dl.txt の com.apple.quarantine を確かめる。
+	// check は、dir/dl.txt と dir/plain.txt の内容と、dl.txt の com.apple.quarantine を確認する。
 	check := func(t *testing.T, dir string) {
 		t.Helper()
 		t.Logf("%s = %+q", dir, testfs.ListNames(t, dir))

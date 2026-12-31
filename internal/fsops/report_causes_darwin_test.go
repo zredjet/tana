@@ -10,7 +10,7 @@ import (
 )
 
 // TestDeleteInLockedFolder は、macOS でロック（uchg）されたフォルダの中のファイルが削除できないとき、原因は親のロックなので
-// 「権限がありません」ではなく KindReadOnly と報告することを確かめる（§17。ReadOnly は macOS のロックを含む）。
+// 「権限がありません」ではなく KindReadOnly と報告することを確認する（§17。ReadOnly は macOS のロックを含む）。
 func TestDeleteInLockedFolder(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

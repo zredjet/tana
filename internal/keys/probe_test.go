@@ -164,7 +164,7 @@ func expectedEvents(id, file string) []string {
 	return []string{"?unknown step " + id}
 }
 
-// TestProbeRecordings は、フェーズ12の 4 端末の keys の記録を、届いた時刻のとおりに渡して、期待するイベントになることを確かめる（tui §5）。
+// TestProbeRecordings は、フェーズ12の 4 端末の keys の記録を、届いた時刻のとおりに渡して、期待するイベントになることを確認する（tui §5）。
 // イベントの元の入力をつなぐと、記録と一致する（T3）。解釈できない入力は一覧にしてログに出す。
 func TestProbeRecordings(t *testing.T) {
 	t.Parallel()

@@ -7,7 +7,7 @@ import (
 	"github.com/zredjet/tana/internal/keys"
 )
 
-// ModPolicy は、修飾キーの一致の仕方。今の割り当ての振る舞いを、キーごとにそのまま写す（filer §4）。
+// ModPolicy は、修飾キーの一致の仕方。今の割り当ての振る舞いを、キーごとにそのまま反映する（filer §4）。
 type ModPolicy int
 
 const (
@@ -24,7 +24,7 @@ type Spec struct {
 	Policy ModPolicy
 }
 
-// Chord は、続けて押すキーの並び（例: g のあとに g）。v0.1 の表は、どれも 1 つのキー（filer §4。後の版で並びを使う）。
+// Chord は、続けて押すキーの並び（例: g のあとに g）。v0.1 の表は、どれも 1 つのキー（filer §4。後のバージョンで並びを使う）。
 type Chord []Spec
 
 // Match は、キーのイベント ev が s に当たるかを返す。貼り付けなど、キー以外のイベントには当たらない。

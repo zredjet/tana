@@ -92,14 +92,14 @@ func (c *deleteComp) commands() commandTable {
 	}
 }
 
-// trashUnavailable は、ごみ箱が使えないと確かめられた理由かを返す。完全削除を勧めるのはこの理由のときだけ
-// （確かめられなかった理由では、ごみ箱が使えるかもしれない項目を、取り消せない操作に誘導しない。fsops §12.1）。
+// trashUnavailable は、ごみ箱が使えないと確認できた理由かを返す。完全削除を勧めるのはこの理由のときだけ
+// （確認できなかった理由では、ごみ箱が使えるかもしれない項目を、取り消せない操作に誘導しない。fsops §12.1）。
 func trashUnavailable(err *fsops.OpError) bool {
 	return err != nil && err.Kind == fsops.KindTrashUnavailable
 }
 
 // untrashable は、ごみ箱に入らなかった項目（Outcome が失敗で、Kind が KindTrashUnavailable のもの）のパスを返す（filer §8.5）。
-// Kind だけで選ばない。「ごみ箱に入ったか確かめられない」は Kind が同じでも元の場所から消えているので、完全削除を勧めない。
+// Kind だけで選ばない。「ごみ箱に入ったか確認できない」は Kind が同じでも元の場所から消えているので、完全削除を勧めない。
 func untrashable(res *fsops.Result) []string {
 	var out []string
 	for _, it := range res.Items {

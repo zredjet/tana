@@ -4,8 +4,8 @@ import "github.com/zredjet/tana/internal/screen"
 
 // 配置の補助（filer §4 の「UI の骨格」。G13）。画面ごとに座標の式を書かずに、ここの形で分ける。
 
-// dock は、領域を、端に寄せる領域と、残りに分ける（作業場の配置）。
-// 後の版でパネル（サイドバー、下段）を足すときは、寄せる領域を 1 つ足すだけで、ほかの配置の式は変えない。
+// dock は、領域を、端に寄せる領域と、残りに分ける（ワークスペースの配置）。
+// 後のバージョンでパネル（サイドバー、下段）を追加するときは、寄せる領域を 1 つ追加するだけで、ほかの配置の式は変えない。
 type dock struct {
 	rest screen.Region // まだ割り当てていない領域
 }
@@ -52,7 +52,7 @@ func ratioWidths(total int, ratios ...int) []int {
 	return out
 }
 
-// flex は、rowColumns で、残りの幅を使う欄の印。
+// flex は、rowColumns で、残りの幅を使う欄のフラグ。
 const flex = -1
 
 // rowColumns は、左端 x から幅 total の中に、幅 widths の欄を gap 桁ずつあけて並べ、各欄の左端と幅を返す。

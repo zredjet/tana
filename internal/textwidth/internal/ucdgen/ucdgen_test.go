@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// copyUCD は、textwidth の ucd のファイルを一時フォルダに写す。
+// copyUCD は、textwidth の ucd のファイルを一時フォルダにコピーする。
 func copyUCD(t *testing.T) string {
 	t.Helper()
 	dir, err := filepath.EvalSymlinks(t.TempDir())
@@ -53,7 +53,7 @@ func TestGenerate(t *testing.T) {
 	}
 }
 
-// TestGenerateCRLF は、改行が CRLF の UCD のファイル（Windows のチェックアウト）から、LF のものと同じ表を作ることを確かめる。
+// TestGenerateCRLF は、改行が CRLF の UCD のファイル（Windows のチェックアウト）から、LF のものと同じ表を作ることを確認する。
 func TestGenerateCRLF(t *testing.T) {
 	t.Parallel()
 	dir := copyUCD(t)

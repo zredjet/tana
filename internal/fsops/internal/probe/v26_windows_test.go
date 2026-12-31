@@ -20,9 +20,9 @@ func lastNtStatus() uint32 {
 	return uint32(r)
 }
 
-// TestV26 は、ほかのハンドルが開いたまま削除の印を付けられた（削除待ちの）ファイルに対する操作が、どのエラーと NT ステータスを返すかを記録する
+// TestV26 は、ほかのハンドルが開いたまま削除マークを付けられた（削除待ちの）ファイルに対する操作が、どのエラーと NT ステータスを返すかを記録する
 // （V26。削除待ちを「権限がありません」「空ではありません」と報告しないために、STATUS_DELETE_PENDING（0xC0000056）で見分けられるか）。
-// 削除の印は、exFAT・FAT32 で使われる従来の方式（FileDispositionInfo）で付ける。
+// 削除マークは、exFAT・FAT32 で使われる従来の方式（FileDispositionInfo）で付ける。
 func TestV26(t *testing.T) {
 	logWindowsVersion(t, "V26")
 	// 最初の呼び出しで DLL を読み込むと、その処理で NT ステータスが上書きされうるので、先に読み込んでおく。

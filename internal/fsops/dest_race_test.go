@@ -10,10 +10,10 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// 書き込み先のフォルダを、確かめた（または作った）後にリンク（Windows ではジャンクション）へ置き換える注入（総点検の穴 4）。
-// 書き込み・移動がリンクの先に入らないことを確かめる。注入の時点は 2 つ。
-//   - open: 書き込み先のフォルダを開いて確かめる直前（beforeOpenDest）。開いて確かめる段階で見つけ、そのフォルダには何も書かない。
-//   - enter: 開いた後、中身を処理する直前（beforeEnterDir）。Unix では、書き込みは開いたフォルダ（別名に移された元のフォルダ）に入る。
+// 書き込み先のフォルダを、確認した（または作った）後にリンク（Windows ではジャンクション）へ置き換える注入（総点検の指摘 4）。
+// 書き込み・移動がリンクの先に入らないことを確認する。注入の時点は 2 つ。
+//   - open: 書き込み先のフォルダを開いて確認する直前（beforeOpenDest）。開いて確認する段階で見つけ、そのフォルダには何も書かない。
+//   - enter: 開いた後、内容を処理する直前（beforeEnterDir）。Unix では、書き込みは開いたフォルダ（別名に移された元のフォルダ）に入る。
 //     Windows では、開いている間はフォルダの名前を変えられないので、置き換え自体ができない。
 
 // replaceDir は、dir を dir-moved に移し、dir に outside へのリンクを置く。移せなければ（Windows でハンドルを開いている間など）偽を返す。
@@ -55,7 +55,7 @@ func destRaceHooks(t *testing.T, when, root, src, dst string, replaced *bool) *t
 	}}
 }
 
-// noWriteThroughLink は、リンクの先（outside）に何も書かれていないことを確かめる。
+// noWriteThroughLink は、リンクの先（outside）に何も書かれていないことを確認する。
 func noWriteThroughLink(t *testing.T, root string, before testfs.Snapshot) {
 	t.Helper()
 	if d := testfs.Diff(before, testfs.Take(t, filepath.Join(root, "outside"))); d != nil {
@@ -64,7 +64,7 @@ func noWriteThroughLink(t *testing.T, root string, before testfs.Snapshot) {
 	checkMarkers(t, root)
 }
 
-// inOneOf は、rel のファイルが、dirs のどれか 1 か所にだけ、内容 want で存在することを確かめる（なくならず、増えもしない）。
+// inOneOf は、rel のファイルが、dirs のどれか 1 か所にだけ、内容 want で存在することを確認する（なくならず、増えもしない）。
 func inOneOf(t *testing.T, rel, want string, dirs ...string) {
 	t.Helper()
 	n := 0
@@ -82,7 +82,7 @@ func inOneOf(t *testing.T, rel, want string, dirs ...string) {
 	}
 }
 
-// TestCopyMergeDestReplacedAfterCheck は、コピーのマージで、マージ先を照合した後にリンクへ置き換えても、リンクの先に書かないことを確かめる。
+// TestCopyMergeDestReplacedAfterCheck は、コピーのマージで、マージ先を照合した後にリンクへ置き換えても、リンクの先に書かないことを確認する。
 func TestCopyMergeDestReplacedAfterCheck(t *testing.T) {
 	t.Parallel()
 	for _, when := range []string{"open", "enter"} {
@@ -106,7 +106,7 @@ func TestCopyMergeDestReplacedAfterCheck(t *testing.T) {
 	}
 }
 
-// TestCopyCreatedDestReplacedAfterMkdir は、コピーで作ったフォルダを、作った後にリンクへ置き換えても、リンクの先に書かないことを確かめる。
+// TestCopyCreatedDestReplacedAfterMkdir は、コピーで作ったフォルダを、作った後にリンクへ置き換えても、リンクの先に書かないことを確認する。
 func TestCopyCreatedDestReplacedAfterMkdir(t *testing.T) {
 	t.Parallel()
 	for _, when := range []string{"open", "enter"} {
@@ -130,7 +130,7 @@ func TestCopyCreatedDestReplacedAfterMkdir(t *testing.T) {
 }
 
 // TestMoveMergeDestReplacedAfterCheck は、同一ボリュームのマージ移動で、マージ先を照合した後にリンクへ置き換えても、
-// リンクの先へ移動せず、ファイルがなくならない（移動元か、確かめた元のマージ先のどちらかにある）ことを確かめる。
+// リンクの先へ移動せず、ファイルがなくならない（移動元か、確認した元のマージ先のどちらかにある）ことを確認する。
 func TestMoveMergeDestReplacedAfterCheck(t *testing.T) {
 	t.Parallel()
 	for _, when := range []string{"open", "enter"} {

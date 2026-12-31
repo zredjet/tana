@@ -13,8 +13,8 @@ import (
 // fatMaxFile は、FAT 系のファイルシステムのファイルの大きさの上限（§10.6）。
 const fatMaxFile = 1<<32 - 1
 
-// TestFileSizeLimit は、ファイルシステムの種類からファイルの大きさの上限を決めることを確かめる（§10.6）。
-// パス（計画用）と、確かめて開いたフォルダ（実行用）の両方で調べる。
+// TestFileSizeLimit は、ファイルシステムの種類からファイルの大きさの上限を決めることを確認する（§10.6）。
+// パス（計画用）と、確認して開いたフォルダ（実行用）の両方で調べる。
 func TestFileSizeLimit(t *testing.T) {
 	t.Parallel()
 	check := func(t *testing.T, dir string, want int64) {
@@ -54,7 +54,7 @@ func tooLargeTree(t *testing.T, root string, big bool) []string {
 	return []string{filepath.Join(root, "src", "big.bin"), filepath.Join(root, "src", "small.txt"), filepath.Join(root, "src", "dir")}
 }
 
-// checkTooLargeResult は、tooLargeTree のコピー・移動の結果を確かめる（§10.6）。上限を超えるファイルだけが KindFileTooLarge で失敗し、
+// checkTooLargeResult は、tooLargeTree のコピー・移動の結果を確認する（§10.6）。上限を超えるファイルだけが KindFileTooLarge で失敗し、
 // 残りは続き（§7.2 の打ち切りをしない）、一時ファイルを残さず、移動では失敗したファイルが移動元に残る（I2）。
 func checkTooLargeResult(t *testing.T, root, dest string, res *Result) {
 	t.Helper()
@@ -86,7 +86,7 @@ func checkTooLargeResult(t *testing.T, root, dest string, res *Result) {
 	noTempFiles(t, dest)
 }
 
-// TestCopyFileTooLarge は、実行時の上限（フックで 10 バイトにしたもの）を超えるファイルを、書かずに KindFileTooLarge で失敗にすることを確かめる（§10.6）。
+// TestCopyFileTooLarge は、実行時の上限（フックで 10 バイトにしたもの）を超えるファイルを、書かずに KindFileTooLarge で失敗にすることを確認する（§10.6）。
 func TestCopyFileTooLarge(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -98,7 +98,7 @@ func TestCopyFileTooLarge(t *testing.T) {
 	checkTooLargeResult(t, root, dest, res)
 }
 
-// TestMoveFileTooLarge は、ボリュームをまたぐ移動で、上限を超えるファイルを移動元に残すことを確かめる（§10.6、I2）。
+// TestMoveFileTooLarge は、ボリュームをまたぐ移動で、上限を超えるファイルを移動元に残すことを確認する（§10.6、I2）。
 func TestMoveFileTooLarge(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -112,7 +112,7 @@ func TestMoveFileTooLarge(t *testing.T) {
 	}
 }
 
-// TestCopyFileTooLargeGrows は、コピー中にコピー元が大きくなって上限を超えたときの容量不足を、KindFileTooLarge にすることを確かめる（§10.6）。
+// TestCopyFileTooLargeGrows は、コピー中にコピー元が大きくなって上限を超えたときの容量不足を、KindFileTooLarge にすることを確認する（§10.6）。
 // 上限を超えていなければ、今までどおり KindNoSpace で残りを Skipped にする（§7.2）。
 func TestCopyFileTooLargeGrows(t *testing.T) {
 	t.Parallel()
@@ -162,7 +162,7 @@ func TestCopyFileTooLargeGrows(t *testing.T) {
 }
 
 // TestFileTooLargeFAT32 は、FAT32 のボリュームへ、上限を超える大きさのファイル（穴だけのファイル）をコピー・移動すると、
-// 計画が警告し、実行は書かずにそのファイルだけを KindFileTooLarge で失敗にすることを確かめる（§6.4、§10.6、V24）。
+// 計画が警告し、実行は書かずにそのファイルだけを KindFileTooLarge で失敗にすることを確認する（§6.4、§10.6、V24）。
 func TestFileTooLargeFAT32(t *testing.T) {
 	t.Parallel()
 	for _, op := range []OpKind{OpCopy, OpMove} {

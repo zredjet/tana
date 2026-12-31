@@ -58,7 +58,7 @@ func trashItem(t *testing.T, helper, path string) (trashed, errText string) {
 }
 
 // TestV5 は、trashItemAtURL が CI 上で成功するか、返されたパスを Lstat できるかを記録する（SPEC §20 V5、§12.3）。
-// シンボリックリンクをごみ箱へ送ったときに、リンク先が残ることも確かめる（I4）。FSOPS_TEST_TRASH=1 のときだけ実行する。
+// シンボリックリンクをごみ箱へ送ったときに、リンク先が残ることも確認する（I4）。FSOPS_TEST_TRASH=1 のときだけ実行する。
 func TestV5(t *testing.T) {
 	testfs.RequireTrash(t)
 	helper := buildTrashHelper(t, testfs.TempDir(t))

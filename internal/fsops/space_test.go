@@ -24,7 +24,7 @@ func spacePlan(t *testing.T) (*Plan, string) {
 	return plan, dest
 }
 
-// TestSpaceNeedFollowsDecisions は、空き容量と比べる書き込むバイト数を、衝突の決定に応じて計算し直すことを確かめる（§6.4）。
+// TestSpaceNeedFollowsDecisions は、空き容量と比べる書き込むバイト数を、衝突の決定に応じて再計算することを確認する（§6.4）。
 func TestSpaceNeedFollowsDecisions(t *testing.T) {
 	t.Parallel()
 	plan, dest := spacePlan(t)
@@ -51,11 +51,11 @@ func TestSpaceNeedFollowsDecisions(t *testing.T) {
 	}
 }
 
-// TestSpaceWarningFollowsDecisions は、Warnings の KindNoSpace が、呼んだ時点の決定で書き込むバイト数と空き容量の比較に従うことを確かめる（§6.4）。
+// TestSpaceWarningFollowsDecisions は、Warnings の KindNoSpace が、呼んだ時点の決定で書き込むバイト数と空き容量の比較に従うことを確認する（§6.4）。
 func TestSpaceWarningFollowsDecisions(t *testing.T) {
 	t.Parallel()
 	plan, dest := spacePlan(t)
-	plan.space.free = 500 // 計画時に測った空き容量を、この試験用に小さくする
+	plan.space.free = 500 // 計画時に計測した空き容量を、この試験用に小さくする
 	hasNoSpace := func() bool {
 		return slices.ContainsFunc(plan.Warnings(), func(w *OpError) bool { return w.Kind == KindNoSpace })
 	}
@@ -72,7 +72,7 @@ func TestSpaceWarningFollowsDecisions(t *testing.T) {
 	}
 }
 
-// TestTooLargeWarningFollowsDecisions は、コピー先の上限を超えるファイルの警告（§6.4、§10.6）を、そのファイルを書く決定のときだけ出すことを確かめる。
+// TestTooLargeWarningFollowsDecisions は、コピー先の上限を超えるファイルの警告（§6.4、§10.6）を、そのファイルを書く決定のときだけ出すことを確認する。
 func TestTooLargeWarningFollowsDecisions(t *testing.T) {
 	t.Parallel()
 	plan, dest := spacePlan(t)

@@ -25,7 +25,7 @@ func sameMove(t *testing.T, root string, names ...string) *Plan {
 	return plan
 }
 
-// TestMoveSameVolume は、同一ボリュームの移動（§11.1）がリネームで行われる（fileID が変わらない）ことを確かめる。
+// TestMoveSameVolume は、同一ボリュームの移動（§11.1）がリネームで行われる（fileID が変わらない）ことを確認する。
 func TestMoveSameVolume(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -61,7 +61,7 @@ func TestMoveSameVolume(t *testing.T) {
 }
 
 // TestMoveConflicts は、同一ボリュームの移動での衝突の決定（上書き・自動リネーム・Skip・未設定）と、
-// 計画後に現れた衝突（I1）を確かめる（§11.1、§9）。
+// 計画後に現れた衝突（I1）を確認する（§11.1、§9）。
 func TestMoveConflicts(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -109,7 +109,7 @@ func TestMoveConflicts(t *testing.T) {
 	}
 }
 
-// TestMoveOverwriteReadOnly は、同一ボリュームの移動で読み取り専用の上書き先が KindReadOnly になり、両方とも元のまま残ることを確かめる（§11.1、§9.3）。
+// TestMoveOverwriteReadOnly は、同一ボリュームの移動で読み取り専用の上書き先が KindReadOnly になり、両方とも元のまま残ることを確認する（§11.1、§9.3）。
 func TestMoveOverwriteReadOnly(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -124,7 +124,7 @@ func TestMoveOverwriteReadOnly(t *testing.T) {
 }
 
 // TestMoveMerge は、同一ボリュームのマージ移動（§11.1）で、内側の衝突の決定がそれぞれ反映され、空になった移動元のフォルダが消え、
-// 衝突の決定による Skip で残ったフォルダは残って Done になることを確かめる（§7.4）。
+// 衝突の決定による Skip で残ったフォルダは残って Done になることを確認する（§7.4）。
 func TestMoveMerge(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -176,7 +176,7 @@ func TestMoveMerge(t *testing.T) {
 }
 
 // TestMoveMergeDirReplacedByLink は、同一ボリュームのマージ移動の走査で、フォルダと判定した後・入り込む前にリンクへ置き換えても（フックで注入）、
-// リンクの先の目印ファイルが残り、移動もされないことを確かめる（§18.4 の I4、§13.1）。
+// リンクの先の目印ファイルが残り、移動もされないことを確認する（§18.4 の I4、§13.1）。
 func TestMoveMergeDirReplacedByLink(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -213,7 +213,7 @@ func TestMoveMergeDirReplacedByLink(t *testing.T) {
 	wantFiles(t, dest, map[string]string{"m/a.txt": "a", "m/sub/c.txt": "c", "top/y.txt": "y"})
 }
 
-// TestMoveMergeLinks は、同一ボリュームのマージ移動で、中のリンクがリンクとして移動され、リンクの先の目印ファイルが残ることを確かめる（§18.4 の I4、§14.2）。
+// TestMoveMergeLinks は、同一ボリュームのマージ移動で、中のリンクがリンクとして移動され、リンクの先の目印ファイルが残ることを確認する（§18.4 の I4、§14.2）。
 func TestMoveMergeLinks(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -238,7 +238,7 @@ func TestMoveMergeLinks(t *testing.T) {
 	checkMarkers(t, root)
 }
 
-// TestMoveMergeCancel は、同一ボリュームのマージ移動の途中でキャンセルすると Partial（KindCanceled）になり、移動元のフォルダが残ることを確かめる（§16）。
+// TestMoveMergeCancel は、同一ボリュームのマージ移動の途中でキャンセルすると Partial（KindCanceled）になり、移動元のフォルダが残ることを確認する（§16）。
 func TestMoveMergeCancel(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -269,7 +269,7 @@ func TestMoveMergeCancel(t *testing.T) {
 	}
 }
 
-// TestMoveMergeOtherVolumes は、exFAT・FAT32 の中での同一ボリュームのマージ移動を確かめる。
+// TestMoveMergeOtherVolumes は、exFAT・FAT32 の中での同一ボリュームのマージ移動を確認する。
 // macOS の exFAT では、開いたフォルダからの相対の排他リネームに §8.4 の代わりの手段が使われる（V12）。
 // 計画後に現れた衝突は上書きせず Skipped（KindExist）になる（I1）。
 func TestMoveMergeOtherVolumes(t *testing.T) {

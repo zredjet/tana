@@ -12,7 +12,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// appendTo は、ファイル path の末尾に data を書き足す。
+// appendTo は、ファイル path の末尾に data を追記する。
 func appendTo(t *testing.T, path, data string) {
 	t.Helper()
 	f, err := os.OpenFile(testfs.ExtendedPath(path), os.O_WRONLY|os.O_APPEND, 0)
@@ -27,7 +27,7 @@ func appendTo(t *testing.T, path, data string) {
 }
 
 // TestCopySourceChangedDuringCopy は、コピー中にコピー元が変更されたら KindSourceChanged で失敗し、
-// 最終名のファイルも一時ファイルも残らないことを確かめる（§10.4、§18.4「検証」、I3）。
+// 最終名のファイルも一時ファイルも残らないことを確認する（§10.4、§18.4「検証」、I3）。
 func TestCopySourceChangedDuringCopy(t *testing.T) {
 	t.Parallel()
 	for _, mode := range []VerifyMode{VerifySize, VerifyHash} {
@@ -41,7 +41,7 @@ func TestCopySourceChangedDuringCopy(t *testing.T) {
 			dest := filepath.Join(root, "dest")
 			plan := mustPlan(t, Request{Op: OpCopy, Sources: []string{filepath.Join(root, "src", "f.bin"), filepath.Join(root, "src", "tree"), filepath.Join(root, "src", "next.txt")}, DestDir: dest})
 			h := &testHooks{onWrite: func(dst string, written int64) error {
-				if written == copyBufSize { // 最初のバッファの後にコピー元を書き足す
+				if written == copyBufSize { // 最初のバッファの後にコピー元を追記する
 					rel, _ := filepath.Rel(dest, dst)
 					appendTo(t, filepath.Join(root, "src", rel), "changed")
 				}
@@ -65,7 +65,7 @@ func TestCopySourceChangedDuringCopy(t *testing.T) {
 	}
 }
 
-// TestCopyVerifyHash は、VerifyHash が、書き込んだ内容と一時ファイルの内容の違いを見つけることを確かめる（§10.4）。
+// TestCopyVerifyHash は、VerifyHash が、書き込んだ内容と一時ファイルの内容の違いを見つけることを確認する（§10.4）。
 // 一時ファイルを同じ大きさのまま書き換える（フックで注入）と、VerifyHash では失敗し、VerifySize では見つからない。
 func TestCopyVerifyHash(t *testing.T) {
 	t.Parallel()
@@ -114,7 +114,7 @@ func TestCopyVerifyHash(t *testing.T) {
 }
 
 // TestCopyNoSpaceInjected は、書き込み中の容量不足（フックで注入）で、ファイルは Failed、フォルダは Partial（KindNoSpace）になり、
-// 残りの書き込みを伴う項目が Skipped（KindNoSpace）になり、一時ファイルが残らないことを確かめる（§10.3、§7.2）。
+// 残りの書き込みを伴う項目が Skipped（KindNoSpace）になり、一時ファイルが残らないことを確認する（§10.3、§7.2）。
 func TestCopyNoSpaceInjected(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -168,7 +168,7 @@ func TestCopyNoSpaceInjected(t *testing.T) {
 }
 
 // TestCopyNoSpaceCrossVolume は、コピー先のボリュームが実際に一杯になったとき、KindNoSpace で失敗し、残りが Skipped になり、
-// 一時ファイルが残らないことを確かめる（§18.4「容量」。CROSSVOL）。
+// 一時ファイルが残らないことを確認する（§18.4「容量」。CROSSVOL）。
 // ボリュームを一杯にするので t.Parallel しない（CI では go test -p 1 で、ほかのパッケージとも並行させない）。
 func TestCopyNoSpaceCrossVolume(t *testing.T) {
 	cross := testfs.CrossVolDir(t)
@@ -212,7 +212,7 @@ func TestCopyNoSpaceCrossVolume(t *testing.T) {
 	t.Logf("free space: before %d, after %d", free, after)
 }
 
-// TestCopyVerifyReadsWholeFile は、VerifyHash で、一時ファイルの読み直しが最後まで読むことを確かめる（大きいファイル）。
+// TestCopyVerifyReadsWholeFile は、VerifyHash で、一時ファイルの再読み込みが最後まで読むことを確認する（大きいファイル）。
 func TestCopyVerifyReadsWholeFile(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

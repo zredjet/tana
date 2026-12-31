@@ -7,7 +7,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// lockRetrySys は、使用中（KindLocked）の失敗を §17.1 のとおりやり直すか。
+// lockRetrySys は、使用中（KindLocked）の失敗を §17.1 のとおり再試行するか。
 const lockRetrySys = true
 
 // classifyErrno は err に含まれる Windows のエラー番号を分類する（SPEC §17）。

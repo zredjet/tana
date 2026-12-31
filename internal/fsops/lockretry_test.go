@@ -13,11 +13,11 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// lockInjector は、§17.1 のやり直しを確かめるためのフック（lockFault・lockWait）の組み立てと記録。
+// lockInjector は、§17.1 の再試行を確認するためのフック（lockFault・lockWait）の組み立てと記録。
 type lockInjector struct {
 	mu       sync.Mutex
 	left     map[string]int // 操作ごとの、残りの注入回数（-1 は無制限）
-	attempts map[string]int // 操作ごとの、注入を問い合わせた回数（やり直しを含む試行の数）
+	attempts map[string]int // 操作ごとの、注入を問い合わせた回数（再試行を含む試行の数）
 	waits    []time.Duration
 	onWait   func(path string, n int) // n 回目（1 から）の待ちで呼ばれる
 }
@@ -69,7 +69,7 @@ func ms(ns ...int) []time.Duration {
 	return ds
 }
 
-// TestLockRetrier は、やり直しの間隔と上限（§17.1）を確かめる。
+// TestLockRetrier は、再試行の間隔と上限（§17.1）を確認する。
 func TestLockRetrier(t *testing.T) {
 	t.Parallel()
 	locked := func(h *testHooks) func() error {
@@ -163,7 +163,7 @@ func TestLockRetrier(t *testing.T) {
 	})
 }
 
-// TestLockRetryCopy は、コピー元を開く・最終名へのリネームが一時的に使用中でも、やり直して完了することを確かめる（§17.1）。
+// TestLockRetryCopy は、コピー元を開く・最終名へのリネームが一時的に使用中でも、再試行して完了することを確認する（§17.1）。
 func TestLockRetryCopy(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -183,8 +183,8 @@ func TestLockRetryCopy(t *testing.T) {
 	noTempFiles(t, filepath.Join(root, "dest"))
 }
 
-// TestLockRetryCopyExhausted は、使用中が続けば 1 秒待った後に KindLocked で失敗し、一時ファイルを残さないことを確かめる（§17.1、I3）。
-// 一時ファイルの削除も一時的に使用中にし、やり直して消すことを確かめる。
+// TestLockRetryCopyExhausted は、使用中が続けば 1 秒待った後に KindLocked で失敗し、一時ファイルを残さないことを確認する（§17.1、I3）。
+// 一時ファイルの削除も一時的に使用中にし、再試行して消すことを確認する。
 func TestLockRetryCopyExhausted(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -204,7 +204,7 @@ func TestLockRetryCopyExhausted(t *testing.T) {
 	noTempFiles(t, filepath.Join(root, "dest"))
 }
 
-// TestLockRetryExecuteLimit は、1 回の Execute の待ちの合計が 10 秒に達したら、それ以降はやり直さないことを確かめる（§17.1）。
+// TestLockRetryExecuteLimit は、1 回の Execute の待ちの合計が 10 秒に達したら、それ以降は再試行しないことを確認する（§17.1）。
 func TestLockRetryExecuteLimit(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -233,7 +233,7 @@ func TestLockRetryExecuteLimit(t *testing.T) {
 }
 
 // TestLockRetryCopyCancel は、待っている間にキャンセルされたら、すぐに KindCanceled で打ち切り、
-// キャンセルの後も一時ファイルの削除はやり直して、一時ファイルを残さないことを確かめる（§17.1、I3、I7）。
+// キャンセルの後も一時ファイルの削除は再試行して、一時ファイルを残さないことを確認する（§17.1、I3、I7）。
 func TestLockRetryCopyCancel(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -264,7 +264,7 @@ func TestLockRetryCopyCancel(t *testing.T) {
 	}
 }
 
-// TestLockRetryConflictDuringWait は、待っている間に最終名に別のものが現れたら、やり直しで上書きせず Skipped（KindExist）にすることを確かめる（I1）。
+// TestLockRetryConflictDuringWait は、待っている間に最終名に別のものが現れたら、再試行で上書きせず Skipped（KindExist）にすることを確認する（I1）。
 func TestLockRetryConflictDuringWait(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -284,7 +284,7 @@ func TestLockRetryConflictDuringWait(t *testing.T) {
 }
 
 // TestLockRetryOverwriteChangedDuringWait は、上書きの決定があっても、待っている間に上書き先が変わったら、
-// やり直しの前の照合で気づいて上書きしないことを確かめる（I1、§7.3）。
+// 再試行の前の照合で気づいて上書きしないことを確認する（I1、§7.3）。
 func TestLockRetryOverwriteChangedDuringWait(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -304,7 +304,7 @@ func TestLockRetryOverwriteChangedDuringWait(t *testing.T) {
 	noTempFiles(t, filepath.Join(root, "dest"))
 }
 
-// TestLockRetryOverwrite は、上書きのリネームが一時的に使用中でも、やり直して上書きすることを確かめる（§17.1）。
+// TestLockRetryOverwrite は、上書きのリネームが一時的に使用中でも、再試行して上書きすることを確認する（§17.1）。
 func TestLockRetryOverwrite(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -323,8 +323,8 @@ func TestLockRetryOverwrite(t *testing.T) {
 	noTempFiles(t, filepath.Join(root, "dest"))
 }
 
-// TestLockRetryMove は、同一ボリュームの移動のリネーム（マージ移動の中身と、その後の移動元のフォルダの削除を含む）が
-// 一時的に使用中でも、やり直して完了することを確かめる（§17.1）。
+// TestLockRetryMove は、同一ボリュームの移動のリネーム（マージ移動の内容と、その後の移動元のフォルダの削除を含む）が
+// 一時的に使用中でも、再試行して完了することを確認する（§17.1）。
 func TestLockRetryMove(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -349,7 +349,7 @@ func TestLockRetryMove(t *testing.T) {
 	}
 }
 
-// TestLockRetryDelete は、完全削除が一時的に使用中でも、やり直して完了することを確かめる（§17.1）。
+// TestLockRetryDelete は、完全削除が一時的に使用中でも、再試行して完了することを確認する（§17.1）。
 func TestLockRetryDelete(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -369,7 +369,7 @@ func TestLockRetryDelete(t *testing.T) {
 }
 
 // TestLockRetryDeleteLinkSwapDuringWait は、削除を待っている間にエントリがリンクに置き換えられても、
-// やり直しでリンクの先を消さないことを確かめる（I4。やり直しでも §13.2 の確認をやり直す）。
+// 再試行でリンクの先を消さないことを確認する（I4。再試行でも §13.2 の確認を再試行する）。
 func TestLockRetryDeleteLinkSwapDuringWait(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -393,7 +393,7 @@ func TestLockRetryDeleteLinkSwapDuringWait(t *testing.T) {
 	}
 }
 
-// TestLockRetryDeleteCancel は、削除を待っている間にキャンセルされたら、すぐに打ち切り、ファイルが残ることを確かめる（§17.1、I7）。
+// TestLockRetryDeleteCancel は、削除を待っている間にキャンセルされたら、すぐに打ち切り、ファイルが残ることを確認する（§17.1、I7）。
 func TestLockRetryDeleteCancel(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -419,7 +419,7 @@ func TestLockRetryDeleteCancel(t *testing.T) {
 }
 
 // TestLockRetryMoveCrossVolume は、ボリュームをまたぐ移動で、移動元の削除（§13.3）が一時的に使用中でも、
-// やり直して完了することを確かめる（§17.1）。
+// 再試行して完了することを確認する（§17.1）。
 func TestLockRetryMoveCrossVolume(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -441,7 +441,7 @@ func TestLockRetryMoveCrossVolume(t *testing.T) {
 	}
 }
 
-// TestLockRetryRename は、Rename が一時的に使用中でも、やり直して名前を変えることを確かめる（§17.1）。
+// TestLockRetryRename は、Rename が一時的に使用中でも、再試行して名前を変えることを確認する（§17.1）。
 func TestLockRetryRename(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

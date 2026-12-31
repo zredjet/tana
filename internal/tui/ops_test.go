@@ -70,7 +70,7 @@ func opConflicts(src, dst string) []fsops.Conflict {
 	}
 }
 
-// newOpScene は、2 ペインの表示で、左（colDir）の 写真・議事録・メモ.txt と、見つからない old.txt を覚え、
+// newOpScene は、2 ペインの表示で、左（colDir）の 写真・議事録・メモ.txt と、見つからない old.txt を記憶し、
 // 右（colHome）に貼り付けて確認画面を出した場面を作る。now は時計。
 func newOpScene(t *testing.T, op fsops.OpKind, exec func(ctx context.Context, opt fsops.ExecOptions) (*fsops.Result, error), now *time.Time) (*scene, *opPlan) {
 	t.Helper()
@@ -124,7 +124,7 @@ func TestGoldenConfirmAndConflicts(t *testing.T) {
 	}
 }
 
-// TestConflictColumns80 は、80 桁でも決定の欄（最も広い「自動リネーム」）が切れないことを確かめる。
+// TestConflictColumns80 は、80 桁でも決定の欄（最も広い「自動リネーム」）が切れないことを確認する。
 func TestConflictColumns80(t *testing.T) {
 	t.Parallel()
 	sc, _ := newOpScene(t, fsops.OpCopy, nil, nil)
@@ -184,7 +184,7 @@ func TestGoldenProgress(t *testing.T) {
 // TestGoldenResult は、結果の画面を描く（filer §8.5）。問題のあるものを先に並べ、詳細を展開し、英語の詳細を出す。
 func TestGoldenResult(t *testing.T) {
 	t.Parallel()
-	// 画面に出すので、どの OS でも同じ文字列。深い階層でも、英語の詳細の Kind が見えることを確かめる。
+	// 画面に出すので、どの OS でも同じ文字列。深い階層でも、英語の詳細の Kind が見えることを確認する。
 	deep := colDir + "/写真/" + strings.Repeat("とても深い階層のフォルダ/", 8) + "IMG_0013.jpg"
 	locked := &fsops.OpError{Op: "remove", Path: deep, Kind: fsops.KindLocked, Err: errors.New("The process cannot access the file because it is being used by another process.")}
 	var plan *opPlan
@@ -223,7 +223,7 @@ func TestGoldenResult(t *testing.T) {
 	golden(t, "op-after-80x24", sc.draw(80, 24))
 }
 
-// TestRunFilerCopy は、イベントループと本物の fsops で、覚えて貼り付けるコピーが最後まで動くことを確かめる。
+// TestRunFilerCopy は、イベントループと本物の fsops で、記憶して貼り付けるコピーが最後まで動くことを確認する。
 // 画面に描かれたものを見てキーを送る（確認画面は、描かれた後の Enter で進む。filer U2）。
 func TestRunFilerCopy(t *testing.T) {
 	t.Parallel()
@@ -251,7 +251,7 @@ func TestRunFilerCopy(t *testing.T) {
 		switch {
 		case step == 0 && a.Panes()[0].Loaded() && a.Panes()[1].Loaded():
 			step++
-			f.send("jy\tp") // hello.txt を覚え、右のペインに移って貼り付ける
+			f.send("jy\tp") // hello.txt を記憶し、右のペインに移って貼り付ける
 		case step == 1 && top(a) == app.RoleConfirm:
 			step++
 			f.send("\r") // 確認画面を描いた後の Enter
@@ -273,7 +273,7 @@ func TestRunFilerCopy(t *testing.T) {
 	}
 }
 
-// TestProgressOverflow は、計画の後にファイルが大きくなり、済んだバイト数が合計を超えても、進捗の画面を描けることを確かめる。
+// TestProgressOverflow は、計画の後にファイルが大きくなり、済んだバイト数が合計を超えても、進捗の画面を描けることを確認する。
 func TestProgressOverflow(t *testing.T) {
 	t.Parallel()
 	started := make(chan struct{})
@@ -302,7 +302,7 @@ func TestProgressOverflow(t *testing.T) {
 	}
 }
 
-// TestLeftoversFit は、中止しても応答がないときの「残りうるもの」の案内が、進捗の画面の幅で切れずに折り返されることを確かめる（filer §8.4）。
+// TestLeftoversFit は、中止しても応答がないときの「残りうるもの」の案内が、進捗の画面の幅で切れずに折り返されることを確認する（filer §8.4）。
 func TestLeftoversFit(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)

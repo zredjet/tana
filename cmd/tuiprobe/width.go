@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-// widthCase は、幅を測る文字列（filer §12.1）。
+// widthCase は、幅を計測する文字列（filer §12.1）。
 // 制御文字と双方向の制御文字（端末に出してはいけない文字。tui §4）は含めない。
 type widthCase struct {
 	id, category, text, note string
@@ -23,7 +23,7 @@ type widthCase struct {
 //	ambiguous   East Asian Width が A（罫線、記号、ギリシャ文字、ラテン文字の一部、私用領域）
 //	narrow      N・Na の記号（比較用）
 //	nfd         結合文字（macOS の NFD の名前など）
-//	emoji       絵文字（単独、VS16・VS15、ZWJ、肌の色、国旗、キーキャップ、新しい版の絵文字）
+//	emoji       絵文字（単独、VS16・VS15、ZWJ、肌の色、国旗、キーキャップ、新しいバージョンの絵文字）
 //	format      幅のない文字（ZWSP、ZWJ など）
 //	variation   異体字セレクタ（IVS）
 //	script      ハングル字母、タイ文字、デーヴァナーガリー、アラビア文字、未割り当て
@@ -202,7 +202,7 @@ var driftIDs = []string{
 	"emoji-family", "emoji-thumbs-skin", "flag-jp", "nfd-ga", "hw-kana-ga", "ivs", "jamo-lv", "devanagari-kssi", "invalid-ff",
 }
 
-// termQueries は、参考に記録する問い合わせ（VT5 の下調べ）。応答のない端末があるので、カーソル位置の問い合わせで区切る。
+// termQueries は、参考に記録する問い合わせ（VT5 の事前調査）。応答のない端末があるので、カーソル位置の問い合わせで区切る。
 var termQueries = []struct{ id, seq string }{
 	{"da1", "\x1b[c"},
 	{"da2", "\x1b[>c"},
@@ -245,17 +245,17 @@ type widthSection struct {
 	Completed  bool          `json:"completed"`
 }
 
-// measureRow は、測る文字列を書く行。
+// measureRow は、計測する文字列を書く行。
 const measureRow = 3
 
 const cprTimeout = 2 * time.Second
 
-// runWidth は、widthCases の幅を測り、問い合わせの応答を記録し、ずれの広がりを見る画面を hold の間だけ出す（hold が 0 ならキーを押すまで）。
+// runWidth は、widthCases の幅を計測し、問い合わせの応答を記録し、ずれの広がりを見る画面を hold の間だけ出す（hold が 0 ならキーを押すまで）。
 // 途中で失敗しても、そこまでの結果を返す。
 func runWidth(c console, box *inbox, sec sectionHeader, hold time.Duration) (*widthSection, error) {
 	res := &widthSection{sectionHeader: sec, MeasureRow: measureRow, DriftIDs: driftIDs}
 	r := &cprReader{box: box}
-	fmt.Fprintf(c, "\x1b[2J\x1b[1;1Htuiprobe width: %d 件の文字列の幅を測ります", len(widthCases))
+	fmt.Fprintf(c, "\x1b[2J\x1b[1;1Htuiprobe width: %d 件の文字列の幅を計測します", len(widthCases))
 	var err error
 	res.Cases, err = measureCases(c, r, widthCases, cprTimeout)
 	if err != nil {

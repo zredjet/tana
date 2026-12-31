@@ -70,7 +70,7 @@ type comObj struct{ vtbl *[32]uintptr }
 
 // call は、COM のメソッド method を呼ぶ。args には uintptr にしたポインタを渡してよい。
 // go:uintptrescapes により、それらが指すものはヒープに置かれ、呼び出しの間は保たれる（syscall.SyscallN を直接呼ぶ場合と同じ扱い）。
-// これがないと、スタックに置かれたもの（進捗通知の受け取り口など）を COM が使っている間に、
+// これがないと、スタックに置かれたもの（進捗通知のシンクなど）を COM が使っている間に、
 // Go のコールバックでゴルーチンのスタックが伸びて移り、COM が古い場所を指し続ける。
 //
 //go:uintptrescapes
@@ -137,7 +137,7 @@ func newProgressSinkVtbl() *[progressSinkMethods]uintptr {
 }
 
 // preDelete は PreDeleteItem の処理。ごみ箱に入らず完全削除になる項目（フラグに TSF_DELETE_RECYCLE_IF_POSSIBLE がない）は、
-// 中止して残す（§12.2 の手順 4、I5）。最大サイズを超えるフォルダの中身もこれで中止される（V19）。
+// 中止して残す（§12.2 の手順 4、I5）。最大サイズを超えるフォルダの内容もこれで中止される（V19）。
 func (s *progressSink) preDelete(flags uint32) uintptr {
 	if flags&tsfDeleteRecycleIfPossible == 0 {
 		s.notRecycled = true
@@ -146,9 +146,9 @@ func (s *progressSink) preDelete(flags uint32) uintptr {
 	return sOK
 }
 
-// postDelete は PostDeleteItem の処理。フォルダの中身が 1 つずつ処理される場合は、中身ごとに呼ばれる。
-// 最初の通知（項目自体）のごみ箱の中のパスと、最初の失敗を覚える（後の成功で失敗を上書きしない）。trashed は最初の通知でだけ呼ぶ。
-// 最初の通知が成功なのに、ごみ箱の中の項目（newlyNull が真なら NULL）がなければ、完全に削除されたと覚える（V18。I5）。
+// postDelete は PostDeleteItem の処理。フォルダの内容が 1 つずつ処理される場合は、内容ごとに呼ばれる。
+// 最初の通知（項目自体）のごみ箱の中のパスと、最初の失敗を記録する（後の成功で失敗を上書きしない）。trashed は最初の通知でだけ呼ぶ。
+// 最初の通知が成功なのに、ごみ箱の中の項目（newlyNull が真なら NULL）がなければ、完全に削除されたと記憶する（V18。I5）。
 func (s *progressSink) postDelete(hr uint32, newlyNull bool, trashed func() string) {
 	if !s.posted {
 		s.trashed = trashed()
@@ -166,7 +166,7 @@ type hresultError uint32
 func (e hresultError) Error() string { return "HRESULT 0x" + strconv.FormatUint(uint64(e), 16) }
 
 // copyengineEUserCancelled は、利用者が確認ダイアログで「いいえ」を選んだときの HRESULT（COPYENGINE_E_USER_CANCELLED。
-// FOF_WANTNUKEWARNING のダイアログで確かめた。フェーズ21）。
+// FOF_WANTNUKEWARNING のダイアログで確認した。フェーズ21）。
 const copyengineEUserCancelled = 0x80270000
 
 // hresultKind は、ごみ箱へ入れる呼び出しの HRESULT を分類する（§12.2、§17）。利用者の取り消しは KindCanceled にする。
@@ -219,7 +219,7 @@ func trashLocked(src string) (string, error) {
 	default:
 		return fail(KindUnknown, err)
 	}
-	// 進捗通知の受け取り口は、IFileOperation と IShellItem を解放し終えるまで生かしておく（解放のときに Release が呼ばれうるため）。
+	// 進捗通知のシンクは、IFileOperation と IShellItem を解放し終えるまで生かしておく（解放のときに Release が呼ばれうるため）。
 	// defer は後に登録したものから実行されるので、それらの release より先に登録する。
 	sink := &progressSink{vtbl: progressSinkVtbl}
 	defer runtime.KeepAlive(sink)
@@ -233,7 +233,7 @@ func trashLocked(src string) (string, error) {
 		return fail(KindUnknown, hresultErr(uint32(hr)))
 	}
 	// SHCreateItemFromParsingName は \\?\ 付きのパスを受け付けない（V18）。事前確認で、260 文字未満で Win32 の正規化で
-	// 変わらないことを確かめたパスだけを渡す（§12.2）。
+	// 変わらないことを確認したパスだけを渡す（§12.2）。
 	p16, err := windows.UTF16PtrFromString(src)
 	if err != nil {
 		return fail(KindInvalidRequest, err)

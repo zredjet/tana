@@ -9,7 +9,7 @@ import (
 )
 
 // TestEmptyFilesOtherVolumes は、exFAT・FAT32 のボリュームへの・からの、空のファイルのコピー・移動・上書きが Done になり、
-// 一時ファイルが残らないことを確かめる（§8.3。macOS では空のファイルの fileID が操作のたびに変わる。V25）。
+// 一時ファイルが残らないことを確認する（§8.3。macOS では空のファイルの fileID が操作のたびに変わる。V25）。
 func TestEmptyFilesOtherVolumes(t *testing.T) {
 	t.Parallel()
 	for _, env := range []string{testfs.ExFATEnv, testfs.FAT32Env} {

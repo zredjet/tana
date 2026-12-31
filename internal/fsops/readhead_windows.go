@@ -7,10 +7,10 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// notLocalAttrs は、中身が手元にない（開く・読むと取得が始まる）ことを示す属性（§14.4）。
+// notLocalAttrs は、内容がローカルにない（開く・読むと取得が始まる）ことを示す属性（§14.4）。
 const notLocalAttrs = windows.FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | windows.FILE_ATTRIBUTE_RECALL_ON_OPEN | windows.FILE_ATTRIBUTE_OFFLINE
 
-// readHeadSys は ReadHead の Windows の実装。開く前に属性を調べ（フォルダ、中身が手元にないもの）、
+// readHeadSys は ReadHead の Windows の実装。開く前に属性を調べ（フォルダ、内容がローカルにないもの）、
 // 共有モードをすべて許して開き（リンクは辿る）、開いたハンドルでもう一度調べてから読む。
 func readHeadSys(s string, max int) (Head, error) {
 	s16, err := windows.UTF16PtrFromString(s)

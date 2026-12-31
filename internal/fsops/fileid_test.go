@@ -20,7 +20,7 @@ func mustID(t *testing.T, f func(string) (idStat, error), p string) idStat {
 	return s
 }
 
-// TestFileID は、fileID が同じエントリで一致し、別のエントリで異なることを確かめる（§8.3）。
+// TestFileID は、fileID が同じエントリで一致し、別のエントリで異なることを確認する（§8.3）。
 func TestFileID(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -94,7 +94,7 @@ func TestFileID(t *testing.T) {
 	}
 }
 
-// TestFileIDLongPath は、260 文字を超えるパスでも fileID を得られることを確かめる。
+// TestFileIDLongPath は、260 文字を超えるパスでも fileID を得られることを確認する。
 func TestFileIDLongPath(t *testing.T) {
 	t.Parallel()
 	long := testfs.LongPath(t, testfs.TempDir(t))
@@ -104,7 +104,7 @@ func TestFileIDLongPath(t *testing.T) {
 	mustID(t, fileIDOf, long)
 }
 
-// TestFileIDOtherVolumes は、exFAT・FAT32 のボリュームでも fileID を得られ、別のファイルと区別できることを確かめる（§8.3 の代わりの方法、V14）。
+// TestFileIDOtherVolumes は、exFAT・FAT32 のボリュームでも fileID を得られ、別のファイルと区別できることを確認する（§8.3 の代わりの方法、V14）。
 func TestFileIDOtherVolumes(t *testing.T) {
 	t.Parallel()
 	for _, env := range []string{testfs.ExFATEnv, testfs.FAT32Env, testfs.CrossVolEnv} {
@@ -125,7 +125,7 @@ func TestFileIDOtherVolumes(t *testing.T) {
 	}
 }
 
-// TestFileIDWin32UnsafeNames は、末尾が . や空白の名前・予約名の fileID が、同名の別ファイルと取り違えられないことを確かめる。
+// TestFileIDWin32UnsafeNames は、末尾が . や空白の名前・予約名の fileID が、同名の別ファイルと取り違えられないことを確認する。
 func TestFileIDWin32UnsafeNames(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -145,7 +145,7 @@ func TestFileIDWin32UnsafeNames(t *testing.T) {
 	}
 }
 
-// TestOnOtherVolume は、マウントポイントの判定（§13.1）が、Unix の Dev の違いだけを見ることを確かめる。
+// TestOnOtherVolume は、マウントポイントの判定（§13.1）が、Unix の Dev の違いだけを見ることを確認する。
 func TestOnOtherVolume(t *testing.T) {
 	t.Parallel()
 	unixID := func(vol uint64) fileID { return fileID{method: idMethodDevIno, vol: vol} }

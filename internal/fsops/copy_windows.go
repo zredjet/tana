@@ -9,10 +9,10 @@ import (
 )
 
 // openSourceSys は、コピー元のファイル s を開く（§10.1 の手順 1）。
-// 開いたハンドルで、フォルダでないことと、fileID が走査時の want と一致することを確かめる
+// 開いたハンドルで、フォルダでないことと、fileID が走査時の want と一致することを確認する
 // （リンクに置き換えられていれば、リンク先の fileID になるので一致しない）。違えば KindSourceChanged の *OpError を返す。
 // ほかのプロセスが共有なしで開いていれば ERROR_SHARING_VIOLATION（KindLocked）で失敗する。
-// 開いたハンドルで、大きさ・更新日時・属性を記録する（extra は含めない）。検証（§10.4）で一時ファイルを読み直すときにも使う。
+// 開いたハンドルで、大きさ・更新日時・属性を記録する（extra は含めない）。検証（§10.4）で一時ファイルを再読み込みするときにも使う。
 func openSourceSys(s string, want fileID) (*os.File, srcMeta, error) {
 	s16, err := windows.UTF16PtrFromString(s)
 	if err != nil {
@@ -77,7 +77,7 @@ func createSymlinkSys(target, s string, dir bool) error {
 
 // inUseSys は、s がほかのプロセスに削除を許さずに開かれている（置換リネームで置き換えられない）かを返す（§9.3）。
 // 置換リネームは、上書き先が使用中のとき ERROR_ACCESS_DENIED で失敗することがあり、読み取り専用と区別できないため、
-// 削除のアクセス権で開き直して ERROR_SHARING_VIOLATION になるかで判定する。
+// 削除のアクセス権で再度開いて ERROR_SHARING_VIOLATION になるかで判定する。
 func inUseSys(s string) bool {
 	s16, err := windows.UTF16PtrFromString(s)
 	if err != nil {

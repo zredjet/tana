@@ -104,8 +104,8 @@ func nameOf(s string, units []uint16, tail string) []uint16 {
 }
 
 // TestVU6 は、対になっていないサロゲートを含む名前（不正な UTF-16）を os.ReadDir がどういう文字列で返すかと、
-// その名前から作ったパスを fsops に渡して、同じエントリを指せるかを確かめる（filer VU6。golang/go#32334）。
-// 名前の U+FFFD の位置にサロゲートがある名前と U+FFFD の名前を並べて置き、取り違えないことも確かめる。
+// その名前から作ったパスを fsops に渡して、同じエントリを指せるかを確認する（filer VU6。golang/go#32334）。
+// 名前の U+FFFD の位置にサロゲートがある名前と U+FFFD の名前を並べて置き、取り違えないことも確認する。
 func TestVU6(t *testing.T) {
 	logWindowsVersion(t, "VU6")
 	root := testfs.TempDir(t)

@@ -26,31 +26,31 @@ type testHooks struct {
 	// src はトップレベルの項目の移動元のパス。移動元への追加・書き換え・ロックの注入（§18.4 の I2）に使う。
 	beforeRemoveSource func(src string)
 	// beforeMoveRename は、同一ボリュームの移動（§11.1）でリネームする直前に呼ばれる。error を返すと、リネームせずにそのエラーで失敗させる
-	// （ボリューム違いのエラーの注入用。§11.1 の §11.2 への切り替えを確かめるため）。
+	// （ボリューム違いのエラーの注入用。§11.1 の §11.2 への切り替えを確認するため）。
 	beforeMoveRename func(src, dst string) error
 	// beforeSyncDir は、フォルダの同期（§10.5）の直前に呼ばれる。error を返すと、同期せずにそのエラーで失敗させる
 	// （Unix のフォルダの同期の失敗の注入用）。
 	beforeSyncDir func(dir string) error
 	// bypassTrashPrecheck は、実行時のごみ箱の事前確認（§12.2）を飛ばす。事前確認が見落とした場合の二つ目の防御
-	// （Windows の PreDeleteItem での中止。§12.2 の手順 4）を確かめるためだけに使う。
+	// （Windows の PreDeleteItem での中止。§12.2 の手順 4）を確認するためだけに使う。
 	bypassTrashPrecheck bool
-	// beforeOpenDest は、コピー・マージ移動で、書き込み先のフォルダを作った（マージでは照合した）後、それを開いて確かめる直前に、
-	// そのパスで呼ばれる（書き込み先のフォルダをリンクへ置き換える注入用。総点検の穴 4）。
+	// beforeOpenDest は、コピー・マージ移動で、書き込み先のフォルダを作った（マージでは照合した）後、それを開いて確認する直前に、
+	// そのパスで呼ばれる（書き込み先のフォルダをリンクへ置き換える注入用。総点検の指摘 4）。
 	beforeOpenDest func(dst string)
-	// beforeDirMeta は、コピーで作ったフォルダのメタデータ（§15）を設定する直前に、そのパスで呼ばれる（フォルダの置き換えの注入用。総点検の穴 6）。
+	// beforeDirMeta は、コピーで作ったフォルダのメタデータ（§15）を設定する直前に、そのパスで呼ばれる（フォルダの置き換えの注入用。総点検の指摘 6）。
 	beforeDirMeta func(dst string)
 	// trashCall は、ごみ箱へ移す呼び出し（§12.2〜§12.4 の trashSys）の代わりに呼ばれる。ごみ箱へ移す操作が成功を返したのに
-	// 元の場所に残っている場合（§12.1）の注入用で、本物のごみ箱には触れない（総点検の穴 11）。
+	// 元の場所に残っている場合（§12.1）の注入用で、本物のごみ箱には触れない（総点検の指摘 11）。
 	trashCall func(src string, info EntryInfo) (string, error)
-	// dirMetaFault は、コピー元のフォルダのメタデータを読む直前に呼ばれる。error を返すと、読めなかったものとして扱う（総点検の穴 6）。
+	// dirMetaFault は、コピー元のフォルダのメタデータを読む直前に呼ばれる。error を返すと、読めなかったものとして扱う（総点検の指摘 6）。
 	dirMetaFault func(src string) error
-	// lockFault は、§17.1 のやり直しの対象の操作を試すたびに、操作の種類 op（"open"・"verify"・"rename"・"remove"・"unlink-temp"）と
-	// パスで呼ばれる。真を返すと、その回は操作をせずに使用中（KindLocked）で失敗させる。注入した失敗はどの OS でもやり直しの対象になる。
+	// lockFault は、§17.1 の再試行の対象の操作を試すたびに、操作の種類 op（"open"・"verify"・"rename"・"remove"・"unlink-temp"）と
+	// パスで呼ばれる。真を返すと、その回は操作をせずに使用中（KindLocked）で失敗させる。注入した失敗はどの OS でも再試行の対象になる。
 	lockFault func(op, path string) bool
-	// lockWait は、§17.1 のやり直しの待ちの代わりに、待つ長さ d で呼ばれる（実際には待たない）。キャンセルや置き換えの注入にも使う。
+	// lockWait は、§17.1 の再試行の待ちの代わりに、待つ長さ d で呼ばれる（実際には待たない）。キャンセルや置き換えの注入にも使う。
 	lockWait func(path string, d time.Duration)
 	// fileSizeLimit は、0 より大きければ、実行時のコピー先のファイルの大きさの上限（§10.6）をこの値に置き換える
-	// （FAT32 の上限を、小さなファイルで確かめるため）。計画時の警告（§6.4）には使わない。
+	// （FAT32 の上限を、小さなファイルで確認するため）。計画時の警告（§6.4）には使わない。
 	fileSizeLimit int64
 	// beforeZoneWrite は、Windows でメタデータの設定（§15）の照合の後、Zone.Identifier を書く直前に、そのファイルのパスで呼ばれる
 	// （照合の後に名前をリンクへ置き換える注入用。I4）。

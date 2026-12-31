@@ -13,8 +13,8 @@
 ║ unreadable          ║ l Right                フォルダに入る（ファイルでは何もしない）          ║                     │|
 ║ がぎ.txt            ║ Tab                    ペインの切り替え（Yazi 風では表示するペイン）     ║                     │|
 ║ 報告書.docx         ║ Space                  マークの切り替え                                  ║                     │|
-║ 見積書_2026年度版.xl║ y                      対象を覚える（マークした項目か、カーソル行）      ║                     │|
-║ 👨family.jpg        ║ p  P                   覚えた項目を、このフォルダへコピー・移動          ║                     │|
+║ 見積書_2026年度版.xl║ y                      対象を記憶する（マークした項目か、カーソル行）    ║                     │|
+║ 👨family.jpg        ║ p  P                   記憶した項目を、このフォルダへコピー・移動        ║                     │|
 ║                     ║ d  D                   ごみ箱へ（Enter で実行）・完全削除（y で確定）    ║                     │|
 ║                     ║ r  n                   名前の変更・新しいフォルダ                        ║                     │|
 ║                     ║ L                      直前の操作の結果をもう一度見る                    ║                     │|
@@ -24,7 +24,7 @@
 ║                     ║ .                      隠しファイルの表示の切り替え                      ║                     │|
 ║                     ║ v                      表示形式の切り替え（2 ペイン・Yazi 風）           ║                     │|
 ║                     ║ Ctrl+R                 再読み込み                                        ║                     │|
-║                     ║ Ctrl+L                 画面の描き直し（表示が崩れたとき）                ║                     │|
+║                     ║ Ctrl+L                 画面の再描画（表示が崩れたとき）                  ║                     │|
 ║                     ║ Esc                    読み込みの中止                                    ║                     │|
 ║                     ║ q                      終了                                              ║                     │|
 ║                     ╚══════════════════════════════════════════════════════════════════════════╝                     │|
@@ -37,7 +37,7 @@
 ╚═ 15 項目  隠し 1 ════════════════════════════════════════╝└─ 5 項目 ─────────────────────────────────────────────────┘|
  setup.exe   7,340,032 バイト   2026-07-07 07:07:00                                                                     |
                                                                                                                         |
- h 親へ  Tab 切替  Space マーク  y 覚える  p 貼る  v 表示  ? ヘルプ  q 終了                                             |
+ h 親へ  Tab 切替  Space マーク  y 記憶  p 貼り付け  v 表示  ? ヘルプ  q 終了                                           |
 -- styles --
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa............................................................
 abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.
@@ -78,7 +78,7 @@ a..........................................................a....................
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa............................................................
 ........................................................................................................................
 ........................................................................................................................
-.jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj.............................................
+.jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj...........................................
 a = fg=default bg=default bold
 b = fg=blue bg=default bold
 c = fg=blue bg=default bold,underline

@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// TestParseArgs は、引数から各ペインのフォルダを決めることを確かめる（filer §6）。
+// TestParseArgs は、引数から各ペインのフォルダを決めることを確認する（filer §6）。
 func TestParseArgs(t *testing.T) {
 	wd, err := os.Getwd()
 	if err != nil {
@@ -45,7 +45,7 @@ func TestParseArgs(t *testing.T) {
 	}
 }
 
-// TestRunUsage は、引数が多すぎれば、端末を開かずに使い方を出して 2 で終わることを確かめる。
+// TestRunUsage は、引数が多すぎれば、端末を開かずに使い方を出して 2 で終わることを確認する。
 func TestRunUsage(t *testing.T) {
 	var stderr bytes.Buffer
 	if code := run([]string{"a", "b", "c"}, &stderr); code != 2 || !strings.Contains(stderr.String(), "使い方") {
@@ -53,7 +53,7 @@ func TestRunUsage(t *testing.T) {
 	}
 }
 
-// TestLogger は、ログの行に英語の詳細を書くことを確かめる。
+// TestLogger は、ログの行に英語の詳細を書くことを確認する。
 func TestLogger(t *testing.T) {
 	var b bytes.Buffer
 	logger(&b)(errors.New("readdir /x: permission denied"))

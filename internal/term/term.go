@@ -62,7 +62,7 @@ type Options struct {
 	Signals bool
 }
 
-// Input は、1 回の読み取りで得た入力と、端末の大きさの変更・シグナルの知らせ。
+// Input は、1 回の読み取りで得た入力と、端末の大きさの変更・シグナルの通知。
 type Input struct {
 	Time time.Time
 	// Bytes は keys に渡すバイト列。Unix は端末から読んだまま。
@@ -70,7 +70,7 @@ type Input struct {
 	Bytes []byte
 	// Records は、Windows で ReadConsoleInputW で読んだレコード（記録用。VT の入力モードでも、この形で届く）。
 	Records []Record
-	// Resize は、端末の大きさが変わった印（Unix: SIGWINCH、Windows: 大きさの変更のレコード）。新しい大きさは Size で得る。
+	// Resize は、端末の大きさが変わったフラグ（Unix: SIGWINCH、Windows: 大きさの変更のレコード）。新しい大きさは Size で得る。
 	// Windows では Bytes と同時にありうる（同じ読み取りにキーのレコードもあった場合）。
 	Resize bool
 	// Signal は、受け取ったシグナル（Options.Signals のとき）。
@@ -196,7 +196,7 @@ func (t *Term) Size() (cols, rows int, err error) {
 	return t.sys.size()
 }
 
-// Info は、結果の記録に使う端末と OS の情報（OS の版、Windows のコンソールモードとコードページなど）を返す。
+// Info は、結果の記録に使う端末と OS の情報（OS のバージョン、Windows のコンソールモードとコードページなど）を返す。
 func (t *Term) Info() map[string]string {
 	t.mu.Lock()
 	defer t.mu.Unlock()

@@ -47,7 +47,7 @@ func (a *App) follow() []Cmd {
 
 type parentList struct {
 	forDir  string // この一覧を読んだときのペインのフォルダ
-	listGen int    // そのときのペインの一覧の世代（再読み込みで読み直す）
+	listGen int    // そのときのペインの一覧の世代（再読み込みで再読み込みする）
 	items   []listing.Item
 	err     error // 読めなかった理由
 	done    bool
@@ -80,7 +80,7 @@ func (a *App) scheduleParent() []Cmd {
 	}
 	next := &parentList{forDir: p.dir, listGen: p.listGen}
 	if p.parent != nil && p.parent.forDir == p.dir {
-		// 同じフォルダの再読み込み。読み直す間は、前の一覧を出したままにする（ちらつかないように）。
+		// 同じフォルダの再読み込み。再読み込みする間は、前の一覧を出したままにする（ちらつかないように）。
 		next.items, next.err, next.done = p.parent.items, p.parent.err, p.parent.done
 	}
 	p.parent = next
@@ -118,10 +118,10 @@ type PreviewKind int
 
 const (
 	PreviewNone     PreviewKind = iota // まだ読んでいない（読んでいる途中を含む）
-	PreviewDir                         // フォルダの中身（Items）
+	PreviewDir                         // フォルダの内容（Items）
 	PreviewText                        // テキストの先頭の行（Lines、Encoding）
 	PreviewBinary                      // テキストでないファイル（Size）
-	PreviewNotLocal                    // 中身が手元にないファイル（読むと取得が始まるので読まない。Size）
+	PreviewNotLocal                    // 内容がローカルにないファイル（読むと取得が始まるので読まない。Size）
 	PreviewSpecial                     // 特殊なファイル（読まない）
 	PreviewError                       // 読めなかった（Err）
 )
@@ -180,7 +180,7 @@ func (a *App) schedulePreview() []Cmd {
 	a.previewGen++
 	if a.preview.Path != path {
 		a.preview = Preview{Path: path}
-	} // 同じ項目を読み直す（再読み込みの後）ときは、読み終わるまで前のプレビューを出したままにする
+	} // 同じ項目を再読み込みする（再読み込みの後）ときは、読み終わるまで前のプレビューを出したままにする
 	a.previewStale = false
 	switch {
 	case it.Err != nil:

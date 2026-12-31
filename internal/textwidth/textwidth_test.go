@@ -12,7 +12,7 @@ func c(text string, class Class, display string, width int, varies bool) Cluster
 
 func n(text string, width int) Cluster { return c(text, Normal, text, width, false) }
 
-// TestClusters は、書記素クラスタの分類・表示する形・表示幅・「幅が端末によって違いうる」印を確かめる（tui §4）。
+// TestClusters は、書記素クラスタの分類・表示する形・表示幅・「幅が端末によって違いうる」フラグを確認する（tui §4）。
 func TestClusters(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -24,7 +24,7 @@ func TestClusters(t *testing.T) {
 		{"ascii", "ab", []Cluster{n("a", 1), n("b", 1)}},
 		{"wide", "あ漢Ａ𠮷", []Cluster{n("あ", 2), n("漢", 2), n("Ａ", 2), n("𠮷", 2)}},
 		{"halfwidth kana with voiced mark", "ｶﾞ", []Cluster{n("ｶﾞ", 2)}},
-		// 結合文字を含むものは、幅が違いうる印を付ける（conhost は結合文字を別の桁に描く。フェーズ12の実測。tui §4）
+		// 結合文字を含むものは、幅が違いうるフラグを付ける（conhost は結合文字を別の桁に描く。フェーズ12の実測。tui §4）
 		{"nfd kana", "か\u3099き\u3099", []Cluster{c("か\u3099", Normal, "か\u3099", 2, true), c("き\u3099", Normal, "き\u3099", 2, true)}},
 		{"nfd latin", "e\u0301", []Cluster{c("e\u0301", Normal, "e\u0301", 1, true)}},
 		{"ivs", "葛\U000e0100", []Cluster{c("葛\U000e0100", Normal, "葛\U000e0100", 2, true)}}, // 異体字セレクタは結合文字（conhost は 4 桁）
@@ -35,7 +35,7 @@ func TestClusters(t *testing.T) {
 		{"unicode 16.0 emoji", "\U0001fabe", []Cluster{n("\U0001fabe", 2)}},
 		{"text-default emoji", "❤", []Cluster{n("❤", 1)}},
 
-		// 幅が端末によって違いうる印: 幅が曖昧な文字、Unicode 16.0 より新しい絵文字、幅が 3 以上のもの
+		// 幅が端末によって違いうるフラグ: 幅が曖昧な文字、Unicode 16.0 より新しい絵文字、幅が 3 以上のもの
 		{"ambiguous", "○é─", []Cluster{c("○", Normal, "○", 1, true), c("é", Normal, "é", 1, true), c("─", Normal, "─", 1, true)}},
 		{"unicode 17.0 emoji", "\U0001fac8", []Cluster{c("\U0001fac8", Normal, "\U0001fac8", 2, true)}},
 		{"unicode 18.0 emoji", "\U0001faf9", []Cluster{c("\U0001faf9", Normal, "\U0001faf9", 2, true)}},
@@ -79,7 +79,7 @@ func TestClusters(t *testing.T) {
 		{"zwj with skin tone", "👩\U0001f3fd\u200d💻", []Cluster{c("👩\U0001f3fd\u200d💻", Unstable, "👩", 2, false)}},
 		{"rainbow flag", "🏳\ufe0f\u200d🌈", []Cluster{c("🏳\ufe0f\u200d🌈", Unstable, "🏳", 1, false)}},
 		{"keycap", "#\ufe0f\u20e3", []Cluster{c("#\ufe0f\u20e3", Unstable, "#", 1, false)}},
-		// VS16 を除くとキーキャップになるもの（ファジングで見つかった）。簡略な形になるまで規則を当てる。
+		// VS16 を除くとキーキャップになるもの（ファジングで見つかった）。簡略な形になるまで規則を適用する。
 		{"vs16 after keycap mark", "0\u20e3\ufe0f", []Cluster{c("0\u20e3\ufe0f", Unstable, "0", 1, false)}},
 		// 簡略な形が見えない文字になるもの（キーキャップの規則で、既定で無視されるハングルの初声の埋め字だけになる）。
 		{"keycap mark after hangul filler", "\u115f\u20e3", []Cluster{c("\u115f\u20e3", Invisible, "?", 1, false)}},
@@ -116,7 +116,7 @@ func TestClusters(t *testing.T) {
 	}
 }
 
-// TestNext は、Next が All と同じ区切りを返し、空の文字列で空の Cluster を返すことを確かめる。
+// TestNext は、Next が All と同じ区切りを返し、空の文字列で空の Cluster を返すことを確認する。
 func TestNext(t *testing.T) {
 	t.Parallel()
 	c, rest := Next("")
@@ -139,7 +139,7 @@ func TestNext(t *testing.T) {
 	}
 }
 
-// TestAllStopsEarly は、All の繰り返しを途中でやめられることを確かめる。
+// TestAllStopsEarly は、All の繰り返しを途中でやめられることを確認する。
 func TestAllStopsEarly(t *testing.T) {
 	t.Parallel()
 	count := 0
@@ -152,7 +152,7 @@ func TestAllStopsEarly(t *testing.T) {
 	}
 }
 
-// TestLongCluster は、とても長い書記素クラスタ（結合文字が続くもの）を 1 つとして扱えることを確かめる。
+// TestLongCluster は、とても長い書記素クラスタ（結合文字が続くもの）を 1 つとして扱えることを確認する。
 func TestLongCluster(t *testing.T) {
 	t.Parallel()
 	s := "e" + strings.Repeat("\u0301", 10000)

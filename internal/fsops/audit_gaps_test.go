@@ -45,7 +45,7 @@ func replaceWithRealDir(t *testing.T, p string) {
 // ---- I1 ----
 
 // TestOverwriteTargetReplacedSameSize は、上書きの決定があっても、上書き先が計画後に同じ大きさ・同じ更新日時の別のファイルに
-// 置き換えられていれば、上書きしないことを確かめる（I1、§7.3。checkTarget の fileID の照合）。コピーと移動の両方。
+// 置き換えられていれば、上書きしないことを確認する（I1、§7.3。checkTarget の fileID の照合）。コピーと移動の両方。
 func TestOverwriteTargetReplacedSameSize(t *testing.T) {
 	t.Parallel()
 	for _, op := range []OpKind{OpCopy, OpMove} {
@@ -72,7 +72,7 @@ func TestOverwriteTargetReplacedSameSize(t *testing.T) {
 	}
 }
 
-// TestMoveOverwriteTargetReplaced は、移動の上書きで、上書き先が計画後に置き換えられていれば上書きしないことを確かめる（I1、§7.3）。
+// TestMoveOverwriteTargetReplaced は、移動の上書きで、上書き先が計画後に置き換えられていれば上書きしないことを確認する（I1、§7.3）。
 func TestMoveOverwriteTargetReplaced(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -96,7 +96,7 @@ func TestMoveOverwriteTargetReplaced(t *testing.T) {
 	}
 }
 
-// TestMoveOverwriteTargetGone は、上書きの決定があり、上書き先が計画後に消えていれば、衝突なしとして移動することを確かめる
+// TestMoveOverwriteTargetGone は、上書きの決定があり、上書き先が計画後に消えていれば、衝突なしとして移動することを確認する
 // （§9.3。消えた後に現れた同名のものは、排他リネームで上書きしない）。
 func TestMoveOverwriteTargetGone(t *testing.T) {
 	t.Parallel()
@@ -118,7 +118,7 @@ func TestMoveOverwriteTargetGone(t *testing.T) {
 }
 
 // TestMoveAutoRenameExistingCandidate は、移動の自動リネームで、候補の名前が既にある（計画後に現れたものを含む）場合に、
-// それを上書きせず次の番号を使うことを確かめる（I1、§9.2）。
+// それを上書きせず次の番号を使うことを確認する（I1、§9.2）。
 func TestMoveAutoRenameExistingCandidate(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -135,7 +135,7 @@ func TestMoveAutoRenameExistingCandidate(t *testing.T) {
 }
 
 // TestMergeTargetReplacedByDir は、マージの決定があっても、マージ先が計画後に別の実フォルダ（リンクではない）に置き換えられていれば、
-// その中に書かずに Skipped（KindExist）にすることを確かめる（I1、§7.3。fileID の照合）。コピーと移動の両方。
+// その中に書かずに Skipped（KindExist）にすることを確認する（I1、§7.3。fileID の照合）。コピーと移動の両方。
 func TestMergeTargetReplacedByDir(t *testing.T) {
 	t.Parallel()
 	for _, op := range []OpKind{OpCopy, OpMove} {
@@ -164,7 +164,7 @@ func TestMergeTargetReplacedByDir(t *testing.T) {
 // ---- I2 ----
 
 // TestRemoveRecordedKeepsSameSizeReplacement は、記録の後に、同じ大きさ・同じ更新日時の別のファイルへ置き換えられた移動元を
-// 消さないことを確かめる（I2、§13.3。recordEntry.matches の fileID の照合）。
+// 消さないことを確認する（I2、§13.3。recordEntry.matches の fileID の照合）。
 func TestRemoveRecordedKeepsSameSizeReplacement(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -185,7 +185,7 @@ func TestRemoveRecordedKeepsSameSizeReplacement(t *testing.T) {
 }
 
 // TestFileSyncFailure は、ファイルの同期（§10.5）の失敗で、そのファイルを最終名にせず一時ファイルも残さないこと、
-// ボリュームをまたぐ移動では移動元を消さないことを確かめる（I2、I3）。
+// ボリュームをまたぐ移動では移動元を消さないことを確認する（I2、I3）。
 func TestFileSyncFailure(t *testing.T) {
 	t.Parallel()
 	injected := errors.New("injected file sync failure")
@@ -224,7 +224,7 @@ func TestFileSyncFailure(t *testing.T) {
 // ---- I4 ----
 
 // TestDestDirReplacedAfterPlan は、計画の後に DestDir が別の実フォルダに置き換えられていれば、その中に書かずに失敗にすることを
-// 確かめる（§13.1。openDestRoot の fileID の照合）。コピーと移動の両方。
+// 確認する（§13.1。openDestRoot の fileID の照合）。コピーと移動の両方。
 func TestDestDirReplacedAfterPlan(t *testing.T) {
 	t.Parallel()
 	for _, op := range []OpKind{OpCopy, OpMove} {
@@ -251,8 +251,8 @@ func TestDestDirReplacedAfterPlan(t *testing.T) {
 
 // ---- I7 ----
 
-// TestLockRetryCancelPaths は、§17.1 のやり直しの待ちの間にキャンセルされても、各経路で I1〜I3 が保たれることを確かめる（I7）。
-// コピー元を開く・検証の読み直し・上書き・自動リネーム・同一ボリュームの移動・マージの中身・マージの後の移動元のフォルダの削除。
+// TestLockRetryCancelPaths は、§17.1 の再試行の待ちの間にキャンセルされても、各経路で I1〜I3 が保たれることを確認する（I7）。
+// コピー元を開く・検証の再読み込みし・上書き・自動リネーム・同一ボリュームの移動・マージの内容・マージの後の移動元のフォルダの削除。
 func TestLockRetryCancelPaths(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -264,7 +264,7 @@ func TestLockRetryCancelPaths(t *testing.T) {
 		decide   map[string]Decision
 		verify   VerifyMode
 		wantSrc  map[string]string // src の中に残っていなければならないもの
-		wantDest map[string]string // dest の中身（すべて）
+		wantDest map[string]string // dest の内容（すべて）
 	}{
 		{name: "copy open", op: OpCopy, fault: "open", tree: testfs.Tree{"src/f.txt": testfs.File("f"), "dest": testfs.Dir()},
 			sources: []string{"f.txt"}, wantSrc: map[string]string{"f.txt": "f"}, wantDest: map[string]string{}},
@@ -323,8 +323,8 @@ func TestLockRetryCancelPaths(t *testing.T) {
 	}
 }
 
-// TestLockRetryCancelSourceRemoval は、ボリュームをまたぐ移動で、移動元の削除のやり直しを待つ間にキャンセルされたら、
-// 残りの移動元を消さずに OutcomeCopiedSourceKept（KindCanceled）にすることを確かめる（I2、I7）。
+// TestLockRetryCancelSourceRemoval は、ボリュームをまたぐ移動で、移動元の削除の再試行を待つ間にキャンセルされたら、
+// 残りの移動元を消さずに OutcomeCopiedSourceKept（KindCanceled）にすることを確認する（I2、I7）。
 func TestLockRetryCancelSourceRemoval(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -344,7 +344,7 @@ func TestLockRetryCancelSourceRemoval(t *testing.T) {
 }
 
 // TestLockRetryCancelTempCleanup は、書き込み中にキャンセルされた一時ファイルの削除（lockRetrier.removeTemp）が使用中なら、
-// キャンセルの後もやり直して消すことを確かめる（I3、§17.1）。
+// キャンセルの後も再試行して消すことを確認する（I3、§17.1）。
 func TestLockRetryCancelTempCleanup(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -369,7 +369,7 @@ func TestLockRetryCancelTempCleanup(t *testing.T) {
 }
 
 // TestMoveOverwriteHardLinkToSource は、移動の上書きで、上書き先が移動元と同じファイルへのハードリンクなら、リネームせずに
-// Failed（KindSameFile）にし、両方の名前が残ることを確かめる（§7.3。Unix の rename は何もせずに成功を返し、Done と報告していた）。
+// Failed（KindSameFile）にし、両方の名前が残ることを確認する（§7.3。Unix の rename は何もせずに成功を返し、Done と報告していた）。
 func TestMoveOverwriteHardLinkToSource(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -387,7 +387,7 @@ func TestMoveOverwriteHardLinkToSource(t *testing.T) {
 	wantFiles(t, root, map[string]string{"src/f.txt": "data", "dest/f.txt": "data"})
 }
 
-// TestResultMethod は、ItemResult.Method に、実際に使った方式が入ることを確かめる（§7.4）。
+// TestResultMethod は、ItemResult.Method に、実際に使った方式が入ることを確認する（§7.4）。
 func TestResultMethod(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

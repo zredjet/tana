@@ -31,7 +31,7 @@ const (
 	KindResize
 	// KindMessage は、Post で送られたもの。Event.Msg に入る。
 	KindMessage
-	// KindWake は、Wake の知らせ（進捗など、最新の値を読み直す）。何回 Wake しても、まとめて 1 回になることがある。
+	// KindWake は、Wake の通知（進捗など、最新の値を再読み込みする）。何回 Wake しても、まとめて 1 回になることがある。
 	KindWake
 	// KindSignal は、シグナル（SIGINT・SIGTERM・SIGHUP、Windows のコンソールを閉じる通知）。Event.Signal に入る。
 	// ハンドラがどう返しても、この後 Run は SignalError を返して終わる。
@@ -68,7 +68,7 @@ type SignalError struct{ Signal os.Signal }
 
 func (e *SignalError) Error() string { return "tui: received signal " + e.Signal.String() }
 
-// ErrInputClosed は、端末の入力が閉じられた（読み取りの失敗を知らせずに）こと。
+// ErrInputClosed は、端末の入力が閉じられた（読み取りの失敗を通知せずに）こと。
 var ErrInputClosed = errors.New("tui: terminal input closed")
 
 // Stats は、最後のフレームを描いて書くのにかかった時間など（確認用。filer VU1 の「スクロールが遅れない」）。
@@ -95,7 +95,7 @@ type Loop struct {
 	woken   bool
 	failure *PanicError   // Go で始めた goroutine の最初の panic
 	done    bool          // Run が終わった（Post・Wake は捨てる）
-	notify  chan struct{} // 容量 1。Post・Wake・panic の知らせ
+	notify  chan struct{} // 容量 1。Post・Wake・panic の通知
 }
 
 // New は、端末 t のイベントループを作る。
@@ -123,7 +123,7 @@ func (l *Loop) Post(msg any) {
 	l.signal()
 }
 
-// Wake は、イベントループに知らせる（KindWake）。どの goroutine から呼んでもよく、待たない。
+// Wake は、イベントループに通知する（KindWake）。どの goroutine から呼んでもよく、待たない。
 // 進捗のように最新の値だけが要るものは、値を置き場所に書いてから Wake を呼ぶ（filer §10）。
 func (l *Loop) Wake() {
 	l.mu.Lock()
@@ -181,7 +181,7 @@ func (l *Loop) Run(h Handler) (err error) {
 		l.msgs = nil
 		failure := l.failure
 		l.mu.Unlock()
-		// 終わる直前に Go で始めた goroutine が panic していれば、それも返す（知らせを処理する前に終わった場合）。
+		// 終わる直前に Go で始めた goroutine が panic していれば、それも返す（通知を処理する前に終わった場合）。
 		if failure != nil && !errors.Is(err, failure) {
 			err = errors.Join(err, failure)
 		}
@@ -218,7 +218,7 @@ func (l *Loop) Run(h Handler) (err error) {
 	}
 }
 
-// step は、入力・待ち時間・知らせのどれか 1 つを処理する。block が false なら待たず、何もなければ handled は false。
+// step は、入力・待ち時間・通知のどれか 1 つを処理する。block が false なら待たず、何もなければ handled は false。
 func (l *Loop) step(h Handler, in <-chan term.Input, block bool) (handled, quit bool, err error) {
 	var timeout <-chan time.Time
 	if deadline, ok := l.dec.Deadline(); ok {
@@ -298,7 +298,7 @@ func (l *Loop) keys(h Handler, evs []keys.Event) bool {
 	return true
 }
 
-// notified は、Post・Wake・Go の panic の知らせを処理する。
+// notified は、Post・Wake・Go の panic の通知を処理する。
 func (l *Loop) notified(h Handler) (quit bool, err error) {
 	l.mu.Lock()
 	failure, msgs, woken := l.failure, l.msgs, l.woken
@@ -318,7 +318,7 @@ func (l *Loop) notified(h Handler) (quit bool, err error) {
 	return false, nil
 }
 
-// resize は、端末の大きさを読み直して、画面の大きさを変える。
+// resize は、端末の大きさを再読み込みして、画面の大きさを変える。
 func (l *Loop) resize() error {
 	cols, rows, err := l.t.Size()
 	if err != nil {

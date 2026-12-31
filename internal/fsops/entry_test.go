@@ -10,7 +10,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// checkEntry は lstatEntry(path) が want の種類・サイズを返すことを確かめる。modTime がゼロ値でなければ更新日時も比べる。
+// checkEntry は lstatEntry(path) が want の種類・サイズを返すことを確認する。modTime がゼロ値でなければ更新日時も比べる。
 func checkEntry(t *testing.T, path string, want EntryType, size int64, modTime time.Time) {
 	t.Helper()
 	info, err := lstatEntry(path)
@@ -61,7 +61,7 @@ func TestLstatEntryNotFound(t *testing.T) {
 	}
 }
 
-// TestLstatEntryLinks は、リンクを辿らずにリンク自体の種類を返すことを確かめる（I4 の前提）。
+// TestLstatEntryLinks は、リンクを辿らずにリンク自体の種類を返すことを確認する（I4 の前提）。
 func TestLstatEntryLinks(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -113,7 +113,7 @@ func TestLstatEntryFIFO(t *testing.T) {
 }
 
 // TestLstatEntryWin32UnsafeNames は、末尾が . や空白の名前と予約名のエントリを、
-// 同名の別エントリ（foo）と取り違えずに調べられることを確かめる（SPEC §8.2）。
+// 同名の別エントリ（foo）と取り違えずに調べられることを確認する（SPEC §8.2）。
 // 名前ごとに種類・サイズを変えておき、取り違えれば結果が変わるようにする。
 func TestLstatEntryWin32UnsafeNames(t *testing.T) {
 	t.Parallel()

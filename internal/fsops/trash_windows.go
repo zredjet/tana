@@ -142,7 +142,7 @@ func recycleCapacity(root string) (capacity int64, ok bool, err error) {
 	name := windows.UTF16ToString(buf)
 	i, j := strings.IndexByte(name, '{'), strings.IndexByte(name, '}')
 	if i < 0 || j < i {
-		return 0, false, errTrashSettingsUnknown // 使えないとは確かめていない（§12.2）
+		return 0, false, errTrashSettingsUnknown // 使えないとは確認していない（§12.2）
 	}
 	guid := name[i : j+1]
 	volKey := bitBucketVolumeKey + guid
@@ -172,12 +172,12 @@ func recycleCapacity(root string) (capacity int64, ok bool, err error) {
 		return 0, false, err
 	}
 	if !found {
-		return 0, false, errTrashSettingsUnknown // 最大サイズが分からない。使えないとは確かめていない（§12.2）
+		return 0, false, errTrashSettingsUnknown // 最大サイズが分からない。使えないとは確認していない（§12.2）
 	}
 	return int64(v) << 20, true, nil
 }
 
-// itemSize は、ごみ箱の最大サイズと比べる項目の大きさ（ファイルの大きさ、フォルダは中身のファイルの大きさの合計）を返す（§12.1）。
+// itemSize は、ごみ箱の最大サイズと比べる項目の大きさ（ファイルの大きさ、フォルダは内容のファイルの大きさの合計）を返す（§12.1）。
 // リンクには入り込まない（§13.1）。
 func itemSize(ctx context.Context, p string, info EntryInfo) (int64, error) {
 	if info.Type != TypeDir {

@@ -94,7 +94,7 @@ func item(role app.Role, label string, ids ...string) Item {
 	return Item{Role: role, IDs: ids, Label: label}
 }
 
-// 案内の定義。テストで、どの項目の操作にもキーがあることを確かめる（Guides）。
+// 案内の定義。テストで、どの項目の操作にもキーがあることを確認する（Guides）。
 var (
 	// 閲覧の画面の最下行（filer §5.1）。80 桁に収める（ほかのキーはヘルプで示す）。
 	MainGuide = Guide{Sep: SepWide, Items: []Item{
@@ -147,7 +147,7 @@ var (
 	}}
 )
 
-// Guides は、すべての案内（テストで、項目の操作にキーがあることを確かめる）。
+// Guides は、すべての案内（テストで、項目の操作にキーがあることを確認する）。
 var Guides = []Guide{MainGuide, ExecGuide, ConfirmGuide, ConfirmConflictsGuide, ConfirmNoneGuide, ConfirmPurgeGuide,
 	DeleteGuide, DeleteNoneGuide, RenameGuide, NewDirGuide, CancelAskGuide, ProgressGuide, ForceQuitGuide,
 	{Items: []Item{ResultPurge, ResultInside, ResultEnglish, ResultClose}}, ConflictRowGuide, ConflictAllGuide, ConflictKeysGuide}

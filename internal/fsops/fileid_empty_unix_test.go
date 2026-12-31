@@ -9,7 +9,7 @@ import (
 )
 
 // TestIDStatEmptySynthetic は、macOS の exFAT・FAT32 の空のファイルの仮の ino（2^63 以上。操作のたびに変わる。V25）を、
-// 一定の値に置き換えることを確かめる（§8.3）。中身のあるファイル・フォルダ・小さな ino は置き換えない。
+// 一定の値に置き換えることを確認する（§8.3）。空でないファイル・フォルダ・小さな ino は置き換えない。
 func TestIDStatEmptySynthetic(t *testing.T) {
 	t.Parallel()
 	// Stat_t.Mode の型は OS ごとに違う（macOS は uint16、Linux は uint32）ので、型の付かない定数で代入する。

@@ -25,7 +25,7 @@ func setAttrs(t *testing.T, path string, add uint32) {
 	t.Cleanup(func() { windows.SetFileAttributes(p16, a) })
 }
 
-// TestListAttributesWindows は、隠し属性と、ファイルの読み取り専用属性を返し、フォルダの読み取り専用属性は見ないことを確かめる（§14.3）。
+// TestListAttributesWindows は、隠し属性と、ファイルの読み取り専用属性を返し、フォルダの読み取り専用属性は見ないことを確認する（§14.3）。
 func TestListAttributesWindows(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -58,7 +58,7 @@ func TestListAttributesWindows(t *testing.T) {
 	}
 }
 
-// TestListJunction は、ジャンクションを TypeJunction として返し、ReadDir に渡すと中に入り、Readlink でリンク先を返すことを確かめる（§14.3）。
+// TestListJunction は、ジャンクションを TypeJunction として返し、ReadDir に渡すと中に入り、Readlink でリンク先を返すことを確認する（§14.3）。
 func TestListJunction(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

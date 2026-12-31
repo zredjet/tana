@@ -61,7 +61,7 @@ func diff(s *Screen, e *emu.Terminal, cols func(x int) bool) []string {
 }
 
 // flushTo は、s を e に出力し、エミュレータが記録した誤り（T2）があれば失敗にする。
-// 同期出力の終わりを書き忘れていないこと（端末が表示を止めたままにならないこと）も確かめる。
+// 同期出力の終わりを書き忘れていないこと（端末が表示を止めたままにならないこと）も確認する。
 func flushTo(t *testing.T, s *Screen, e *emu.Terminal) string {
 	t.Helper()
 	var b bytes.Buffer
@@ -120,7 +120,7 @@ func TestPutWideClusters(t *testing.T) {
 	}
 }
 
-// TestPutDisplayForms は、表示する形で置くこと（T2・T6。tui §4）を確かめる。
+// TestPutDisplayForms は、表示する形で置くこと（T2・T6。tui §4）を確認する。
 func TestPutDisplayForms(t *testing.T) {
 	t.Parallel()
 	s := New(10, 1)
@@ -133,7 +133,7 @@ func TestPutDisplayForms(t *testing.T) {
 	}
 }
 
-// TestStraddlingCluster は、領域の端にまたがる幅 2 の文字の、領域の外の部分を空白にすることを確かめる（T5 の例外）。
+// TestStraddlingCluster は、領域の端にまたがる幅 2 の文字の、領域の外の部分を空白にすることを確認する（T5 の例外）。
 func TestStraddlingCluster(t *testing.T) {
 	t.Parallel()
 	red := Style{FG: ColorRed}
@@ -187,7 +187,7 @@ func TestFillAndAnchors(t *testing.T) {
 	}
 }
 
-// TestOutside は、画面の外のセルと行を読んだときに、空のものを返すことを確かめる。
+// TestOutside は、画面の外のセルと行を読んだときに、空のものを返すことを確認する。
 func TestOutside(t *testing.T) {
 	t.Parallel()
 	s := New(2, 1)
@@ -215,7 +215,7 @@ func TestResize(t *testing.T) {
 	}
 }
 
-// TestFlushDiff は、2 回目以降の出力が差分だけであることを確かめる。
+// TestFlushDiff は、2 回目以降の出力が差分だけであることを確認する。
 func TestFlushDiff(t *testing.T) {
 	t.Parallel()
 	s := New(5, 2)
@@ -237,7 +237,7 @@ func TestFlushDiff(t *testing.T) {
 	}
 }
 
-// TestFlushPositioning は、カーソルの位置を指定し直す場所（tui §6）を確かめる。
+// TestFlushPositioning は、カーソルの位置を再指定する場所（tui §6）を確認する。
 func TestFlushPositioning(t *testing.T) {
 	t.Parallel()
 	s := New(8, 1)
@@ -252,7 +252,7 @@ func TestFlushPositioning(t *testing.T) {
 		t.Errorf("output\n got  %q\n want %q", out, want)
 	}
 	// 幅 2 以上の、違いうる文字は、先に空白で消してから書く（端末が狭く描いても前の内容が残らない）。
-	// 違いうる文字のある行は、最初のその文字から行末までを、変わっていなくても書き直す（端末が広く描いてはみ出した分を直す）。
+	// 違いうる文字のある行は、最初のその文字から行末までを、変わっていなくても書き直す（端末が広く描いてはみ出した部分を修正する）。
 	s.Put(full, 0, 0, "\U0001faf9", Style{})
 	out = flushTo(t, s, e)
 	if want := synced("\x1b[1;1H  \x1b[1;1H\U0001faf9\x1b[1;3Hcd\x1b[1;5H○\x1b[1;6He  "); out != want {
@@ -260,8 +260,8 @@ func TestFlushPositioning(t *testing.T) {
 	}
 }
 
-// TestFlushSeparatesJoiningClusters は、隣の欄の文字と結合しうるとき、先にそのセルを空白で消し、位置を指定し直して分けることを確かめる
-// （位置の指定で分かれて描く端末: Terminal.app・conhost。VT7）。後ろでも位置を指定し直す。
+// TestFlushSeparatesJoiningClusters は、隣の欄の文字と結合しうるとき、先にそのセルを空白で消し、位置を再指定して分けることを確認する
+// （位置の指定で分かれて描く端末: Terminal.app・conhost。VT7）。後ろでも位置を再指定する。
 func TestFlushSeparatesJoiningClusters(t *testing.T) {
 	t.Parallel()
 	s := New(6, 1)
@@ -278,7 +278,7 @@ func TestFlushSeparatesJoiningClusters(t *testing.T) {
 	}
 }
 
-// TestFlushSyncOutput は、1 回の出力を同期出力の開始と終わりで囲むことを確かめる（tui §6。VT5）。
+// TestFlushSyncOutput は、1 回の出力を同期出力の開始と終わりで囲むことを確認する（tui §6。VT5）。
 func TestFlushSyncOutput(t *testing.T) {
 	t.Parallel()
 	s := New(4, 1)
@@ -293,7 +293,7 @@ func TestFlushSyncOutput(t *testing.T) {
 	}
 }
 
-// TestFlushRepositionsAfterJoin は、左のセルと結合しうる書記素クラスタを書いた後で、位置を指定し直すことを確かめる（tui §6。VT7）。
+// TestFlushRepositionsAfterJoin は、左のセルと結合しうる書記素クラスタを書いた後で、位置を再指定することを確認する（tui §6。VT7）。
 // 左のセルにまとめて桁を進めない端末（Windows Terminal・iTerm2）でも、ずれがその 2 つのセルの中で止まる。
 func TestFlushRepositionsAfterJoin(t *testing.T) {
 	t.Parallel()
@@ -315,7 +315,7 @@ func TestFlushRepositionsAfterJoin(t *testing.T) {
 }
 
 // TestFlushJoinLeavesNoJoinableRemains は、左のセルにまとめる端末で、まとめられた書記素クラスタのセルに前の内容が残り、
-// それが次の書記素クラスタと結合して、ずれが広がることがないことを確かめる（VT7）。
+// それが次の書記素クラスタと結合して、ずれが広がることがないことを確認する（VT7）。
 // 結合しうる書記素クラスタは、先にそのセルを空白で消してから書く（tui §6）。
 func TestFlushJoinLeavesNoJoinableRemains(t *testing.T) {
 	t.Parallel()
@@ -336,7 +336,7 @@ func TestFlushJoinLeavesNoJoinableRemains(t *testing.T) {
 	}
 }
 
-// TestFlushJoinAfterPrepend は、左の書記素クラスタがプリペンドで終わる場合も、結合しうる書記素クラスタのセルに前の内容を残さないことを確かめる。
+// TestFlushJoinAfterPrepend は、左の書記素クラスタがプリペンドで終わる場合も、結合しうる書記素クラスタのセルに前の内容を残さないことを確認する。
 // 消すための空白もプリペンドに結合するので、左のプリペンドごと消してから書き直す（VT7。FuzzJoinLeft が見つけた）。
 func TestFlushJoinAfterPrepend(t *testing.T) {
 	t.Parallel()
@@ -374,7 +374,7 @@ func TestFlushStylesAndNoColor(t *testing.T) {
 	}
 }
 
-// TestInvalidStyle は、範囲外の色と未知の属性を、格子に入れる前に捨てることを確かめる（T6。端末に出すものと格子を合わせる）。
+// TestInvalidStyle は、範囲外の色と未知の属性を、格子に入れる前に捨てることを確認する（T6。端末に出すものと格子を合わせる）。
 func TestInvalidStyle(t *testing.T) {
 	t.Parallel()
 	s := New(4, 2)
@@ -420,7 +420,7 @@ func TestFlushCursor(t *testing.T) {
 	}
 }
 
-// TestInvalidate は、Invalidate の後の出力が、全体を描き直すことを確かめる（端末の内容が分からなくなったとき）。
+// TestInvalidate は、Invalidate の後の出力が、全体を再描画することを確認する（端末の内容が分からなくなったとき）。
 func TestInvalidate(t *testing.T) {
 	t.Parallel()
 	s := New(3, 1)
@@ -445,7 +445,7 @@ func (f failingWriter) Write(p []byte) (int, error) {
 	return n, errors.New("write failed")
 }
 
-// TestFlushWriteError は、書き込みに失敗したら、次の Flush で全体を書き直すことを確かめる（T6。端末の内容が分からない）。
+// TestFlushWriteError は、書き込みに失敗したら、次の Flush で全体を書き直すことを確認する（T6。端末の内容が分からない）。
 func TestFlushWriteError(t *testing.T) {
 	t.Parallel()
 	s := New(4, 2)
@@ -464,7 +464,7 @@ func TestFlushWriteError(t *testing.T) {
 	}
 }
 
-// TestWidthMismatch は、幅の計算が合わない端末で、ずれがその行のその領域の中で止まることを確かめる（T6）。
+// TestWidthMismatch は、幅の計算が合わない端末で、ずれがその行のその領域の中で止まることを確認する（T6）。
 // 左のペインに幅が曖昧な文字と新しい絵文字を置き、端末はそれを 2 桁と 1 桁で描く。
 func TestWidthMismatch(t *testing.T) {
 	t.Parallel()
@@ -482,7 +482,7 @@ func TestWidthMismatch(t *testing.T) {
 	if d := diff(s, e, func(x int) bool { return x >= 10 }); len(d) > 0 {
 		t.Errorf("right pane: %q", d)
 	}
-	// 右のペインを変えずに左のペインだけを描き直しても、右のペインは崩れない。
+	// 右のペインを変えずに左のペインだけを再描画しても、右のペインは崩れない。
 	s.Put(left, 0, 0, "○○○○○○○○○○", Style{Attr: AttrBold})
 	flushTo(t, s, e)
 	if d := diff(s, e, func(x int) bool { return x >= 10 }); len(d) > 0 {

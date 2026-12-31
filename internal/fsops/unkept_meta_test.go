@@ -10,7 +10,7 @@ import (
 )
 
 // TestUnkeptMetadataWarning は、fsops が保持しないメタデータ（macOS のタグ、Linux の user.* の拡張属性、Windows の代替データストリーム）が
-// コピー元のファイル・フォルダにあれば、コピーとボリュームをまたぐ移動で KindMetadata の警告にし、ないものには警告しないことを確かめる（§15）。
+// コピー元のファイル・フォルダにあれば、コピーとボリュームをまたぐ移動で KindMetadata の警告にし、ないものには警告しないことを確認する（§15）。
 func TestUnkeptMetadataWarning(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

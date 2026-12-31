@@ -20,7 +20,7 @@ func symlinkPrivilegeErr() (error, Kind) { return unix.EPERM, KindLinkUnsupporte
 // noSpaceErr は、書き込み中の容量不足のエラー（§10.3）を返す（テストの注入用）。
 func noSpaceErr() error { return unix.ENOSPC }
 
-// TestCopyPermissions は、Unix のパーミッション（0o777 の範囲）が保持され、setuid・setgid・sticky が保持されないことを確かめる（§15）。
+// TestCopyPermissions は、Unix のパーミッション（0o777 の範囲）が保持され、setuid・setgid・sticky が保持されないことを確認する（§15）。
 func TestCopyPermissions(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -62,7 +62,7 @@ func umask(t *testing.T) os.FileMode {
 	return 0o666 &^ fi.Mode().Perm()
 }
 
-// TestCopyTempFilePerm は、コピー中（フックで停止）の一時ファイルの権限が 0o600 であることを確かめる（§10.1 の手順 2、§18.4「メタデータ」）。
+// TestCopyTempFilePerm は、コピー中（フックで停止）の一時ファイルの権限が 0o600 であることを確認する（§10.1 の手順 2、§18.4「メタデータ」）。
 // 最終名にした後は、コピー元の権限になる。
 func TestCopyTempFilePerm(t *testing.T) {
 	t.Parallel()

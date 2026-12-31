@@ -148,7 +148,7 @@ func tree(t *testing.T) string {
 	return root
 }
 
-// TestBrowse は、一覧、フォルダに入る、親へ戻る（カーソルを来たフォルダに置く）ことを確かめる（filer §6・§7）。
+// TestBrowse は、一覧、フォルダに入る、親へ戻る（カーソルを来たフォルダに置く）ことを確認する（filer §6・§7）。
 func TestBrowse(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -181,7 +181,7 @@ func TestBrowse(t *testing.T) {
 	}
 }
 
-// TestCursorMoves は、カーソルの移動が端で止まり、ページ単位の移動が描いた行数を使うことを確かめる。
+// TestCursorMoves は、カーソルの移動が端で止まり、ページ単位の移動が描いた行数を使うことを確認する。
 func TestCursorMoves(t *testing.T) {
 	t.Parallel()
 	root := tempDir(t)
@@ -216,7 +216,7 @@ func TestCursorMoves(t *testing.T) {
 	}
 }
 
-// TestMarks は、マークの切り替え（.. はマークしない）と、すべてマークする・外すことを確かめる。
+// TestMarks は、マークの切り替え（.. はマークしない）と、すべてマークする・外すことを確認する。
 func TestMarks(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -240,7 +240,7 @@ func TestMarks(t *testing.T) {
 	}
 }
 
-// TestHiddenToggle は、隠しファイルの表示の切り替えで、隠れた項目のマークを外すことを確かめる（見えない項目を操作の対象にしない。filer §6）。
+// TestHiddenToggle は、隠しファイルの表示の切り替えで、隠れた項目のマークを外すことを確認する（見えない項目を操作の対象にしない。filer §6）。
 func TestHiddenToggle(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -265,7 +265,7 @@ func TestHiddenToggle(t *testing.T) {
 	}
 }
 
-// TestHiddenAttribute は、名前の . で隠さない設定（Windows）では . で始まる名前を出すことを確かめる。
+// TestHiddenAttribute は、名前の . で隠さない設定（Windows）では . で始まる名前を出すことを確認する。
 func TestHiddenAttribute(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -275,7 +275,7 @@ func TestHiddenAttribute(t *testing.T) {
 	}
 }
 
-// TestReload は、再読み込みでマークを名前で保ち、カーソルを同じ名前の項目に置くことを確かめる（filer §6）。
+// TestReload は、再読み込みでマークを名前で保ち、カーソルを同じ名前の項目に置くことを確認する（filer §6）。
 func TestReload(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -306,7 +306,7 @@ func TestReload(t *testing.T) {
 	}
 }
 
-// TestReloadVanished は、表示中のフォルダが消えていたら、存在する祖先のうち最も近いフォルダを表示することを確かめる（filer §6）。
+// TestReloadVanished は、表示中のフォルダが消えていたら、存在する祖先のうち最も近いフォルダを表示することを確認する（filer §6）。
 func TestReloadVanished(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -323,7 +323,7 @@ func TestReloadVanished(t *testing.T) {
 	h.wantMessage(msg.ShowingAncestor(msg.Kind(fsops.KindNotFound)))
 }
 
-// TestInitialMissing は、起動時のフォルダがなければ、開ける祖先を表示することを確かめる。
+// TestInitialMissing は、起動時のフォルダがなければ、開ける祖先を表示することを確認する。
 func TestInitialMissing(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -336,7 +336,7 @@ func TestInitialMissing(t *testing.T) {
 	}
 }
 
-// TestEnterFails は、フォルダに入れなかったとき、元のフォルダに留まり、理由を出すことを確かめる（filer §6）。
+// TestEnterFails は、フォルダに入れなかったとき、元のフォルダに留まり、理由を出すことを確認する（filer §6）。
 func TestEnterFails(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -354,7 +354,7 @@ func TestEnterFails(t *testing.T) {
 	h.wantMessage("")
 }
 
-// TestEnterNoPermission は、権限のないフォルダで、アクセス権がないことを出して留まることを確かめる。
+// TestEnterNoPermission は、権限のないフォルダで、アクセス権がないことを出して留まることを確認する。
 func TestEnterNoPermission(t *testing.T) {
 	t.Parallel()
 	if runtime.GOOS == "windows" {
@@ -378,7 +378,7 @@ func TestEnterNoPermission(t *testing.T) {
 	h.wantMessage(msg.CannotOpenDir("アクセス権がありません"))
 }
 
-// TestLoadCancel は、読み込み中の表示と、Esc で中止して元のフォルダに留まることを確かめる（filer §6、U5）。
+// TestLoadCancel は、読み込み中の表示と、Esc で中止して元のフォルダに留まることを確認する（filer §6、U5）。
 // 読み込み中は、そのペインの操作を受け付けない。中止した読み込みの結果は捨てる。
 func TestLoadCancel(t *testing.T) {
 	t.Parallel()
@@ -413,8 +413,8 @@ func TestLoadCancel(t *testing.T) {
 	}
 }
 
-// TestNewerLoadWins は、読み込み中に別の読み込みを始めたら、古い結果を捨てることを確かめる。
-// 読み込み中のペインへの操作は受け付けない（Ctrl+R も読み直さない。filer §6）ので、もう一方のペインの = で、新しい読み込みを始める。
+// TestNewerLoadWins は、読み込み中に別の読み込みを始めたら、古い結果を捨てることを確認する。
+// 読み込み中のペインへの操作は受け付けない（Ctrl+R も再読み込みしない。filer §6）ので、もう一方のペインの = で、新しい読み込みを始める。
 func TestNewerLoadWins(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -430,7 +430,7 @@ func TestNewerLoadWins(t *testing.T) {
 	}
 }
 
-// TestOpenFile は、ファイルで Enter を押すと関連付けで開くことを確かめる（filer §7）。
+// TestOpenFile は、ファイルで Enter を押すと関連付けで開くことを確認する（filer §7）。
 func TestOpenFile(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -443,7 +443,7 @@ func TestOpenFile(t *testing.T) {
 	h.wantMessage(msg.Opened("a.txt"))
 }
 
-// TestOpenExecutable は、実行ファイルは確認してから開き、確認を描く前に届いたキーでは確定しないことを確かめる（filer §7、U2）。
+// TestOpenExecutable は、実行ファイルは確認してから開き、確認を描く前に届いたキーでは確定しないことを確認する（filer §7、U2）。
 func TestOpenExecutable(t *testing.T) {
 	t.Parallel()
 	root := tempDir(t)
@@ -478,7 +478,7 @@ func TestOpenExecutable(t *testing.T) {
 	}
 }
 
-// TestCannotOpenName は、開けない名前（Windows の VU10）なら開かずに理由を出すことを確かめる（filer §7）。
+// TestCannotOpenName は、開けない名前（Windows の VU10）なら開かずに理由を出すことを確認する（filer §7）。
 func TestCannotOpenName(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -491,7 +491,7 @@ func TestCannotOpenName(t *testing.T) {
 	h.wantMessage(msg.CannotOpenName)
 }
 
-// TestGoPath は、パスの入力で移動することを確かめる。入力を中止すれば何もしない。
+// TestGoPath は、パスの入力で移動することを確認する。入力を中止すれば何もしない。
 func TestGoPath(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -524,7 +524,7 @@ func TestGoPath(t *testing.T) {
 	h.wantMessage(msg.CannotOpenDir("見つかりません"))
 }
 
-// TestResolve は、入力されたパスの解釈を確かめる。
+// TestResolve は、入力されたパスの解釈を確認する。
 func TestResolve(t *testing.T) {
 	t.Parallel()
 	if runtime.GOOS == "windows" {
@@ -543,7 +543,7 @@ func TestResolve(t *testing.T) {
 	}
 }
 
-// TestPanes は、ペインの切り替え、次のペインを同じフォルダにすること、指定したペインへの移動（すでにそこなら親へ）を確かめる。
+// TestPanes は、ペインの切り替え、次のペインを同じフォルダにすること、指定したペインへの移動（すでにそこなら親へ）を確認する。
 func TestPanes(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -572,7 +572,7 @@ func TestPanes(t *testing.T) {
 	}
 }
 
-// TestLinks は、リンクのフォルダにはリンクのパスのまま入り、リンク先がファイルなら開くことを確かめる（filer §6・§7）。
+// TestLinks は、リンクのフォルダにはリンクのパスのまま入り、リンク先がファイルなら開くことを確認する（filer §6・§7）。
 // 状態行に出すリンク先も読む。
 func TestLinks(t *testing.T) {
 	t.Parallel()
@@ -602,7 +602,7 @@ func TestLinks(t *testing.T) {
 	}
 }
 
-// TestNamesKept は、表示で置き換える名前（制御文字、NFD）でも、列挙で得た名前からパスを作ることを確かめる（U4）。
+// TestNamesKept は、表示で置き換える名前（制御文字、NFD）でも、列挙で得た名前からパスを作ることを確認する（U4）。
 func TestNamesKept(t *testing.T) {
 	t.Parallel()
 	root := tempDir(t)
@@ -624,7 +624,7 @@ func TestNamesKept(t *testing.T) {
 	}
 }
 
-// TestParentWhileLoading は、読み込み中のペインで親へ移る操作（Backspace・h・←）を受け付けず、読み込みを置き換えないことを確かめる。
+// TestParentWhileLoading は、読み込み中のペインで親へ移る操作（Backspace・h・←）を受け付けず、読み込みを置き換えないことを確認する。
 func TestParentWhileLoading(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -640,7 +640,7 @@ func TestParentWhileLoading(t *testing.T) {
 	}
 }
 
-// TestReloadUnloaded は、最初の読み込みを中止したペインを、再読み込みで読み込めることを確かめる。
+// TestReloadUnloaded は、最初の読み込みを中止したペインを、再読み込みで読み込めることを確認する。
 func TestReloadUnloaded(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -661,7 +661,7 @@ func TestReloadUnloaded(t *testing.T) {
 	}
 }
 
-// TestCancelOpen は、開く前の確認の中止では、読み込みの中止と言わないことを確かめる。
+// TestCancelOpen は、開く前の確認の中止では、読み込みの中止と言わないことを確認する。
 func TestCancelOpen(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -677,7 +677,7 @@ func TestCancelOpen(t *testing.T) {
 	h.wantMessage(msg.Kind(fsops.KindCanceled))
 }
 
-// TestStaleLinkTarget は、再読み込みの前に始めたリンク先の読み取りの結果を、新しい一覧に使わないことを確かめる。
+// TestStaleLinkTarget は、再読み込みの前に始めたリンク先の読み取りの結果を、新しい一覧に使わないことを確認する。
 func TestStaleLinkTarget(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -717,7 +717,7 @@ func (h *harness) fire() {
 	}
 }
 
-// TestPreviewNotNeeded は、表示形式が求めなければ、親フォルダの一覧もプレビューも読まないことを確かめる（2 ペイン）。
+// TestPreviewNotNeeded は、表示形式が求めなければ、親フォルダの一覧もプレビューも読まないことを確認する（2 ペイン）。
 func TestPreviewNotNeeded(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -734,7 +734,7 @@ func TestPreviewNotNeeded(t *testing.T) {
 	}
 }
 
-// TestPreview は、カーソル行のフォルダ・テキスト・バイナリのプレビューを確かめる（filer §6）。
+// TestPreview は、カーソル行のフォルダ・テキスト・バイナリのプレビューを確認する（filer §6）。
 func TestPreview(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -784,7 +784,7 @@ func TestPreview(t *testing.T) {
 	}
 }
 
-// TestPreviewCursorMoved は、読む前にカーソルが動いたら、古い項目のプレビューを読まないことを確かめる（U5）。
+// TestPreviewCursorMoved は、読む前にカーソルが動いたら、古い項目のプレビューを読まないことを確認する（U5）。
 func TestPreviewCursorMoved(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -806,7 +806,7 @@ func TestPreviewCursorMoved(t *testing.T) {
 	}
 }
 
-// TestPreviewReload は、再読み込みでプレビューも読み直すことを確かめる。
+// TestPreviewReload は、再読み込みでプレビューも再読み込みすることを確認する。
 func TestPreviewReload(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -830,7 +830,7 @@ func TestPreviewReload(t *testing.T) {
 	}
 }
 
-// TestParentListing は、親フォルダの一覧と今のフォルダの名前を確かめる。ルートでは読まない。
+// TestParentListing は、親フォルダの一覧と今のフォルダの名前を確認する。ルートでは読まない。
 func TestParentListing(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -849,13 +849,13 @@ func TestParentListing(t *testing.T) {
 		t.Errorf("pane 1 Parent: %q %v", current, ok)
 	}
 	h.do(ActNextPane)
-	h.do(ActParent) // ペイン 0 は root へ。親の一覧を読み直す
+	h.do(ActParent) // ペイン 0 は root へ。親の一覧を再読み込みする
 	if _, current, _, ok := h.pane(0).Parent(); !ok || current != filepath.Base(root) {
 		t.Errorf("after Parent: %q %v", current, ok)
 	}
 }
 
-// TestEnterDir は、l・→（ActEnterDir）はフォルダに入るだけで、ファイルやリンク先のファイルを開かないことを確かめる。
+// TestEnterDir は、l・→（ActEnterDir）はフォルダに入るだけで、ファイルやリンク先のファイルを開かないことを確認する。
 func TestEnterDir(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -881,7 +881,7 @@ func TestEnterDir(t *testing.T) {
 	}
 }
 
-// TestParentListingKeptAndError は、再読み込みの間も親フォルダの一覧を出したままにすることと、読めなかった理由を返すことを確かめる。
+// TestParentListingKeptAndError は、再読み込みの間も親フォルダの一覧を出したままにすることと、読めなかった理由を返すことを確認する。
 func TestParentListingKeptAndError(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -898,7 +898,7 @@ func TestParentListingKeptAndError(t *testing.T) {
 	h.run(h.a.SetNeeds(Needs{Parent: true}))
 	h.hold = true
 	h.do(ActReload)
-	h.step() // 一覧の再読み込み。親の一覧の読み直しは貯まる
+	h.step() // 一覧の再読み込み。親の一覧の再読み込みは貯まる
 	if len(h.held) == 0 {
 		t.Fatal("the parent listing is not re-read after the reload")
 	}
@@ -913,8 +913,8 @@ func TestParentListingKeptAndError(t *testing.T) {
 	}
 }
 
-// TestReloadWhileLoading は、読み込み中のペインを Ctrl+R で読み直さないことを確かめる（filer §6。読み込み中のペインは Esc のほかを受け付けない）。
-// 読み直すと、今の移動が知らせなしに取り消されるため。ほかのペインは読み直す。
+// TestReloadWhileLoading は、読み込み中のペインを Ctrl+R で再読み込みしないことを確認する（filer §6。読み込み中のペインは Esc のほかを受け付けない）。
+// 再読み込みすると、今の移動が通知なしに取り消されるため。ほかのペインは再読み込みする。
 func TestReloadWhileLoading(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -929,7 +929,7 @@ func TestReloadWhileLoading(t *testing.T) {
 	}
 }
 
-// TestMessageClearedInDialog は、ダイアログを開いている間のキー入力でも、メッセージ行を消すことを確かめる（filer §5.1）。
+// TestMessageClearedInDialog は、ダイアログを開いている間のキー入力でも、メッセージ行を消すことを確認する（filer §5.1）。
 func TestMessageClearedInDialog(t *testing.T) {
 	t.Parallel()
 	root := tree(t)

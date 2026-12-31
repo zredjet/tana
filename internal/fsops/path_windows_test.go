@@ -32,7 +32,7 @@ func TestSysPathWindows(t *testing.T) {
 	}
 }
 
-// TestCheckPathWindows は §8.1 の検査（Windows）を確かめる。
+// TestCheckPathWindows は §8.1 の検査（Windows）を確認する。
 func TestCheckPathWindows(t *testing.T) {
 	t.Parallel()
 	ok := []struct{ in, want string }{
@@ -82,7 +82,7 @@ func TestCheckPathWindows(t *testing.T) {
 	}
 }
 
-// TestUserPathWindows は、\\?\ 形式のパスを呼び出し側に返す形に戻すことを確かめる（§8.2）。
+// TestUserPathWindows は、\\?\ 形式のパスを呼び出し側に返す形に戻すことを確認する（§8.2）。
 func TestUserPathWindows(t *testing.T) {
 	t.Parallel()
 	tests := []struct{ in, want string }{

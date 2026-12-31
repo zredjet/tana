@@ -73,7 +73,7 @@ func windowsProbeSteps(t testing.TB) map[string]probeSection {
 	return out
 }
 
-// TestRecordDecoderMatchesProbe は、フェーズ12で実測したレコードの列を、記録したときと同じバイト列にすることを確かめる（T3。tui §8）。
+// TestRecordDecoderMatchesProbe は、フェーズ12で実測したレコードの列を、記録したときと同じバイト列にすることを確認する（T3。tui §8）。
 // 記録の hex は、手順ごとに読み取りを順に変換してつないだもの（最後に残った上位サロゲートは U+FFFD）。
 // ただし貼り付けの手順は、貼り付けた文字列と比べる。conhost の記録の hex は、Alt を離したレコードの文字（🍣）を
 // 含めるようにする前に作ったもので、🍣 が抜けているため（docs/probe-results の conhost）。
@@ -96,7 +96,7 @@ func TestRecordDecoderMatchesProbe(t *testing.T) {
 				got = append(got, "\uFFFD"...)
 			}
 			if strings.HasPrefix(st.ID, "paste") {
-				// 印を除き、改行を LF にそろえる（VT の入力モードでは CR、conhost の VT の入力モードでないときは LF で届く）。
+				// マーカーを除き、改行を LF にそろえる（VT の入力モードでは CR、conhost の VT の入力モードでないときは LF で届く）。
 				text := strings.TrimSuffix(strings.TrimPrefix(string(got), "\x1b[200~"), "\x1b[201~")
 				if text = strings.ReplaceAll(text, "\r", "\n"); text != ps.PasteText {
 					t.Errorf("%s %s: %q, want the pasted text %q", sec, st.ID, got, ps.PasteText)
@@ -139,11 +139,11 @@ func fuzzRecords(data []byte) [][]Record {
 	return append(reads, cur)
 }
 
-// FuzzRecordDecoder は、Windows の入力のレコードをバイト列にするときの性質を確かめる（T3。tui §10）。
+// FuzzRecordDecoder は、Windows の入力のレコードをバイト列にするときの性質を確認する（T3。tui §10）。
 //   - 読み取りの区切り方によらず、つないだ結果は同じ（サロゲートの対が読み取りをまたいでも組み立てる）。
 //   - 結果は正しい UTF-8。
 //   - キーを押したレコードの、サロゲートでない文字は、繰り返しの回数だけ、順に結果に現れる（失わない）。
-//   - 大きさの変更の印は、大きさのレコードがある読み取りでだけ立つ。
+//   - 大きさの変更のフラグは、大きさのレコードがある読み取りでだけ立つ。
 func FuzzRecordDecoder(f *testing.F) {
 	// シードは testdata/fuzz にある。フェーズ12で実測した Windows Terminal と conhost の手順のレコードを、fuzzRecords の形にしたもの。
 	f.Fuzz(func(t *testing.T, data []byte) {

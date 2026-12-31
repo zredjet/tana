@@ -11,15 +11,15 @@ import (
 )
 
 // vu10Probe は、ShellExecute に渡したパスで、どのスクリプトが動いたかを記録する（filer §12 の VU10）。
-// 各スクリプトは、自分の印のファイル（marker-<id>.txt）に、cmd が見た自分のパス（%~f0）を書く。
-// 印は別のプロセスが書くので、現れるまで待つ（プローブの記録で、期待値との比較ではない）。
+// 各スクリプトは、自分のマーカーのファイル（marker-<id>.txt）に、cmd が見た自分のパス（%~f0）を書く。
+// マーカーは別のプロセスが書くので、現れるまで待つ（プローブの記録で、期待値との比較ではない）。
 func vu10Probe(t *testing.T, dir string) {
 	ext := `\\?\` + dir
 	long := filepath.Join(dir, strings.Repeat("a", 120), strings.Repeat("b", 120))
 	if err := os.MkdirAll(`\\?\`+long, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	scripts := map[string]string{ // \\?\ で作る名前 → 印の id
+	scripts := map[string]string{ // \\?\ で作る名前 → マーカーの id
 		`probe.cmd`:  "plain",
 		`probe.cmd.`: "trailing-dot",
 		`probe.cmd `: "trailing-space",
@@ -69,7 +69,7 @@ func vu10Probe(t *testing.T, dir string) {
 	}
 }
 
-// writeScript は、path に、印 marker-<id>.txt を dir に書く .cmd を作る。
+// writeScript は、path に、マーカー marker-<id>.txt を dir に書く .cmd を作る。
 func writeScript(t *testing.T, path, dir, id string) {
 	t.Helper()
 	body := "@echo off\r\necho %~f0> \"" + filepath.Join(dir, "marker-"+id+".txt") + "\"\r\nexit\r\n"
@@ -88,8 +88,8 @@ func clearMarkers(t *testing.T, dir string) {
 	}
 }
 
-// waitMarkers は、印が現れるのを最大 10 秒待ち、現れたらほかの印のために 1 秒待ってから、印の id と中身を返す。
-// ShellExecute が失敗したときは 2 秒だけ待つ（何も動かないことを確かめる）。
+// waitMarkers は、マーカーが現れるのを最大 10 秒待ち、現れたらほかのマーカーのために 1 秒待ってから、マーカーの id と内容を返す。
+// ShellExecute が失敗したときは 2 秒だけ待つ（何も動かないことを確認する）。
 func waitMarkers(t *testing.T, dir string, started bool) []string {
 	t.Helper()
 	limit := 2 * time.Second

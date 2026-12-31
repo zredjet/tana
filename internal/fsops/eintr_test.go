@@ -11,11 +11,11 @@ import (
 	"testing"
 )
 
-// unixPurePass は、x/sys/unix の関数のうち、システムコールをせずに値を変換するだけで、ignoringEINTR で包まなくてよいもの（SPEC §4）。
+// unixPurePass は、x/sys/unix の関数のうち、システムコールをせずに値を変換するだけで、ignoringEINTR でラップしなくてよいもの（SPEC §4）。
 var unixPurePass = []string{"TimeToTimespec", "ByteSliceToString"}
 
 // eintrViolations は、ファイル f の中で、ignoringEINTR・ignoringEINTR2 に渡した関数リテラルの直下にない
-// x/sys/unix の関数の呼び出しと、包まれた unix.Close を、「行:関数名」の形で返す（SPEC §4 のシステムコールのルール）。
+// x/sys/unix の関数の呼び出しと、ラップされた unix.Close を、「行:関数名」の形で返す（SPEC §4 のシステムコールのルール）。
 // calls には、見つけた x/sys/unix の関数の呼び出しの数を返す。
 func eintrViolations(fset *token.FileSet, f *ast.File) (bad []string, calls int) {
 	unixName := ""
@@ -118,7 +118,7 @@ func f(fd int) {
 }
 
 // TestEINTRWrapped は、internal/fsops のテスト以外の Go ファイル（ビルド条件にかかわらずすべて）で、
-// x/sys/unix の関数の呼び出しが ignoringEINTR で包まれ、unix.Close は包まれていないことを確かめる（SPEC §4）。
+// x/sys/unix の関数の呼び出しが ignoringEINTR でラップされ、unix.Close はラップされていないことを確認する（SPEC §4）。
 func TestEINTRWrapped(t *testing.T) {
 	t.Parallel()
 	names, err := filepath.Glob("*.go")
@@ -141,7 +141,7 @@ func TestEINTRWrapped(t *testing.T) {
 			t.Errorf("%s:%s: x/sys/unix call must go through ignoringEINTR (unix.Close must not)", name, b)
 		}
 	}
-	// 走査が何も見つけられない壊れ方で素通りしないよう、呼び出しがあることも確かめる。
+	// 走査が何も見つけられない壊れ方で見逃さないよう、呼び出しがあることも確認する。
 	if total == 0 {
 		t.Fatal("no x/sys/unix calls found; the scan is broken")
 	}

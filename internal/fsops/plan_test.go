@@ -20,7 +20,7 @@ func mustPlan(t *testing.T, req Request) *Plan {
 	return p
 }
 
-// TestNewPlanInvalidRequest は、リクエスト全体の問題で NewPlan が error を返すことを確かめる（§6.1）。
+// TestNewPlanInvalidRequest は、リクエスト全体の問題で NewPlan が error を返すことを確認する（§6.1）。
 func TestNewPlanInvalidRequest(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -92,7 +92,7 @@ func TestNewPlanInvalidRequest(t *testing.T) {
 	mustPlan(t, Request{Op: OpDelete, Sources: []string{p("a"), p("ab")}})
 }
 
-// TestNewPlanCanceled は、ctx がキャンセルされていれば NewPlan が KindCanceled で中断することを確かめる。
+// TestNewPlanCanceled は、ctx がキャンセルされていれば NewPlan が KindCanceled で中断することを確認する。
 func TestNewPlanCanceled(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -105,7 +105,7 @@ func TestNewPlanCanceled(t *testing.T) {
 	}
 }
 
-// TestNewPlanItems は、項目ごとの判定（§6.2）を確かめる。
+// TestNewPlanItems は、項目ごとの判定（§6.2）を確認する。
 func TestNewPlanItems(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -173,7 +173,7 @@ func TestNewPlanItems(t *testing.T) {
 	}
 }
 
-// TestNewPlanSelfHardLink は、別のフォルダにあるコピー元へのハードリンクを Self にしないことを確かめる（Self は同じフォルダへのコピー。§5）。
+// TestNewPlanSelfHardLink は、別のフォルダにあるコピー元へのハードリンクを Self にしないことを確認する（Self は同じフォルダへのコピー。§5）。
 func TestNewPlanSelfHardLink(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -191,7 +191,7 @@ func TestNewPlanSelfHardLink(t *testing.T) {
 	}
 }
 
-// TestNewPlanJunctionDest は、ジャンクション経由でコピー元の内側を指すコピー先を KindDestInsideSource にすることを確かめる（§18.4「計画」、Windows）。
+// TestNewPlanJunctionDest は、ジャンクション経由でコピー元の内側を指すコピー先を KindDestInsideSource にすることを確認する（§18.4「計画」、Windows）。
 func TestNewPlanJunctionDest(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -202,7 +202,7 @@ func TestNewPlanJunctionDest(t *testing.T) {
 	}
 }
 
-// TestNewPlanMoveMethod は、移動の方式が同じボリュームなら MethodRename、違えば MethodCopyThenRemove になることを確かめる（§6.2）。
+// TestNewPlanMoveMethod は、移動の方式が同じボリュームなら MethodRename、違えば MethodCopyThenRemove になることを確認する（§6.2）。
 func TestNewPlanMoveMethod(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -224,7 +224,7 @@ func TestNewPlanMoveMethod(t *testing.T) {
 	}
 }
 
-// TestNewPlanTotals は、TotalFiles と TotalBytes（§6.3）を確かめる。
+// TestNewPlanTotals は、TotalFiles と TotalBytes（§6.3）を確認する。
 func TestNewPlanTotals(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -262,7 +262,7 @@ func TestNewPlanTotals(t *testing.T) {
 	}
 }
 
-// TestNewPlanConflicts は、衝突の検出（§6.3）を確かめる。
+// TestNewPlanConflicts は、衝突の検出（§6.3）を確認する。
 func TestNewPlanConflicts(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -355,7 +355,7 @@ func TestNewPlanConflicts(t *testing.T) {
 	}
 }
 
-// TestDecide は、Decide と §9.1 の表を確かめる。
+// TestDecide は、Decide と §9.1 の表を確認する。
 func TestDecide(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -441,7 +441,7 @@ func TestDecide(t *testing.T) {
 	}
 }
 
-// TestNewPlanWarnings は、フォルダ内の走査エラーを Warnings に入れて計画を続けることを確かめる（§6.3）。
+// TestNewPlanWarnings は、フォルダ内の走査エラーを Warnings に入れて計画を続けることを確認する（§6.3）。
 func TestNewPlanWarnings(t *testing.T) {
 	t.Parallel()
 	if runtime.GOOS == "windows" {
@@ -467,7 +467,7 @@ func TestNewPlanWarnings(t *testing.T) {
 	}
 }
 
-// TestNewPlanNoSpace は、空き容量不足の見込みを Warnings に入れることを確かめる（§6.4、§18.4「容量」）。
+// TestNewPlanNoSpace は、空き容量不足の見込みを Warnings に入れることを確認する（§6.4、§18.4「容量」）。
 func TestNewPlanNoSpace(t *testing.T) {
 	t.Parallel()
 	cross := testfs.CrossVolDir(t) // 64 MB のボリューム（CI）
@@ -496,7 +496,7 @@ func TestNewPlanNoSpace(t *testing.T) {
 	}
 }
 
-// TestNewPlanDoesNotChangeFS は、計画の作成前後でファイルシステムが変化しないことを確かめる（§6、§18.4「計画」）。
+// TestNewPlanDoesNotChangeFS は、計画の作成前後でファイルシステムが変化しないことを確認する（§6、§18.4「計画」）。
 func TestNewPlanDoesNotChangeFS(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

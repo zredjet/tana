@@ -11,7 +11,7 @@ func fileSizeLimitPath(path string) int64 {
 	return fileSizeLimitStatfs(&st)
 }
 
-// fileSizeLimit は、確かめて開いたこのフォルダのあるファイルシステムのファイルの大きさの上限を返す（§10.6）。上限がない・調べられなければ 0。
+// fileSizeLimit は、確認して開いたこのフォルダのあるファイルシステムのファイルの大きさの上限を返す（§10.6）。上限がない・調べられなければ 0。
 func (d *secDir) fileSizeLimit() int64 {
 	var st unix.Statfs_t
 	if err := ignoringEINTR(func() error { return unix.Fstatfs(d.fd, &st) }); err != nil {

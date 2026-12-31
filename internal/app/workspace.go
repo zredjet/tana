@@ -5,11 +5,11 @@ import (
 	"github.com/zredjet/tana/internal/lineedit"
 )
 
-// 作業場（filer §4 の「UI の骨格」）: 重ねる部品がないときのフォーカスの道筋は [操作中のペイン, 作業場]。
-// ペインの操作（一覧を使う操作）はペインの部品が、それ以外の閲覧の操作は作業場の部品が受ける。
+// ワークスペース（filer §4 の「UI の骨格」）: 重ねる部品がないときのフォーカスの経路は [操作中のペイン, ワークスペース]。
+// ペインの操作（一覧を使う操作）はペインの部品が、それ以外の閲覧の操作はワークスペースの部品が受ける。
 // どれも描く前でも行う（閲覧の画面は、いつも出ている）。
 
-// workspaceComp は、作業場。フォーカスのある子は、操作中のペイン。
+// workspaceComp は、ワークスペース。フォーカスのある子は、操作中のペイン。
 type workspaceComp struct{ base }
 
 func (workspaceComp) role() Role     { return RoleWorkspace }
@@ -39,8 +39,8 @@ func (workspaceComp) commands() commandTable {
 			return nil
 		}),
 		ActReload: free(func(a *App) []Cmd {
-			// 最初の読み込みに失敗した・中止したペイン（一覧がない）は、起動時と同じく読み込み直す。
-			// 読み込み中のペインは読み直さない（今の移動を知らせなしに取り消さない。filer §6）。
+			// 最初の読み込みに失敗した・中止したペイン（一覧がない）は、起動時と同じく再読み込みする。
+			// 読み込み中のペインは再読み込みしない（今の移動を通知なしに取り消さない。filer §6）。
 			var cmds []Cmd
 			for _, q := range a.panes {
 				if q.load != nil {

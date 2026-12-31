@@ -4,9 +4,9 @@ package fsops
 
 import "golang.org/x/sys/unix"
 
-// ignoringEINTR は fn を呼び、EINTR が返る間は同じ呼び出しをやり直す（SPEC §4 のシステムコールのルール）。
+// ignoringEINTR は fn を呼び、EINTR が返る間は同じ呼び出しを再試行する（SPEC §4 のシステムコールのルール）。
 // Go のランタイムはシグナルハンドラを SA_RESTART で入れるが、SMB・NFS・FUSE などでは遅いシステムコールが EINTR で返ることがある。
-// os パッケージは内部でやり直すが、x/sys/unix はやり直さない。unix.Close には使わない（Linux では EINTR でも fd は閉じられている）。
+// os パッケージは内部で再試行するが、x/sys/unix は再試行しない。unix.Close には使わない（Linux では EINTR でも fd は閉じられている）。
 func ignoringEINTR(fn func() error) error {
 	for {
 		if err := fn(); err != unix.EINTR {

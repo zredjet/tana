@@ -12,7 +12,7 @@ import (
 )
 
 // TestCopyDestNotWritable は、コピー先のフォルダに書き込み権限がないとき、KindPermission を OnDest（コピー先側）で報告し、
-// コピー元の問題と取り違えさせないことを確かめる（§17）。
+// コピー元の問題と取り違えさせないことを確認する（§17）。
 func TestCopyDestNotWritable(t *testing.T) {
 	t.Parallel()
 	if os.Geteuid() == 0 {

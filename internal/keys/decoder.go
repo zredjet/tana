@@ -11,7 +11,7 @@ import (
 const (
 	// DefaultEscWait は Esc の待ち時間（tui §5。フェーズ12の実測）。
 	DefaultEscWait = 50 * time.Millisecond
-	// DefaultPasteWait は、終わりの印が届かない貼り付けの待ち時間（tui §5）。
+	// DefaultPasteWait は、終了マーカーが届かない貼り付けの待ち時間（tui §5）。
 	DefaultPasteWait = time.Second
 )
 
@@ -29,7 +29,7 @@ const maxCSI = 64
 type Decoder struct {
 	// EscWait は Esc の後に続きを待つ時間。0 なら DefaultEscWait。
 	EscWait time.Duration
-	// PasteWait は、終わりの印が届かない貼り付けを区切るまでの時間。0 なら DefaultPasteWait。
+	// PasteWait は、終了マーカーが届かない貼り付けを区切るまでの時間。0 なら DefaultPasteWait。
 	PasteWait time.Duration
 
 	expectCPR bool
@@ -37,10 +37,10 @@ type Decoder struct {
 	buf  []byte    // 保留中の入力（貼り付けの外）
 	last time.Time // 保留中の入力、または貼り付けの中の入力が最後に届いた時刻
 
-	paste     bool   // 貼り付けの中（開始の印を受け取り、終わりの印をまだ受け取っていない）
-	pasteRaw  []byte // 貼り付けの、まだイベントにしていない元の入力（開始の印から始まることがある）
-	pasteHead int    // pasteRaw の先頭の、開始の印の長さ（印をイベントにした後は 0）
-	scanned   int    // pasteRaw の中で、終わりの印を探し終えた位置
+	paste     bool   // 貼り付けの中（開始マーカーを受け取り、終了マーカーをまだ受け取っていない）
+	pasteRaw  []byte // 貼り付けの、まだイベントにしていない元の入力（開始マーカーから始まることがある）
+	pasteHead int    // pasteRaw の先頭の、開始マーカーの長さ（マーカーをイベントにした後は 0）
+	scanned   int    // pasteRaw の中で、終了マーカーを探し終えた位置
 }
 
 // SetCursorPositionExpected は、カーソル位置の問い合わせの応答を待っているかを設定する。
@@ -109,7 +109,7 @@ func (d *Decoder) expire(now time.Time, ev []Event) []Event {
 			d.paste = false
 			continue
 		}
-		// 終わりの印が届かないまま待ち時間が過ぎた。そこまでを貼り付けのイベントにし、貼り付けは続ける（filer U2）。
+		// 終了マーカーが届かないまま待ち時間が過ぎた。そこまでを貼り付けのイベントにし、貼り付けは続ける（filer U2）。
 		ev = append(ev, Event{Kind: PasteEvent, Text: string(d.pasteRaw[d.pasteHead:]), Raw: string(d.pasteRaw)})
 		d.pasteRaw, d.pasteHead, d.scanned = nil, 0, 0
 		d.last = dl
@@ -121,7 +121,7 @@ type status uint8
 const (
 	parsed     status = iota // イベントを 1 つ解釈した
 	needMore                 // 続きを待つ
-	startPaste               // 先頭が貼り付けの開始の印
+	startPaste               // 先頭が貼り付けの開始マーカー
 )
 
 // decode は、保留中の入力を解釈できるだけ解釈して ev に加える。final なら、続きを待たない（待ち時間が過ぎた）。

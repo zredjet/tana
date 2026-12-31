@@ -9,7 +9,7 @@ import (
 	"github.com/zredjet/tana/internal/textwidth/internal/ucdgen"
 )
 
-// TestTablesUpToDate は、tables.go が ucd のデータから作ったものと同じであることを確かめる（go generate の実行忘れ）。
+// TestTablesUpToDate は、tables.go が ucd のデータから作ったものと同じであることを確認する（go generate の実行忘れ）。
 func TestTablesUpToDate(t *testing.T) {
 	t.Parallel()
 	want, err := ucdgen.Generate("ucd")
@@ -26,7 +26,7 @@ func TestTablesUpToDate(t *testing.T) {
 }
 
 // TestSameSourceIgnoresCRLF は、Windows で改行が CRLF に変えられてチェックアウトされた tables.go も、
-// 生成したもの（LF）と同じとみなすことを確かめる（CI の windows-latest は core.autocrlf が有効）。
+// 生成したもの（LF）と同じとみなすことを確認する（CI の windows-latest は core.autocrlf が有効）。
 func TestSameSourceIgnoresCRLF(t *testing.T) {
 	t.Parallel()
 	lf := []byte("package textwidth\n\nvar x = 1\n")
@@ -39,7 +39,7 @@ func TestSameSourceIgnoresCRLF(t *testing.T) {
 	}
 }
 
-// TestPropBits は、props.go のビットの割り当てが、表を作る ucdgen と同じであることを確かめる。
+// TestPropBits は、props.go のビットの割り当てが、表を作る ucdgen と同じであることを確認する。
 func TestPropBits(t *testing.T) {
 	t.Parallel()
 	pairs := []struct {
@@ -67,7 +67,7 @@ func TestPropBits(t *testing.T) {
 	}
 }
 
-// TestDocVersion は、doc.go に書いた Unicode の版が、表の版と同じであることを確かめる（tui §10）。
+// TestDocVersion は、doc.go に書いた Unicode のバージョンが、表のバージョンと同じであることを確認する（tui §10）。
 func TestDocVersion(t *testing.T) {
 	t.Parallel()
 	doc, err := os.ReadFile("doc.go")
@@ -79,7 +79,7 @@ func TestDocVersion(t *testing.T) {
 	}
 }
 
-// TestLookupEdges は、表の端の符号位置と、範囲の外の値で lookup が壊れないことを確かめる。
+// TestLookupEdges は、表の端の符号位置と、範囲の外の値で lookup が壊れないことを確認する。
 func TestLookupEdges(t *testing.T) {
 	t.Parallel()
 	for _, r := range []rune{0, 0x10ffff, -1, 0x110000, 0x7fffffff} {

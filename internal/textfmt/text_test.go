@@ -27,7 +27,7 @@ func utf16le(t testing.TB, s string) []byte {
 	return b
 }
 
-// TestDecodeText は、プレビューの文字コードの判定を確かめる（filer §6）。UTF-8（BOM の有無を問わない）、BOM 付きの UTF-16、Shift_JIS。
+// TestDecodeText は、プレビューの文字コードの判定を確認する（filer §6）。UTF-8（BOM の有無を問わない）、BOM 付きの UTF-16、Shift_JIS。
 func TestDecodeText(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct {
@@ -58,7 +58,7 @@ func TestDecodeText(t *testing.T) {
 	}
 }
 
-// TestExpandTabs は、タブを 4 桁ごとの空白に広げることを確かめる。桁は表示幅（textwidth）で数える。
+// TestExpandTabs は、タブを 4 桁ごとの空白に広げることを確認する。桁は表示幅（textwidth）で数える。
 func TestExpandTabs(t *testing.T) {
 	t.Parallel()
 	for in, want := range map[string]string{
@@ -76,7 +76,7 @@ func TestExpandTabs(t *testing.T) {
 	}
 }
 
-// TestPreviewLines は、テキストを行に分け（\r\n・\n）、タブを広げ、n 行までにすることを確かめる。
+// TestPreviewLines は、テキストを行に分け（\r\n・\n）、タブを広げ、n 行までにすることを確認する。
 func TestPreviewLines(t *testing.T) {
 	t.Parallel()
 	got := PreviewLines("a\tb\r\nsecond\n\nfourth\nfifth", 4)
@@ -92,7 +92,7 @@ func TestPreviewLines(t *testing.T) {
 	}
 }
 
-// FuzzDecodeText は、どんな入力でも止まらず、テキストと判定したものは正しい UTF-8 で、行にタブが残らないことを確かめる。
+// FuzzDecodeText は、どんな入力でも止まらず、テキストと判定したものは正しい UTF-8 で、行にタブが残らないことを確認する。
 func FuzzDecodeText(f *testing.F) {
 	for _, s := range []string{"hello", "\xef\xbb\xbfa", "\xff\xfea\x00", "\x93\xfa\x96\x7b", "a\x00", "\x1b[31m", "\t\t", "abc\xe6"} {
 		f.Add([]byte(s), false)
@@ -115,7 +115,7 @@ func FuzzDecodeText(f *testing.F) {
 	})
 }
 
-// TestWrap は、表示幅ごとに行を分けることを確かめる（全角は 2 桁、書記素クラスタの途中で分けない）。
+// TestWrap は、表示幅ごとに行を分けることを確認する（全角は 2 桁、書記素クラスタの途中で分けない）。
 func TestWrap(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct {

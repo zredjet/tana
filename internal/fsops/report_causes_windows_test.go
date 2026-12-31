@@ -10,7 +10,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// TestReadOnlyFolderAttribute は、Windows でフォルダの読み取り専用属性を「読み取り専用」の根拠にしないことを確かめる（§17、§13.2。
+// TestReadOnlyFolderAttribute は、Windows でフォルダの読み取り専用属性を「読み取り専用」の根拠にしないことを確認する（§17、§13.2。
 // Windows はフォルダのこの属性で書き込みを妨げず、Documents などのシェルフォルダには保護の意味なしに付いている）。ファイルの属性は根拠にする。
 func TestReadOnlyFolderAttribute(t *testing.T) {
 	t.Parallel()
@@ -48,10 +48,10 @@ func (c *cancelAfterCtx) Err() error {
 	return nil
 }
 
-// TestNewPlanCanceledDuringTrashPrecheck は、ごみ箱の事前確認（中身の大きさを数える走査）の途中でキャンセルされたら、
-// NewPlan が KindCanceled のエラーを返し、キャンセルを Item.Err に入れた計画を返さないことを確かめる（§6。
+// TestNewPlanCanceledDuringTrashPrecheck は、ごみ箱の事前確認（内容の大きさを数える走査）の途中でキャンセルされたら、
+// NewPlan が KindCanceled のエラーを返し、キャンセルを Item.Err に入れた計画を返さないことを確認する（§6。
 // 最後の項目でキャンセルされると、計画が返り、Execute が StatusCanceled になっていた）。
-// キャンセルされる時点（Err を何回目に呼んだときか）を 0 から順にずらし、どの時点でも成り立つことを確かめる。
+// キャンセルされる時点（Err を何回目に呼んだときか）を 0 から順にずらし、どの時点でも成り立つことを確認する。
 func TestNewPlanCanceledDuringTrashPrecheck(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

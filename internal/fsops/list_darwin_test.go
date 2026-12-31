@@ -9,7 +9,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// TestListAttributesDarwin は、UF_HIDDEN を隠し、ロック（UF_IMMUTABLE）を読み取り専用として返すことを確かめる（§14.3）。
+// TestListAttributesDarwin は、UF_HIDDEN を隠し、ロック（UF_IMMUTABLE）を読み取り専用として返すことを確認する（§14.3）。
 func TestListAttributesDarwin(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -41,7 +41,7 @@ func TestListAttributesDarwin(t *testing.T) {
 	}
 }
 
-// TestReadDirAppleDoubleOtherVolumes は、exFAT・FAT32 で、拡張属性の保存先の `._名前` を含めず、孤立した `._名前` は含めることを確かめる（§8.5、§14.3）。
+// TestReadDirAppleDoubleOtherVolumes は、exFAT・FAT32 で、拡張属性の保存先の `._名前` を含めず、孤立した `._名前` は含めることを確認する（§8.5、§14.3）。
 func TestReadDirAppleDoubleOtherVolumes(t *testing.T) {
 	t.Parallel()
 	for _, env := range []string{testfs.ExFATEnv, testfs.FAT32Env} {
@@ -68,7 +68,7 @@ func TestReadDirAppleDoubleOtherVolumes(t *testing.T) {
 	}
 }
 
-// TestMkdirLockedParentDarwin は、ロック（UF_IMMUTABLE）された親フォルダの中に作れないとき、KindReadOnly にすることを確かめる（§11.4）。
+// TestMkdirLockedParentDarwin は、ロック（UF_IMMUTABLE）された親フォルダの中に作れないとき、KindReadOnly にすることを確認する（§11.4）。
 func TestMkdirLockedParentDarwin(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -78,7 +78,7 @@ func TestMkdirLockedParentDarwin(t *testing.T) {
 	wantOpError(t, Mkdir(locked, "x"), "mkdir", KindReadOnly, filepath.Join(locked, "x"))
 }
 
-// TestMkdirLockedParentThroughLinkDarwin は、親フォルダのパスがリンクで、リンク先のフォルダがロックされているときも KindReadOnly にすることを確かめる
+// TestMkdirLockedParentThroughLinkDarwin は、親フォルダのパスがリンクで、リンク先のフォルダがロックされているときも KindReadOnly にすることを確認する
 // （途中の要素のリンクは辿る。§11.4）。
 func TestMkdirLockedParentThroughLinkDarwin(t *testing.T) {
 	t.Parallel()

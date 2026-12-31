@@ -12,9 +12,9 @@ import (
 
 // Win32 の正規化で変わる名前（末尾の . や空白、予約名）と、260 文字を超えるパスのコピー・移動（§18.4「パス」、§8.2、V11）。
 // Windows では \\?\ 形式のパスでだけ扱える名前で、正規化されると同名の別ファイル（foo）と取り違えられる。
-// Unix では普通の名前なので、同じテストで取り違えないことを確かめる。
+// Unix では普通の名前なので、同じテストで取り違えないことを確認する。
 
-// unsafeNames は、Win32 の正規化で変わる名前と、それと取り違えられる名前（foo）のファイルの中身。
+// unsafeNames は、Win32 の正規化で変わる名前と、それと取り違えられる名前（foo）のファイルの内容。
 var unsafeNames = map[string]string{
 	testfs.NamePlain:         "plain",
 	testfs.NameTrailingDot:   "dot",
@@ -32,7 +32,7 @@ func unsafeTree(t *testing.T, dir string) {
 	testfs.Build(t, dir, tree)
 }
 
-// checkUnsafeTree は、dir が unsafeTree のとおりであることを確かめる（名前がバイト単位で一致し、取り違えていない）。
+// checkUnsafeTree は、dir が unsafeTree のとおりであることを確認する（名前がバイト単位で一致し、取り違えていない）。
 func checkUnsafeTree(t *testing.T, dir string) {
 	t.Helper()
 	want := []string{"CON", "bar", "bar.", "foo", "foo ", "foo."}
@@ -47,7 +47,7 @@ func checkUnsafeTree(t *testing.T, dir string) {
 }
 
 // TestCopyWin32UnsafeNames は、末尾が . や空白の名前・予約名を含むツリーと、そうした名前のトップレベルの項目をコピーしても、
-// 名前がそのまま複製され、同名の別ファイル（foo）に影響しないことを確かめる。上書きの衝突も foo. だけに対して検出される。
+// 名前がそのまま複製され、同名の別ファイル（foo）に影響しないことを確認する。上書きの衝突も foo. だけに対して検出される。
 func TestCopyWin32UnsafeNames(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -77,7 +77,7 @@ func TestCopyWin32UnsafeNames(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestMoveWin32UnsafeNames は、同一ボリュームの移動（マージを含む）で、末尾が . や空白の名前・予約名を取り違えないことを確かめる。
+// TestMoveWin32UnsafeNames は、同一ボリュームの移動（マージを含む）で、末尾が . や空白の名前・予約名を取り違えないことを確認する。
 func TestMoveWin32UnsafeNames(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -114,7 +114,7 @@ func TestMoveWin32UnsafeNames(t *testing.T) {
 }
 
 // TestMoveCrossVolumeWin32UnsafeNames は、ボリュームをまたぐ移動で、末尾が . や空白の名前・予約名を取り違えず、
-// 移動元から記録したものだけを消すことを確かめる（§13.3 の照合も \\?\ のパスで行う）。
+// 移動元から記録したものだけを消すことを確認する（§13.3 の照合も \\?\ のパスで行う）。
 func TestMoveCrossVolumeWin32UnsafeNames(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -138,7 +138,7 @@ func longTree(t *testing.T, dir string) string {
 	return long
 }
 
-// TestCopyLongPath は、260 文字を超えるパスからのコピー・への コピー（上書き・自動リネームを含む）を確かめる（§18.4「パス」、§8.2）。
+// TestCopyLongPath は、260 文字を超えるパスからのコピー・への コピー（上書き・自動リネームを含む）を確認する（§18.4「パス」、§8.2）。
 func TestCopyLongPath(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -166,7 +166,7 @@ func TestCopyLongPath(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestMoveLongPath は、260 文字を超えるパスの同一ボリュームの移動（マージを含む）を確かめる（§18.4「パス」）。
+// TestMoveLongPath は、260 文字を超えるパスの同一ボリュームの移動（マージを含む）を確認する（§18.4「パス」）。
 func TestMoveLongPath(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -187,7 +187,7 @@ func TestMoveLongPath(t *testing.T) {
 	}
 }
 
-// TestMoveCrossVolumeLongPath は、260 文字を超えるパスのボリュームをまたぐ移動を確かめる（§18.4「パス」。移動元の削除を含む）。
+// TestMoveCrossVolumeLongPath は、260 文字を超えるパスのボリュームをまたぐ移動を確認する（§18.4「パス」。移動元の削除を含む）。
 func TestMoveCrossVolumeLongPath(t *testing.T) {
 	t.Parallel()
 	dest := testfs.LongPath(t, testfs.CrossVolDir(t))
@@ -207,7 +207,7 @@ func TestMoveCrossVolumeLongPath(t *testing.T) {
 	}
 }
 
-// TestWithUserPathsOpError は、OS ごとの関数が \\?\ 形式のパスで作った *OpError のパスも、呼び出し側に返す形にすることを確かめる（§8.2）。
+// TestWithUserPathsOpError は、OS ごとの関数が \\?\ 形式のパスで作った *OpError のパスも、呼び出し側に返す形にすることを確認する（§8.2）。
 func TestWithUserPathsOpError(t *testing.T) {
 	t.Parallel()
 	inner := &OpError{Op: "open", Path: `\\?\C:\dir\f.txt`, Kind: KindSourceChanged}
@@ -217,8 +217,8 @@ func TestWithUserPathsOpError(t *testing.T) {
 	}
 }
 
-// TestWithUserPathsOpErrorWrappingPathError は、*OpError が *fs.PathError を包んでいるとき（Windows の削除待ちのエラー。deletePendingErr）、
-// 両方のパスを \\?\ の付かない形にすることを確かめる（§8.2）。
+// TestWithUserPathsOpErrorWrappingPathError は、*OpError が *fs.PathError をラップしているとき（Windows の削除待ちのエラー。deletePendingErr）、
+// 両方のパスを \\?\ の付かない形にすることを確認する（§8.2）。
 func TestWithUserPathsOpErrorWrappingPathError(t *testing.T) {
 	t.Parallel()
 	pe := &fs.PathError{Op: "CreateFile", Path: `\\?\C:\dir\f.txt`, Err: fs.ErrPermission}

@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// copyBufSize は、ファイルのコピーのバッファの大きさ（§10.1）。バッファごとに ctx を確かめる（§16）。
+// copyBufSize は、ファイルのコピーのバッファの大きさ（§10.1）。バッファごとに ctx を確認する（§16）。
 const copyBufSize = 1 << 20
 
 // autoRenameLimit は、自動リネームで試す候補の数の上限（§9.2）。
@@ -174,7 +174,7 @@ func (ex *executor) copyTop(i int, it Item, move bool) (ItemResult, *recordEntry
 		return res, nil
 	}
 	e.name = filepath.Base(it.Src)
-	// 書き込み先のフォルダ（DestDir）を、計画時と同じもの（fileID）であることを確かめて開き、項目の処理が終わるまで持つ（§13.1）。
+	// 書き込み先のフォルダ（DestDir）を、計画時と同じもの（fileID）であることを確認して開き、項目の処理が終わるまで持つ（§13.1）。
 	dd, err := openDestRoot(ex.plan.req.DestDir, ex.plan.destID)
 	if err != nil {
 		res.Outcome, res.Err = OutcomeFailed, destErr(&OpError{Op: "copy", Path: it.Src, Dest: it.Dst, Kind: KindOf(err), Err: err})
@@ -192,7 +192,7 @@ func (ex *executor) copyTop(i int, it Item, move bool) (ItemResult, *recordEntry
 	case cp.canceled:
 		res.Outcome, res.Err = OutcomeSkipped, cp.canceledErr(it.Src)
 	case out == OutcomeFailed && cp.wrote:
-		res.Outcome, res.Err = OutcomePartial, oe // 作ったフォルダの中身を列挙できなかった（空のフォルダが残る）
+		res.Outcome, res.Err = OutcomePartial, oe // 作ったフォルダの内容を列挙できなかった（空のフォルダが残る）
 	case out != OutcomeDone:
 		res.Outcome, res.Err = out, oe
 	case cp.noSpace != nil && cp.wrote:
@@ -212,14 +212,14 @@ func (ex *executor) copyTop(i int, it Item, move bool) (ItemResult, *recordEntry
 }
 
 // copyEntry は、エントリ e（src）を dst にコピーする。pc は計画時に検出した衝突（なければ nil）。
-// dd は dst を置くフォルダ（§13.1 の方法で確かめて開いたもの）で、dst の名前は dd の中の名前として扱う。
+// dd は dst を置くフォルダ（§13.1 の方法で確認して開いたもの）で、dst の名前は dd の中の名前として扱う。
 // 実際のコピー先のパスと、エントリ自体の結果を返す。フォルダの中のエントリの結果は Details に記録する。
 func (cp *copier) copyEntry(src, dst string, e dirEntry, pc *planned, dd *secDir) (string, Outcome, *OpError) {
 	if e.statErr != nil { // 列挙はできたが調べられなかったエントリ。このエントリだけを失敗にする
 		return dst, OutcomeFailed, &OpError{Op: "copy", Path: src, Dest: dst, Kind: classify(e.statErr, classifyOpts{}), Err: e.statErr}
 	}
 	if pc != nil && (pc.c.Decision == DecisionUnset || pc.c.Decision == DecisionSkip) {
-		return dst, OutcomeSkipped, nil // 衝突の決定による Skip（I1）。コピー元が変わっていても何もしないので確かめない
+		return dst, OutcomeSkipped, nil // 衝突の決定による Skip（I1）。コピー元が変わっていても何もしないので確認しない
 	}
 	if pc != nil && e.info.Type != pc.c.SrcInfo.Type {
 		// 決定は計画時の種類に対して行われたものなので、そのまま適用しない。
@@ -308,7 +308,7 @@ func (cp *copier) copyFile(src, dst string, e dirEntry, pc *planned, dd *secDir)
 		decision = pc.c.Decision
 	}
 	if decision == DecisionOverwrite {
-		// 書き込む前にも確かめる（読み取り専用・変わった上書き先に、無駄なコピーをしないため）。
+		// 書き込む前にも確認する（読み取り専用・変わった上書き先に、無駄なコピーをしないため）。
 		if _, out, oe := checkOverwrite(src, dst, pc, dd); oe != nil {
 			return dst, out, oe
 		}
@@ -327,7 +327,7 @@ func (cp *copier) copyFile(src, dst string, e dirEntry, pc *planned, dd *secDir)
 	}
 	cp.warnings = append(cp.warnings, warnings...)
 	cp.changed(dd)
-	// 記録するのは、コピーして検証した時点のコピー元（§10.4 で開いた時点から変わっていないことを確かめたもの）。
+	// 記録するのは、コピーして検証した時点のコピー元（§10.4 で開いた時点から変わっていないことを確認したもの）。
 	cp.record(recordEntry{name: e.name, info: EntryInfo{Type: TypeFile, Size: m.size, ModTime: m.mtime}, id: e.id})
 	cp.ex.progress.fileDone(src)
 	return final, OutcomeDone, nil
@@ -353,7 +353,7 @@ func checkOverwrite(src, dst string, pc *planned, dd *secDir) (gone bool, out Ou
 }
 
 // overwriteOnce は、上書きの 1 回の試み（§9.3）。直前の確認の後に do で置換リネームする。上書き先が消えていれば、衝突なしとして排他リネームする。
-// §17.1 のやり直しでは、確認からやり直す。
+// §17.1 の再試行では、確認から再試行する。
 func overwriteOnce(src, dst string, pc *planned, dd *secDir, do func(d string, replace bool) error) (Outcome, *OpError) {
 	gone, out, oe := checkOverwrite(src, dst, pc, dd)
 	switch {
@@ -365,9 +365,9 @@ func overwriteOnce(src, dst string, pc *planned, dd *secDir, do func(d string, r
 	return replaceResult(src, dst, do(dst, true))
 }
 
-// tempFile は、書き終えた一時ファイル（§10.1）。fileID と大きさで、fsops が書いたものであることを確かめる。
+// tempFile は、書き終えた一時ファイル（§10.1）。fileID と大きさで、fsops が書いたものであることを確認する。
 type tempFile struct {
-	dir   *secDir   // 一時ファイルを作ったフォルダ（書き込み先。確かめて開いたもの）
+	dir   *secDir   // 一時ファイルを作ったフォルダ（書き込み先。確認して開いたもの）
 	name  string    // dir の中の一時名
 	path  string    // \\?\ の付かない形のパス（結果とエラーに使う）
 	id    fileID    // 書き込んだ後に記録した fileID
@@ -376,14 +376,14 @@ type tempFile struct {
 }
 
 // matches は、now が書き終えた一時ファイルのままか（fileID・通常のファイル・大きさ・更新日時が一致するか）を返す。
-// fileID だけで判断しないのは、削除と作り直しで同じ番号が再利用されるファイルシステムがあるため（Linux の ext4。§7.3、V16）。
+// fileID だけで判断しないのは、削除と再作成で同じ番号が再利用されるファイルシステムがあるため（Linux の ext4。§7.3、V16）。
 // 更新日時をまだ記録していない（メタデータを設定する前の）一時ファイルでは、更新日時は比べない。
 func (t tempFile) matches(now dirEntry) bool {
 	return now.id == t.id && now.info.Type == TypeFile && now.info.Size == t.size && (t.mtime.IsZero() || now.info.ModTime.Equal(t.mtime))
 }
 
-// check は、一時ファイルの名前にあるのが書き終えた一時ファイルのままか（matches）を確かめる。
-// 違えば（別のものに置き換えられていれば）KindSourceChanged の *OpError を返す（総点検の穴 3）。
+// check は、一時ファイルの名前にあるのが書き終えた一時ファイルのままか（matches）を確認する。
+// 違えば（別のものに置き換えられていれば）KindSourceChanged の *OpError を返す（総点検の指摘 3）。
 func (t tempFile) check() error {
 	now, err := t.dir.stat(t.name)
 	if err != nil || !t.matches(now) {
@@ -393,7 +393,7 @@ func (t tempFile) check() error {
 }
 
 // remove は、一時ファイルを削除する（§10.1 の手順 8）。path にあるものが書き終えた一時ファイルのままの場合だけ消す
-// （置き換えられていれば、それは fsops の一時ファイルではない）。使用中の間は、キャンセルされていてもやり直す（§17.1、I3）。
+// （置き換えられていれば、それは fsops の一時ファイルではない）。使用中の間は、キャンセルされていても再試行する（§17.1、I3）。
 func (t tempFile) remove(lr *lockRetrier) {
 	lr.retry(t.path, true, func() error {
 		if t.check() != nil {
@@ -407,7 +407,7 @@ func (t tempFile) remove(lr *lockRetrier) {
 }
 
 // removeTemp は、書き込み中に失敗・キャンセルした一時ファイル name（パスは path）を削除する（§10.1 の手順 8）。
-// 使用中の間は、キャンセルされていてもやり直す（§17.1、I3）。
+// 使用中の間は、キャンセルされていても再試行する（§17.1、I3）。
 func (lr *lockRetrier) removeTemp(d *secDir, name, path string) {
 	lr.retry(path, true, func() error {
 		if err := lr.hooks.lockFaultErr("unlink-temp", path); err != nil {
@@ -419,15 +419,15 @@ func (lr *lockRetrier) removeTemp(d *secDir, name, path string) {
 
 // finalize は、書き終えた一時ファイル tmp を最終名にする（§10.1 の手順 7）。
 // 衝突なしは排他リネーム、上書きは置換リネーム、自動リネームは §9.2 の候補への排他リネーム。
-// リネームの直前に、一時ファイルが置き換えられていないことを確かめ（置き換えられていれば最終名にしない）、
-// リネームの後にも、最終名にしたものが一時ファイルだったことを確かめる（総点検の穴 3）。
+// リネームの直前に、一時ファイルが置き換えられていないことを確認し（置き換えられていれば最終名にしない）、
+// リネームの後にも、最終名にしたものが一時ファイルだったことを確認する（総点検の指摘 3）。
 // 失敗した場合、一時ファイルの削除は呼び出し側が行う。
 func (cp *copier) finalize(src string, tmp tempFile, dst string, decision Decision, pc *planned) (string, Outcome, *OpError) {
 	dd := tmp.dir
 	if cp.checkCanceled() {
 		return dst, OutcomeSkipped, cp.canceledErr(src)
 	}
-	// 使用中で失敗したら、一時ファイルの確認（と上書きの確認）からやり直す（§17.1）。
+	// 使用中で失敗したら、一時ファイルの確認（と上書きの確認）から再試行する（§17.1）。
 	rename := func(d string, replace bool) error {
 		if err := tmp.check(); err != nil {
 			return err
@@ -460,7 +460,7 @@ func (cp *copier) finalize(src string, tmp tempFile, dst string, decision Decisi
 	}
 	// リネームの直前の確認とリネームの間に置き換えられた場合（リネームをハンドルに結び付けられないので、ごく短い隙間が残る）を、
 	// 報告できるようにする。Windows の exFAT・FAT32 の fileID（ファイルインデックス）は、同じフォルダの中でも名前の長さが変わる
-	// リネームで変わる（2026-09-24 の CI で確認）ので、そのボリュームでは確かめられない。
+	// リネームで変わる（2026-09-24 の CI で確認）ので、そのボリュームでは確認できない。
 	if tmp.id.method != idMethodByHandle {
 		if now, err := dd.stat(filepath.Base(final)); err != nil || !tmp.matches(now) {
 			// 最終名には、書いたものではないものが置かれている（上書きでは元のファイルはもう置き換えられている）。
@@ -540,7 +540,7 @@ func (cp *copier) writeTemp(src, dst string, e dirEntry, dd *secDir) (tempFile, 
 	}
 	var in *os.File
 	var m srcMeta
-	// 開けなければ、使用中の間はやり直す（§17.1。開くたびに fileID を確かめる）。
+	// 開けなければ、使用中の間は再試行する（§17.1。開くたびに fileID を確認する）。
 	if oe := cp.ex.locks.op(src, func() *OpError {
 		if err := cp.ex.opt.hooks.lockFaultErr("open", src); err != nil {
 			return sourceErr(src, dst, e, err)
@@ -683,8 +683,8 @@ func (cp *copier) writeTemp(src, dst string, e dirEntry, dd *secDir) (tempFile, 
 
 // verify は、書き終えて閉じた一時ファイル tmp を検証する（§10.4）。
 // VerifySize: 書き込んだバイト数、一時ファイルの大きさ、開いた時点のコピー元の大きさが一致し、
-// コピー元を調べ直して fileID・大きさ・更新日時が開いた時点から変わっていないこと。コピー元が変わっていれば KindSourceChanged。
-// VerifyHash: さらに、読み込み時の SHA-256（sum）と、一時ファイルを読み直した SHA-256 が一致すること。
+// コピー元を再確認して fileID・大きさ・更新日時が開いた時点から変わっていないこと。コピー元が変わっていれば KindSourceChanged。
+// VerifyHash: さらに、読み込み時の SHA-256（sum）と、一時ファイルを再読み込みした SHA-256 が一致すること。
 // 一致しなければ（書き込んだ内容が一時ファイルに残っていない）KindUnknown。
 func (cp *copier) verify(src, dst string, tmp tempFile, e dirEntry, m srcMeta, sum hash.Hash) *OpError {
 	if tmp.size != m.size {
@@ -700,7 +700,7 @@ func (cp *copier) verify(src, dst string, tmp tempFile, e dirEntry, m srcMeta, s
 	cp.ex.progress.start(StageVerify, src)
 	defer cp.ex.progress.setStage(StageCopy)
 	var f *os.File
-	err = cp.ex.locks.retry(tmp.path, false, func() error { // 使用中の間はやり直す（§17.1）
+	err = cp.ex.locks.retry(tmp.path, false, func() error { // 使用中の間は再試行する（§17.1）
 		if err := cp.ex.opt.hooks.lockFaultErr("verify", tmp.path); err != nil {
 			return err
 		}
@@ -752,7 +752,7 @@ func withUserPathsAll(err error, p string) error {
 }
 
 // sourceErr は、コピー元 src（走査時のエントリ e）を開けなかったエラーを分類する。
-// リンクに当たった（O_NOFOLLOW の ELOOP）場合と、調べ直して fileID か種類が走査時と違う場合は KindSourceChanged にする。
+// リンクに当たった（O_NOFOLLOW の ELOOP）場合と、再確認して fileID か種類が走査時と違う場合は KindSourceChanged にする。
 func sourceErr(src, dst string, e dirEntry, err error) *OpError {
 	k := classify(err, classifyOpts{noFollow: true})
 	if k != KindSourceChanged {
@@ -764,7 +764,7 @@ func sourceErr(src, dst string, e dirEntry, err error) *OpError {
 }
 
 // createTemp は、書き込み先のフォルダ d の中に一時ファイル（§10.1 の手順 2）を O_CREAT|O_EXCL|O_WRONLY、0o600 で作り、その名前を返す。
-// 名前が既に使われていれば、別の乱数で作り直す。
+// 名前が既に使われていれば、別の乱数で再作成する。
 func createTemp(d *secDir) (string, *os.File, error) {
 	var lastErr error
 	for range 16 {
@@ -784,11 +784,11 @@ func createTemp(d *secDir) (string, *os.File, error) {
 	return "", nil, lastErr
 }
 
-// copyDir はフォルダをコピーする（§10.2）。中身の結果は Details に記録する。
-// 実際のコピー先のパスと、フォルダ自体の結果（作成・マージできなかった場合、中身を列挙できなかった場合は Skipped・Failed）を返す。
+// copyDir はフォルダをコピーする（§10.2）。内容の結果は Details に記録する。
+// 実際のコピー先のパスと、フォルダ自体の結果（作成・マージできなかった場合、内容を列挙できなかった場合は Skipped・Failed）を返す。
 // リンクに置き換えられたフォルダには入らない（列挙はリンクを辿らない。§18.4 の I4）。
-// 書き込み先のフォルダは、作った（マージでは照合した）直後に §13.1 の方法で開いて確かめ、中身はそのハンドルの中に書く
-// （確かめた後にリンクへ置き換えられても、リンクの先に書かない。総点検の穴 4）。
+// 書き込み先のフォルダは、作った（マージでは照合した）直後に §13.1 の方法で開いて確認し、内容はそのハンドルの中に書く
+// （確認した後にリンクへ置き換えられても、リンクの先に書かない。総点検の指摘 4）。
 func (cp *copier) copyDir(src, dst string, e dirEntry, pc *planned, dd *secDir) (string, Outcome, *OpError) {
 	mkdir := func(p string) error { return dd.mkdir(filepath.Base(p)) }
 	var inner map[string]*planned // マージする場合だけ、内側の衝突を使う
@@ -824,7 +824,7 @@ func (cp *copier) copyDir(src, dst string, e dirEntry, pc *planned, dd *secDir) 
 		cp.changed(dd)
 	}
 
-	// 書き込み先のフォルダを開いて確かめる。作ったフォルダはリンクでないこと、マージ先は計画時の fileID であること（§7.3）。
+	// 書き込み先のフォルダを開いて確認する。作ったフォルダはリンクでないこと、マージ先は計画時の fileID であること（§7.3）。
 	cp.ex.opt.hooks.openDest(dst)
 	name := filepath.Base(dst)
 	var cd *secDir
@@ -863,7 +863,7 @@ func (cp *copier) copyDir(src, dst string, e dirEntry, pc *planned, dd *secDir) 
 		}
 	}
 
-	// コピー元のフォルダのメタデータを、中身を処理する前に読む（§15）。
+	// コピー元のフォルダのメタデータを、内容を処理する前に読む（§15）。
 	var meta srcMeta
 	var metaErr error
 	if created {
@@ -886,7 +886,7 @@ func (cp *copier) copyDir(src, dst string, e dirEntry, pc *planned, dd *secDir) 
 	cp.cur = rec
 	defer func() {
 		cp.cur = parent
-		cp.record(*rec) // マージで既存のフォルダを使った場合も、移動元のフォルダは記録する（中身を消した後に消す）
+		cp.record(*rec) // マージで既存のフォルダを使った場合も、移動元のフォルダは記録する（内容を消した後に消す）
 	}()
 	for _, ce := range entries {
 		if cp.checkCanceled() || cp.stopped() {
@@ -902,8 +902,8 @@ func (cp *copier) copyDir(src, dst string, e dirEntry, pc *planned, dd *secDir) 
 			return dst, OutcomeDone, nil // 途中までのフォルダにはメタデータ（読み取り専用など）を設定しない
 		}
 	}
-	// フォルダのメタデータは、中身をすべて処理した後に設定する（§10.2、§15。先に 0o555 などにすると中身を作れないため）。
-	// 開いていたハンドルを閉じてから、同じフォルダ（開いたときの fileID）であることを確かめて設定する。
+	// フォルダのメタデータは、内容をすべて処理した後に設定する（§10.2、§15。先に 0o555 などにすると内容を作れないため）。
+	// 開いていたハンドルを閉じてから、同じフォルダ（開いたときの fileID）であることを確認して設定する。
 	id := cd.id
 	closeDir()
 	cp.ex.opt.hooks.dirMeta(dst)

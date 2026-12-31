@@ -1,4 +1,4 @@
-// fsopsctl は、internal/fsops の動作を確かめるための CLI。
+// fsopsctl は、internal/fsops の動作を確認するための CLI。
 //
 //	fsopsctl plan <copy|move|trash|delete> [-dest DIR] SRC...   計画と衝突の一覧を表示する（何も変更しない）
 //	fsopsctl copy -dest DIR [-on-conflict=skip|overwrite|rename|merge] [-links=keep|skip] [-verify=size|hash] [-sync] SRC...
@@ -361,7 +361,7 @@ func allowedText(plan *fsops.Plan, c fsops.Conflict) string {
 	return strings.Join(ds, "・")
 }
 
-// allowed は §9.1 の表。Plan.Decide で確かめると計画を変えてしまうので、表示のためにここで同じ判定をする。
+// allowed は §9.1 の表。Plan.Decide で確認すると計画を変えてしまうので、表示のためにここで同じ判定をする。
 func allowed(c fsops.Conflict, d fsops.Decision) bool {
 	switch d {
 	case fsops.DecisionSkip, fsops.DecisionAutoRename:

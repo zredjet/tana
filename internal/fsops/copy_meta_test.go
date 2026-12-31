@@ -30,8 +30,8 @@ func readOnly(t *testing.T, path string) bool {
 	return fi.Mode().Perm()&0o200 == 0
 }
 
-// TestCopyModTime は、ファイルとフォルダの更新日時が保持されることを確かめる（§15、§18.4「メタデータ」）。
-// フォルダの更新日時は中身をすべて処理した後に設定する（§10.2）。
+// TestCopyModTime は、ファイルとフォルダの更新日時が保持されることを確認する（§15、§18.4「メタデータ」）。
+// フォルダの更新日時は内容をすべて処理した後に設定する（§10.2）。
 func TestCopyModTime(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -67,7 +67,7 @@ func TestCopyModTime(t *testing.T) {
 }
 
 // TestCopyReadOnly は、読み取り専用のファイルと、読み取り専用のフォルダ（Unix の 0o555 を含む）のコピーで、
-// 中身も含めて複製され、読み取り専用が保持されることを確かめる（§15、§18.4「読み取り専用」「メタデータ」）。
+// 内容も含めて複製され、読み取り専用が保持されることを確認する（§15、§18.4「読み取り専用」「メタデータ」）。
 func TestCopyReadOnly(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -93,7 +93,7 @@ func TestCopyReadOnly(t *testing.T) {
 }
 
 // TestCopyMergeKeepsDirMetadata は、マージで既存のフォルダを使った場合、そのフォルダのメタデータ（更新日時・読み取り専用）を
-// コピー元のものに変えないことを確かめる（§15）。
+// コピー元のものに変えないことを確認する（§15）。
 func TestCopyMergeKeepsDirMetadata(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -119,7 +119,7 @@ func TestCopyMergeKeepsDirMetadata(t *testing.T) {
 }
 
 // TestCopyReadOnlyTempRemoved は、読み取り専用のファイルのコピーで、一時ファイルに読み取り専用を設定した後に
-// 最終名にできなかった場合（計画後に現れた衝突）も、一時ファイルが残らないことを確かめる（§10.1 の手順 8、I3）。
+// 最終名にできなかった場合（計画後に現れた衝突）も、一時ファイルが残らないことを確認する（§10.1 の手順 8、I3）。
 // Windows では、読み取り専用属性を外してから削除する経路を通る。
 func TestCopyReadOnlyTempRemoved(t *testing.T) {
 	t.Parallel()

@@ -26,7 +26,7 @@ func spyRename(calls *[]renameCall) func(*Config) {
 	}
 }
 
-// TestRenameUnchanged は、名前を変えずに Enter を押したら何もしないことを確かめる（filer §8.7。U4）。
+// TestRenameUnchanged は、名前を変えずに Enter を押したら何もしないことを確認する（filer §8.7。U4）。
 // 表示で置き換える文字（制御文字）や、NFD の名前でも、入力欄は元のバイト列を持ち、表示用の文字列と比べて判断しない。
 func TestRenameUnchanged(t *testing.T) {
 	t.Parallel()
@@ -65,8 +65,8 @@ func TestRenameUnchanged(t *testing.T) {
 	}
 }
 
-// TestRenameFromEnumeratedName は、変更の対象のパスを列挙で得た名前から作り、新しい名前を入力のバイト列のまま渡すことを確かめる（U4）。
-// 変えた後は一覧を読み直し、カーソルを新しい名前に置く。
+// TestRenameFromEnumeratedName は、変更の対象のパスを列挙で得た名前から作り、新しい名前を入力のバイト列のまま渡すことを確認する（U4）。
+// 変えた後は一覧を再読み込みし、カーソルを新しい名前に置く。
 func TestRenameFromEnumeratedName(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -90,7 +90,7 @@ func TestRenameFromEnumeratedName(t *testing.T) {
 	}
 }
 
-// TestRenameErrors は、fsops.Rename のエラーを入力欄の下に出し、入力欄を閉じないことを確かめる（filer §8.7）。
+// TestRenameErrors は、fsops.Rename のエラーを入力欄の下に出し、入力欄を閉じないことを確認する（filer §8.7）。
 func TestRenameErrors(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -124,7 +124,7 @@ func TestRenameErrors(t *testing.T) {
 	}
 }
 
-// TestRenameCaseOnly は、大文字小文字だけが違う名前へ変えられることを確かめる（filer §8.7、fsops §11.3）。
+// TestRenameCaseOnly は、大文字小文字だけが違う名前へ変えられることを確認する（filer §8.7、fsops §11.3）。
 func TestRenameCaseOnly(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -143,7 +143,7 @@ func TestRenameCaseOnly(t *testing.T) {
 	}
 }
 
-// TestRenameParentOrEmpty は、.. と空のフォルダでは名前の変更を始めないことを確かめる。
+// TestRenameParentOrEmpty は、.. と空のフォルダでは名前の変更を始めないことを確認する。
 func TestRenameParentOrEmpty(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -155,7 +155,7 @@ func TestRenameParentOrEmpty(t *testing.T) {
 	}
 }
 
-// TestNewDir は、新しいフォルダを作り、カーソルをそこに置くことと、エラーを入力欄の下に出すことを確かめる（filer §8.7）。
+// TestNewDir は、新しいフォルダを作り、カーソルをそこに置くことと、エラーを入力欄の下に出すことを確認する（filer §8.7）。
 // fsops.Mkdir のエラーは移動先の側（OnDest）だが、「コピー先・移動先で: 」は付けない（フォルダを作る画面なので）。
 func TestNewDir(t *testing.T) {
 	t.Parallel()
@@ -184,7 +184,7 @@ func TestNewDir(t *testing.T) {
 	}
 }
 
-// TestNameAsync は、名前の変更とフォルダの作成を作業用の goroutine で行い、その間も UI が止まらないことを確かめる（filer U5）。
+// TestNameAsync は、名前の変更とフォルダの作成を作業用の goroutine で行い、その間も UI が止まらないことを確認する（filer U5）。
 // 待っている間は入力を受け付けず（結果が別の名前のものにならないように）、Esc で待つのをやめられる。結果は届いたときに反映する。
 func TestNameAsync(t *testing.T) {
 	t.Parallel()
@@ -223,7 +223,7 @@ func TestNameAsync(t *testing.T) {
 	}
 }
 
-// TestRenameReloadsInside は、名前を変えたフォルダそのもの（とその中）を表示しているペインも読み直すことを確かめる。
+// TestRenameReloadsInside は、名前を変えたフォルダそのもの（とその中）を表示しているペインも再読み込みすることを確認する。
 // 元のパスは消えたので、開ける祖先を表示する（filer §6）。
 func TestRenameReloadsInside(t *testing.T) {
 	t.Parallel()

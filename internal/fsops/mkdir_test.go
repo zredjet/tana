@@ -10,7 +10,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// TestMkdir は、フォルダを作り、名前をバイト単位でそのまま使うことを確かめる（§11.4、I6）。
+// TestMkdir は、フォルダを作り、名前をバイト単位でそのまま使うことを確認する（§11.4、I6）。
 func TestMkdir(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -31,7 +31,7 @@ func TestMkdir(t *testing.T) {
 	}
 }
 
-// TestMkdirExisting は、同じ名前のエントリがあれば KindExist にし、既存のものを変えないことを確かめる（I1）。
+// TestMkdirExisting は、同じ名前のエントリがあれば KindExist にし、既存のものを変えないことを確認する（I1）。
 func TestMkdirExisting(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -54,7 +54,7 @@ func TestMkdirExisting(t *testing.T) {
 	}
 }
 
-// TestMkdirFoldedNames は、大文字小文字・正規化だけが違う名前を同じ名前として扱うボリュームで、既存のものを変えずに KindExist にすることを確かめる。
+// TestMkdirFoldedNames は、大文字小文字・正規化だけが違う名前を同じ名前として扱うボリュームで、既存のものを変えずに KindExist にすることを確認する。
 func TestMkdirFoldedNames(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -73,7 +73,7 @@ func TestMkdirFoldedNames(t *testing.T) {
 	}
 }
 
-// TestMkdirInvalidName は、Rename と同じ名前の検査（§11.3）で KindInvalidName にし、何も作らないことを確かめる。
+// TestMkdirInvalidName は、Rename と同じ名前の検査（§11.3）で KindInvalidName にし、何も作らないことを確認する。
 // 使えない名前からはパスを作らないので、エラーの Path は parent。
 func TestMkdirInvalidName(t *testing.T) {
 	t.Parallel()
@@ -91,7 +91,7 @@ func TestMkdirInvalidName(t *testing.T) {
 	}
 }
 
-// TestMkdirParent は、親フォルダの検査と分類を確かめる。
+// TestMkdirParent は、親フォルダの検査と分類を確認する。
 func TestMkdirParent(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -104,7 +104,7 @@ func TestMkdirParent(t *testing.T) {
 	wantOpError(t, Mkdir(file, "x"), "mkdir", KindNotFound, filepath.Join(file, "x"))
 }
 
-// TestMkdirPaths は、長いパス・Win32 の正規化で変わる名前の親と、リンクの親（途中の要素のリンクは辿る）の中に作れることを確かめる（§8.2、§11.4）。
+// TestMkdirPaths は、長いパス・Win32 の正規化で変わる名前の親と、リンクの親（途中の要素のリンクは辿る）の中に作れることを確認する（§8.2、§11.4）。
 func TestMkdirPaths(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -135,7 +135,7 @@ func TestMkdirPaths(t *testing.T) {
 	}
 }
 
-// TestMkdirReadOnlyParent は、書き込めない親フォルダの分類を確かめる。
+// TestMkdirReadOnlyParent は、書き込めない親フォルダの分類を確認する。
 // Unix は書き込み権限のない親で KindPermission。Windows のフォルダの読み取り専用属性は保護を意味しないので、作れる（§11.4）。
 func TestMkdirReadOnlyParent(t *testing.T) {
 	t.Parallel()

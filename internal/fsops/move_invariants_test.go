@@ -41,7 +41,7 @@ func crossMove(t *testing.T, root, dest string, names ...string) *Plan {
 	return plan
 }
 
-// checkUnchanged は、移動元が完全に残っていることを確かめる（I2）。
+// checkUnchanged は、移動元が完全に残っていることを確認する（I2）。
 func checkUnchanged(t *testing.T, before testfs.Snapshot, dir string) {
 	t.Helper()
 	if d := testfs.Diff(before, testfs.Take(t, dir)); d != nil {
@@ -49,7 +49,7 @@ func checkUnchanged(t *testing.T, before testfs.Snapshot, dir string) {
 	}
 }
 
-// TestMoveCrossVolume は、ボリュームをまたぐ移動（§11.2）で、移動先が完全にでき、移動元が消えることを確かめる。
+// TestMoveCrossVolume は、ボリュームをまたぐ移動（§11.2）で、移動先が完全にでき、移動元が消えることを確認する。
 func TestMoveCrossVolume(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -82,7 +82,7 @@ func TestMoveCrossVolume(t *testing.T) {
 }
 
 // TestMoveCrossVolumeFault は、ボリュームをまたぐ移動の途中で障害を注入すると、その項目の移動元が完全に残り、
-// ほかの項目は移動されることを確かめる（§18.4 の I2）。
+// ほかの項目は移動されることを確認する（§18.4 の I2）。
 func TestMoveCrossVolumeFault(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -108,7 +108,7 @@ func TestMoveCrossVolumeFault(t *testing.T) {
 	noTempFiles(t, dest)
 }
 
-// TestMoveCrossVolumeCancel は、ボリュームをまたぐ移動の途中でキャンセルすると、移動元が完全に残ることを確かめる（§18.4 の I2）。
+// TestMoveCrossVolumeCancel は、ボリュームをまたぐ移動の途中でキャンセルすると、移動元が完全に残ることを確認する（§18.4 の I2）。
 func TestMoveCrossVolumeCancel(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -139,7 +139,7 @@ func TestMoveCrossVolumeCancel(t *testing.T) {
 }
 
 // TestMoveCrossVolumeAddedFile は、コピーの後・移動元の削除の前に移動元へ追加したファイルが消えず、
-// そのファイル自体が Details で報告されることを確かめる（§18.4 の I2、§11.2 の手順 4）。
+// そのファイル自体が Details で報告されることを確認する（§18.4 の I2、§11.2 の手順 4）。
 func TestMoveCrossVolumeAddedFile(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -170,7 +170,7 @@ func keptInDetails(it ItemResult, path string, kind Kind) bool {
 }
 
 // TestMoveCrossVolumeEditedFile は、コピーの後・移動元の削除の前に書き換えた移動元のファイルが消えず、
-// OutcomeCopiedSourceKept になることを確かめる（§18.4 の I2）。
+// OutcomeCopiedSourceKept になることを確認する（§18.4 の I2）。
 func TestMoveCrossVolumeEditedFile(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -202,7 +202,7 @@ func TestMoveCrossVolumeEditedFile(t *testing.T) {
 }
 
 // TestMoveCrossVolumeMergeSkip は、ボリュームをまたぐマージ移動で内側の衝突を Skip に決めると、スキップしたものだけが移動元に残り、
-// ほかは移動され、結果は Done であることを確かめる（§18.4 の I2、§7.4）。
+// ほかは移動され、結果は Done であることを確認する（§18.4 の I2、§7.4）。
 func TestMoveCrossVolumeMergeSkip(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -237,7 +237,7 @@ func TestMoveCrossVolumeMergeSkip(t *testing.T) {
 	})
 }
 
-// TestMoveCrossVolumeLocked は、移動元の削除に失敗（ロック）すると OutcomeCopiedSourceKept になり、移動先は完全であることを確かめる（§18.4 の I2。Windows）。
+// TestMoveCrossVolumeLocked は、移動元の削除に失敗（ロック）すると OutcomeCopiedSourceKept になり、移動先は完全であることを確認する（§18.4 の I2。Windows）。
 func TestMoveCrossVolumeLocked(t *testing.T) {
 	t.Parallel()
 	if runtime.GOOS != "windows" {
@@ -265,7 +265,7 @@ func TestMoveCrossVolumeLocked(t *testing.T) {
 }
 
 // TestMoveCrossVolumeCancelRemoval は、移動元の削除中にキャンセルすると OutcomeCopiedSourceKept（KindCanceled）になり、
-// 移動先は完全で、残りの項目は Skipped になることを確かめる（§18.4 の I2、§16）。
+// 移動先は完全で、残りの項目は Skipped になることを確認する（§18.4 の I2、§16）。
 func TestMoveCrossVolumeCancelRemoval(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -294,7 +294,7 @@ func TestMoveCrossVolumeCancelRemoval(t *testing.T) {
 	wantFiles(t, root, map[string]string{"src/top.txt": "top"})
 }
 
-// TestMoveCrossVolumeReadOnly は、読み取り専用のファイルをボリュームをまたいで移動すると、移動元が消え、移動先で読み取り専用が保持されることを確かめる（§18.4 の I2）。
+// TestMoveCrossVolumeReadOnly は、読み取り専用のファイルをボリュームをまたいで移動すると、移動元が消え、移動先で読み取り専用が保持されることを確認する（§18.4 の I2）。
 func TestMoveCrossVolumeReadOnly(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -317,7 +317,7 @@ func TestMoveCrossVolumeReadOnly(t *testing.T) {
 	}
 }
 
-// TestMoveCrossVolumeLinks は、リンクを含むツリーをボリュームをまたいで移動しても、リンクの先の目印ファイルが残ることを確かめる（§18.4 の I4）。
+// TestMoveCrossVolumeLinks は、リンクを含むツリーをボリュームをまたいで移動しても、リンクの先の目印ファイルが残ることを確認する（§18.4 の I4）。
 // シンボリックリンクはリンクとして移動され、移動元から消える。ジャンクション（Windows）・FIFO（Unix）は複製しないので、その項目の移動元には一切手を付けない（§14.2、§11.2）。
 func TestMoveCrossVolumeLinks(t *testing.T) {
 	t.Parallel()
@@ -356,7 +356,7 @@ func TestMoveCrossVolumeLinks(t *testing.T) {
 	checkMarkers(t, root)
 }
 
-// TestMoveRenameFallback は、同一ボリュームの移動がボリューム違いのエラーで失敗したら（フックで注入）、§11.2 の方式でやり直すことを確かめる（§11.1）。
+// TestMoveRenameFallback は、同一ボリュームの移動がボリューム違いのエラーで失敗したら（フックで注入）、§11.2 の方式で再試行することを確認する（§11.1）。
 func TestMoveRenameFallback(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -389,7 +389,7 @@ func TestMoveRenameFallback(t *testing.T) {
 }
 
 // TestMoveOtherVolumes は、exFAT・FAT32 へのボリュームをまたぐ移動（§11.2）で、移動先が完全にでき、移動元が消え、
-// 衝突の決定による Skip で残したものだけが移動元に残ることを確かめる。
+// 衝突の決定による Skip で残したものだけが移動元に残ることを確認する。
 func TestMoveOtherVolumes(t *testing.T) {
 	t.Parallel()
 	for _, env := range []string{testfs.ExFATEnv, testfs.FAT32Env} {
@@ -420,7 +420,7 @@ func TestMoveOtherVolumes(t *testing.T) {
 	}
 }
 
-// TestMoveCrossVolumeDetailsOrder は、ボリュームをまたぐ移動の Details が、コピーの結果と移動元の削除の結果を合わせて名前順になることを確かめる（§5）。
+// TestMoveCrossVolumeDetailsOrder は、ボリュームをまたぐ移動の Details が、コピーの結果と移動元の削除の結果を合わせて名前順になることを確認する（§5）。
 func TestMoveCrossVolumeDetailsOrder(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)
@@ -447,7 +447,7 @@ func TestMoveCrossVolumeDetailsOrder(t *testing.T) {
 }
 
 // TestMoveSyncFailureKeepsSource は、ボリュームをまたぐ移動で Unix のフォルダの同期に失敗したら（フックで注入）、
-// 移動元を削除しないことを確かめる（§11.2 の手順 1、I2）。§11.1 の切り替えを使い、同じボリュームの中で §11.2 の方式を実行する。
+// 移動元を削除しないことを確認する（§11.2 の手順 1、I2）。§11.1 の切り替えを使い、同じボリュームの中で §11.2 の方式を実行する。
 func TestMoveSyncFailureKeepsSource(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -470,7 +470,7 @@ func TestMoveSyncFailureKeepsSource(t *testing.T) {
 }
 
 // TestCopyDirSyncFailureWarning は、SyncAlways のコピーで、フォルダの同期に失敗したら（フックで注入）、データは書き終えているので Done のまま
-// KindSyncFailed の警告にすることを確かめる（§10.5）。
+// KindSyncFailed の警告にすることを確認する（§10.5）。
 func TestCopyDirSyncFailureWarning(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

@@ -48,7 +48,7 @@ func readDirSys(s string) ([]dirEntry, error) {
 }
 
 // readDirFollowSys は、フォルダをリパースポイントを辿って開き（利用者がリンク・ジャンクションのフォルダに入った場合。§14.3）、
-// 中身をリンクを辿らずに列挙する。開いたものがフォルダでなければ（リンク先がファイルの場合を含む）、ERROR_DIRECTORY を返す。
+// 内容をリンクを辿らずに列挙する。開いたものがフォルダでなければ（リンク先がファイルの場合を含む）、ERROR_DIRECTORY を返す。
 func readDirFollowSys(s string) ([]dirEntry, error) {
 	s16, err := windows.UTF16PtrFromString(s)
 	if err != nil {
@@ -71,7 +71,7 @@ func readDirFollowSys(s string) ([]dirEntry, error) {
 	return listHandle(h, s)
 }
 
-// listHandle は、開いたフォルダのハンドル h の中身を名前のバイト順で列挙する。s はエラーに使うパス。
+// listHandle は、開いたフォルダのハンドル h の内容を名前のバイト順で列挙する。s はエラーに使うパス。
 func listHandle(h windows.Handle, s string) ([]dirEntry, error) {
 	var bi windows.ByHandleFileInformation
 	if err := windows.GetFileInformationByHandle(h, &bi); err != nil {

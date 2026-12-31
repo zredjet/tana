@@ -85,7 +85,7 @@ func (k *keyer) item(e fsops.Entry, dotHidden bool) Item {
 }
 
 // key は、名前の並べ替えのキーを作る。互換分解の正規化（NFKC。全角の数字・半角カナもそろう）、大文字小文字の畳み込みをしてから、
-// ASCII の数字の並びを「印 '0'、先頭の 0 を除いた桁数（2 バイト）、数字」に置き換える。
+// ASCII の数字の並びを「記号 '0'、先頭の 0 を除いた桁数（2 バイト）、数字」に置き換える。
 // こうすると、キーをバイト順で比べれば、数字の並びは数値で比べられ、数字は文字より前に来る。
 func (k *keyer) key(name string) string {
 	s := k.fold.String(norm.NFKC.String(name))

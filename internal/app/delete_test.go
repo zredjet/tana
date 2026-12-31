@@ -16,7 +16,7 @@ import (
 // ごみ箱の計画は偽物にする（本物のごみ箱に触れない。CLAUDE.md のテストのルール）。完全削除は本物の fsops で t.TempDir() の中を消す。
 
 // trashHarness は、ごみ箱の計画を偽物 fp に、それ以外の計画を本物の fsops にした harness（pane 0 は root、pane 1 は root/sub）。
-// ops には、作ろうとした計画の操作を順に記録する（UI が自分から完全削除の計画を作らないことを確かめるため。fsops I5 の UI 側）。
+// ops には、作ろうとした計画の操作を順に記録する（UI が自分から完全削除の計画を作らないことを確認するため。fsops I5 の UI 側）。
 func trashHarness(t *testing.T, fp *fakePlan, ops *[]fsops.OpKind, mod func(*Config)) (*harness, string) {
 	t.Helper()
 	root := tree(t)
@@ -82,7 +82,7 @@ func (h *harness) markNames(names ...string) {
 	}
 }
 
-// TestTrashFlow は、ごみ箱の確認画面（合計を出さない）と、すべて完了したときのメッセージを確かめる（filer §8.2・§8.5）。
+// TestTrashFlow は、ごみ箱の確認画面（合計を出さない）と、すべて完了したときのメッセージを確認する（filer §8.2・§8.5）。
 func TestTrashFlow(t *testing.T) {
 	t.Parallel()
 	var ops []fsops.OpKind
@@ -108,7 +108,7 @@ func TestTrashFlow(t *testing.T) {
 	}
 }
 
-// TestTrashNeverPurges は、ごみ箱に入らなかった項目を、UI が自分から完全削除に切り替えないことを確かめる（filer U2、fsops I5 の UI 側）。
+// TestTrashNeverPurges は、ごみ箱に入らなかった項目を、UI が自分から完全削除に切り替えないことを確認する（filer U2、fsops I5 の UI 側）。
 // 結果の画面を出し（U3）、D で完全削除の確認へ進めて、y を押したときだけ消す。
 func TestTrashNeverPurges(t *testing.T) {
 	t.Parallel()
@@ -152,8 +152,8 @@ func TestTrashNeverPurges(t *testing.T) {
 	}
 }
 
-// TestPurgeTargets は、完全削除を勧めるのが「失敗」で Kind が KindTrashUnavailable の項目だけであることを確かめる（filer §8.5）。
-// 「ごみ箱に入ったか確かめられない」は Kind が同じでも元の場所から消えているので、ほかの理由で失敗した項目はごみ箱が使えるかもしれないので、勧めない。
+// TestPurgeTargets は、完全削除を勧めるのが「失敗」で Kind が KindTrashUnavailable の項目だけであることを確認する（filer §8.5）。
+// 「ごみ箱に入ったか確認できない」は Kind が同じでも元の場所から消えているので、ほかの理由で失敗した項目はごみ箱が使えるかもしれないので、勧めない。
 func TestPurgeTargets(t *testing.T) {
 	t.Parallel()
 	var ops []fsops.OpKind
@@ -182,7 +182,7 @@ func TestPurgeTargets(t *testing.T) {
 	}
 }
 
-// TestTrashAllUnavailable は、計画の時点ですべての項目がごみ箱に入らないと分かったとき、確認画面から D で完全削除の確認へ進めることを確かめる
+// TestTrashAllUnavailable は、計画の時点ですべての項目がごみ箱に入らないと分かったとき、確認画面から D で完全削除の確認へ進めることを確認する
 // （filer §8.2。フェーズ20で決めた）。Enter では何もしない。
 func TestTrashAllUnavailable(t *testing.T) {
 	t.Parallel()
@@ -223,7 +223,7 @@ func TestTrashAllUnavailable(t *testing.T) {
 	}
 }
 
-// TestPurgeKeys は、完全削除が、確認の画面を描いた後の y でだけ確定することを確かめる（filer U2・§8.6）。
+// TestPurgeKeys は、完全削除が、確認の画面を描いた後の y でだけ確定することを確認する（filer U2・§8.6）。
 // 計画を作っている間のキー、描く前の y、貼り付けた文字、Enter・n・Esc では消さない。
 func TestPurgeKeys(t *testing.T) {
 	t.Parallel()
@@ -270,7 +270,7 @@ func TestPurgeKeys(t *testing.T) {
 	}
 }
 
-// TestPurgeView は、完全削除の確認の内容（合計、項目の種類とサイズ、場所）を確かめる（filer §8.6）。
+// TestPurgeView は、完全削除の確認の内容（合計、項目の種類とサイズ、場所）を確認する（filer §8.6）。
 func TestPurgeView(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -287,7 +287,7 @@ func TestPurgeView(t *testing.T) {
 	}
 }
 
-// TestPurgeNothingRunnable は、完全削除の対象がすべて実行できないとき、y でも実行しないことを確かめる。
+// TestPurgeNothingRunnable は、完全削除の対象がすべて実行できないとき、y でも実行しないことを確認する。
 func TestPurgeNothingRunnable(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -307,7 +307,7 @@ func TestPurgeNothingRunnable(t *testing.T) {
 	}
 }
 
-// TestTrashDialogHint は、Windows でごみ箱へ移動中に 3 秒以上進捗が変わらないとき、確認ダイアログの可能性を知らせることを確かめる（filer §8.4）。
+// TestTrashDialogHint は、Windows でごみ箱へ移動中に 3 秒以上進捗が変わらないとき、確認ダイアログの可能性を通知することを確認する（filer §8.4）。
 func TestTrashDialogHint(t *testing.T) {
 	t.Parallel()
 	for _, mayAsk := range []bool{true, false} {
@@ -351,8 +351,8 @@ func TestTrashDialogHint(t *testing.T) {
 	}
 }
 
-// TestTrashAfterwards は、ごみ箱の後、完了した項目のマークを外し、元の場所から消えた項目（ごみ箱に入ったか確かめられないものを含む）を
-// 覚えた項目から除き、ほかは残すことを確かめる。
+// TestTrashAfterwards は、ごみ箱の後、完了した項目のマークを外し、元の場所から消えた項目（ごみ箱に入ったか確認できないものを含む）を
+// 記憶した項目から除き、ほかは残すことを確認する。
 func TestTrashAfterwards(t *testing.T) {
 	t.Parallel()
 	var ops []fsops.OpKind
@@ -374,7 +374,7 @@ func TestTrashAfterwards(t *testing.T) {
 	}
 }
 
-// TestNoTarget は、対象がないとき（.. だけ）のメッセージを確かめる。
+// TestNoTarget は、対象がないとき（.. だけ）のメッセージを確認する。
 func TestNoTarget(t *testing.T) {
 	t.Parallel()
 	root := tree(t)

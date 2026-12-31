@@ -10,7 +10,7 @@ import (
 )
 
 // TestV11 は、末尾が . や空白の名前と予約名のエントリを \\?\ 形式のパスで扱ったとき、
-// os の各関数（Lstat、ReadDir、Mkdir、Remove、Rename、Chtimes、Readlink）が同名の別エントリ（foo）に影響しないことを確かめる（SPEC §20 V11、§8.2）。
+// os の各関数（Lstat、ReadDir、Mkdir、Remove、Rename、Chtimes、Readlink）が同名の別エントリ（foo）に影響しないことを確認する（SPEC §20 V11、§8.2）。
 // 別のエントリに影響した場合は、§8.2 の前提が崩れるのでテストを失敗にする。
 // 比較のため、\\?\ を付けない場合の動作も記録する。
 func TestV11(t *testing.T) {
@@ -19,7 +19,7 @@ func TestV11(t *testing.T) {
 	x := testfs.ExtendedPath
 	mt := time.Date(2001, 2, 3, 4, 5, 6, 0, time.UTC)
 
-	// 各操作の前に作り直し、操作の後に「操作対象以外が変わっていないこと」を確かめる。
+	// 各操作の前に再作成し、操作の後に「操作対象以外が変わっていないこと」を確認する。
 	setup := func(t *testing.T, name string) (dir string, before testfs.Snapshot) {
 		dir = filepath.Join(root, testfs.Sanitize(name))
 		testfs.Build(t, dir, testfs.Tree{
@@ -33,7 +33,7 @@ func TestV11(t *testing.T) {
 		})
 		return dir, testfs.Take(t, dir)
 	}
-	// checkOthers は、changed 以外のエントリが before から変わっていないことを確かめる。
+	// checkOthers は、changed 以外のエントリが before から変わっていないことを確認する。
 	checkOthers := func(t *testing.T, op, dir string, before testfs.Snapshot, changed ...string) {
 		after := testfs.Take(t, dir)
 		skip := map[string]bool{".": true}

@@ -11,13 +11,13 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// メタデータ（§15）の設定・読み込みに失敗する経路（総点検の穴 6）。データは無事なので、不変条件は破らない。
-// メタデータを、fsops が作ったもの（一時ファイル・作ったフォルダ）以外に設定しないことを確かめる。
+// メタデータ（§15）の設定・読み込みに失敗する経路（総点検の指摘 6）。データは無事なので、不変条件は破らない。
+// メタデータを、fsops が作ったもの（一時ファイル・作ったフォルダ）以外に設定しないことを確認する。
 
 var metaOld = time.Date(2001, 2, 3, 4, 5, 6, 0, time.UTC)
 
 // TestMetaTempReplaced は、書き終えた一時ファイルが置き換えられていれば、メタデータ（更新日時）を置き換えたものに設定せず、
-// 最終名にもせず、消しもしないことを確かめる（setMetaIn の fileID の照合、§10.1 の手順 6・7）。
+// 最終名にもせず、消しもしないことを確認する（setMetaIn の fileID の照合、§10.1 の手順 6・7）。
 func TestMetaTempReplaced(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -45,7 +45,7 @@ func TestMetaTempReplaced(t *testing.T) {
 }
 
 // TestMetaCreatedDirReplaced は、コピーで作ったフォルダが、メタデータを設定する前に別のフォルダへ置き換えられていれば、
-// そのフォルダにメタデータを設定せず、KindMetadata の警告にすることを確かめる（setMetaIn の fileID の照合、§10.2、§15）。
+// そのフォルダにメタデータを設定せず、KindMetadata の警告にすることを確認する（setMetaIn の fileID の照合、§10.2、§15）。
 func TestMetaCreatedDirReplaced(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -72,7 +72,7 @@ func TestMetaCreatedDirReplaced(t *testing.T) {
 	wantFiles(t, root, map[string]string{"dest/tree-moved/a.txt": "a"})
 }
 
-// TestMetaSourceDirUnreadable は、コピー元のフォルダのメタデータを読めなければ（注入）、中身はコピーし、KindMetadata の警告にすることを確かめる（§15）。
+// TestMetaSourceDirUnreadable は、コピー元のフォルダのメタデータを読めなければ（注入）、内容はコピーし、KindMetadata の警告にすることを確認する（§15）。
 func TestMetaSourceDirUnreadable(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

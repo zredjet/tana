@@ -38,7 +38,7 @@ func describe(p string) string {
 
 // TestV3 は、ジャンクションとシンボリックリンクが Lstat でどう見えるかを記録し、
 // §13.2 の削除方法（フォルダ用は RemoveDirectoryW、ファイル用は DeleteFileW）で
-// リンク自体だけが消え、リンク先の中身が残ることを確かめる（SPEC §20 V3）。
+// リンク自体だけが消え、リンク先の内容が残ることを確認する（SPEC §20 V3）。
 func TestV3(t *testing.T) {
 	root := testfs.TempDir(t)
 	testfs.Build(t, root, testfs.Tree{

@@ -10,7 +10,7 @@ type Local int
 
 const (
 	LocalNone   Local = iota
-	LocalRedraw       // 画面の描き直し（Ctrl+L。どの画面でも）
+	LocalRedraw       // 画面の再描画（Ctrl+L。どの画面でも）
 	LocalView         // 表示形式の切り替え（v。filer §5.3）
 )
 

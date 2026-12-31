@@ -11,14 +11,14 @@ import (
 )
 
 // ファイル操作の流れ（filer §8.1〜§8.6）。
-// コピー・移動: 覚える（y） → 貼り付け（p・P） → 計画（NewPlan） → 確認 → 衝突の決定 → 実行 → 進捗 → 結果 → 再読み込み。
+// コピー・移動: 記憶する（y） → 貼り付け（p・P） → 計画（NewPlan） → 確認 → 衝突の決定 → 実行 → 進捗 → 結果 → 再読み込み。
 // ごみ箱（d）: 計画 → 確認 → 実行 → 結果。ごみ箱に入らない項目は、利用者が選んだときだけ完全削除の確認へ進む（op_delete.go）。
 // 完全削除（D）: 計画 → 完全削除の確認（y だけで確定） → 実行 → 結果。
 
 const (
-	opTickInterval   = time.Second      // 実行中に経過時間を描き直し、応答がないかを調べる間隔
-	unresponsiveWait = 10 * time.Second // 中止してから、応答がないと知らせるまでの時間（filer §8.4）
-	trashDialogWait  = 3 * time.Second  // ごみ箱へ移動中に進捗が変わらないとき、確認ダイアログの可能性を知らせるまでの時間（filer §8.4）
+	opTickInterval   = time.Second      // 実行中に経過時間を再描画し、応答がないかを調べる間隔
+	unresponsiveWait = 10 * time.Second // 中止してから、応答がないと通知するまでの時間（filer §8.4）
+	trashDialogWait  = 3 * time.Second  // ごみ箱へ移動中に進捗が変わらないとき、確認ダイアログの可能性を通知するまでの時間（filer §8.4）
 	sameTimeWindow   = 2 * time.Second  // 更新日時の差がこれ以内なら同じとみなす（FAT32 は 2 秒単位。filer §8.3）
 )
 
@@ -68,10 +68,10 @@ func (c *planningComp) commands() commandTable {
 	}}}
 }
 
-// Yanked は、覚えている項目の数を返す。
+// Yanked は、記憶している項目の数を返す。
 func (a *App) Yanked() int { return len(a.yanked) }
 
-// ---- 覚える・貼り付け ----
+// ---- 記憶する・貼り付け ----
 
 // selected は、ペインの操作の対象（マークした項目。なければカーソル行の項目。.. は除く。filer §7）のパスを返す。
 // パスは列挙で得た名前から作る（U4）。
@@ -90,7 +90,7 @@ func (p *Pane) selected() []string {
 	return out
 }
 
-// yank は、ペイン p の対象を覚える（filer §7）。
+// yank は、ペイン p の対象を記憶する（filer §7）。
 func (a *App) yank(p *Pane) {
 	t := p.selected()
 	if len(t) == 0 {
@@ -101,7 +101,7 @@ func (a *App) yank(p *Pane) {
 	a.setMessage(msg.Yanked(len(t)), false)
 }
 
-// paste は、覚えた項目を、ペイン p のフォルダへコピー・移動する計画を作り始める（filer §8.1）。
+// paste は、記憶した項目を、ペイン p のフォルダへコピー・移動する計画を作り始める（filer §8.1）。
 func (a *App) paste(p *Pane, op fsops.OpKind) []Cmd {
 	if len(a.yanked) == 0 {
 		a.setMessage(msg.NothingYanked, false)

@@ -13,7 +13,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// testExclusiveRename は、排他リネームの関数 rename が §8.4 を満たすことを dir の中で確かめる。
+// testExclusiveRename は、排他リネームの関数 rename が §8.4 を満たすことを dir の中で確認する。
 // 既存の移動先を上書きしないこと（I1）、名前をバイト単位でそのまま使うこと（I6）を含む。
 func testExclusiveRename(t *testing.T, dir string, rename func(src, dst string) error) {
 	t.Helper()
@@ -89,7 +89,7 @@ func TestRenameExclusive(t *testing.T) {
 	testExclusiveRename(t, testfs.TempDir(t), renameExclusive)
 }
 
-// TestRenameExclusiveOtherVolumes は、exFAT・FAT32 でも §8.4 を満たすことを確かめる。
+// TestRenameExclusiveOtherVolumes は、exFAT・FAT32 でも §8.4 を満たすことを確認する。
 // macOS の exFAT では RENAME_EXCL が使えず、代わりの手段（名前を確保してから置き換える）が使われる（V12）。
 func TestRenameExclusiveOtherVolumes(t *testing.T) {
 	t.Parallel()
@@ -101,7 +101,7 @@ func TestRenameExclusiveOtherVolumes(t *testing.T) {
 	}
 }
 
-// TestRenameExclusiveSameFile は、大文字小文字・正規化の違いだけの名前変更（同じファイル）を §8.4 のとおりに扱うことを確かめる。
+// TestRenameExclusiveSameFile は、大文字小文字・正規化の違いだけの名前変更（同じファイル）を §8.4 のとおりに扱うことを確認する。
 func TestRenameExclusiveSameFile(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -128,7 +128,7 @@ func TestRenameExclusiveSameFile(t *testing.T) {
 	t.Logf("case-insensitive volume: %v", folds)
 }
 
-// TestRenameExclusiveHardLink は、同じファイルへのハードリンクどうしを「同じファイルの名前変更」と取り違えないことを確かめる（§8.4）。
+// TestRenameExclusiveHardLink は、同じファイルへのハードリンクどうしを「同じファイルの名前変更」と取り違えないことを確認する（§8.4）。
 func TestRenameExclusiveHardLink(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -145,7 +145,7 @@ func TestRenameExclusiveHardLink(t *testing.T) {
 	}
 }
 
-// TestRenameReplace は、置換リネームが既存のファイルを置き換えることを確かめる（§8.4）。
+// TestRenameReplace は、置換リネームが既存のファイルを置き換えることを確認する（§8.4）。
 func TestRenameReplace(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -159,7 +159,7 @@ func TestRenameReplace(t *testing.T) {
 }
 
 // TestRenameHelpersWin32UnsafeNames は、helper を通した Lstat・Remove・Rename が、
-// 末尾が . や空白の名前・予約名のエントリを同名の別ファイル（foo）と取り違えないことを確かめる（§18.4「パス」、V11）。
+// 末尾が . や空白の名前・予約名のエントリを同名の別ファイル（foo）と取り違えないことを確認する（§18.4「パス」、V11）。
 func TestRenameHelpersWin32UnsafeNames(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -197,7 +197,7 @@ func TestRenameHelpersWin32UnsafeNames(t *testing.T) {
 	}
 }
 
-// TestRenameLongPath は、260 文字を超えるパスでも排他リネームできることを確かめる。
+// TestRenameLongPath は、260 文字を超えるパスでも排他リネームできることを確認する。
 func TestRenameLongPath(t *testing.T) {
 	t.Parallel()
 	long := testfs.LongPath(t, testfs.TempDir(t))
@@ -211,7 +211,7 @@ func TestRenameLongPath(t *testing.T) {
 }
 
 // twoStepRename は、1 回目の変更が成功を返しても名前が変わらない（Windows の exFAT・FAT32。V1）状況をフックで再現して、
-// path の名前を newName に変える（§11.3 の 2 段階の変更を通る）。failTo のパスへの変更は、使用中で失敗させ続ける（やり直しの待ちは置き換える）。
+// path の名前を newName に変える（§11.3 の 2 段階の変更を通る）。failTo のパスへの変更は、使用中で失敗させ続ける（再試行の待ちは置き換える）。
 func twoStepRename(t *testing.T, path, newName string, failTo ...string) error {
 	t.Helper()
 	h := &testHooks{
@@ -230,7 +230,7 @@ func requireFoldsCase(t *testing.T, dir string) {
 	}
 }
 
-// TestRenameTwoStep は、§11.3 の 2 段階の変更で、途中名（.fsops-rename-<16 進>）を経由して名前が変わり、途中名が残らないことを確かめる。
+// TestRenameTwoStep は、§11.3 の 2 段階の変更で、途中名（.fsops-rename-<16 進>）を経由して名前が変わり、途中名が残らないことを確認する。
 func TestRenameTwoStep(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -244,7 +244,7 @@ func TestRenameTwoStep(t *testing.T) {
 	}
 }
 
-// TestRenameTwoStepSecondFails は、2 段階の変更の 2 回目が失敗したら、元の名前に戻して、新しい名前を Dest にして失敗を返すことを確かめる（§11.3）。
+// TestRenameTwoStepSecondFails は、2 段階の変更の 2 回目が失敗したら、元の名前に戻して、新しい名前を Dest にして失敗を返すことを確認する（§11.3）。
 func TestRenameTwoStepSecondFails(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -262,7 +262,7 @@ func TestRenameTwoStepSecondFails(t *testing.T) {
 }
 
 // TestRenameTwoStepRollbackFails は、2 段階の変更で元の名前にも戻せなかった場合に、利用者のファイルが途中名で残り、
-// そのパスを Dest で返すこと、途中名が一時ファイルの名前（.fsops-<16 進>.tmp）と形が違うことを確かめる（§11.3）。
+// そのパスを Dest で返すこと、途中名が一時ファイルの名前（.fsops-<16 進>.tmp）と形が違うことを確認する（§11.3）。
 func TestRenameTwoStepRollbackFails(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -286,7 +286,7 @@ func TestRenameTwoStepRollbackFails(t *testing.T) {
 	}
 }
 
-// TestRenameSameName は、今と同じ名前（バイト単位で同じ）への Rename が、何もせずに成功することを確かめる（§11.3。
+// TestRenameSameName は、今と同じ名前（バイト単位で同じ）への Rename が、何もせずに成功することを確認する（§11.3。
 // Windows では「同じ名前のものが既にあります」と報告していた）。
 func TestRenameSameName(t *testing.T) {
 	t.Parallel()

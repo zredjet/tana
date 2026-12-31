@@ -104,7 +104,7 @@ type Kind int
 
 const (
 	KindFile       Kind = iota + 1
-	KindDir             // 中身は Tree の別のキーで指定する
+	KindDir             // 内容は Tree の別のキーで指定する
 	KindSymlink         // ファイル用のシンボリックリンク（Windows）。Unix ではフォルダ用と区別しない
 	KindDirSymlink      // フォルダ用のシンボリックリンク（Windows）。Unix では KindSymlink と同じ
 	KindJunction        // Windows のみ。ほかの OS では t.Skip する
@@ -119,7 +119,7 @@ type Entry struct {
 	// ジャンクションでは、相対パスなら Build の root からのパス（"/" 区切り）とみなす。
 	Target   string
 	ModTime  time.Time // ゼロ値なら設定しない。リンクには設定しない
-	ReadOnly bool      // SetReadOnly と同じ。フォルダは中身をすべて作った後に設定する
+	ReadOnly bool      // SetReadOnly と同じ。フォルダは内容をすべて作った後に設定する
 }
 
 // File、Dir、Symlink、DirSymlink、Junction、FIFO は Entry を作る。
@@ -285,7 +285,7 @@ func LongPath(t testing.TB, root string) string {
 
 // 日本語・絵文字・Unicode 正規化・大文字小文字の確認に使う名前（SPEC §18.1）。
 // NFC と NFD、大文字と小文字は、APFS や NTFS の既定では同じフォルダに両方を作れないことがある
-// （FoldsNormalization、FoldsCase で確かめる）。
+// （FoldsNormalization、FoldsCase で確認する）。
 const (
 	NameJapanese = "日本語のファイル名.txt"
 	NameEmoji    = "絵文字😀🎉.txt"

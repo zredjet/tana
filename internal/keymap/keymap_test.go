@@ -14,7 +14,7 @@ import (
 	"github.com/zredjet/tana/internal/textwidth"
 )
 
-// events は、表を確かめるためのキー入力（特殊キー・文字のキーと修飾キーの組み合わせ、貼り付け、そのほか）。
+// events は、表を確認するためのキー入力（特殊キー・文字のキーと修飾キーの組み合わせ、貼り付け、そのほか）。
 func events() []keys.Event {
 	var mods []keys.Mod
 	for m := keys.Mod(0); m < 16; m++ {
@@ -41,7 +41,7 @@ func events() []keys.Event {
 	return append(evs, keys.Event{Kind: keys.CursorPositionEvent, Row: 1, Col: 1}, keys.Event{Kind: keys.UnknownEvent, Raw: "\x1b[?1c"})
 }
 
-// TestTablesComplete は、すべての役割に表があり、表の役割が合っていることを確かめる。
+// TestTablesComplete は、すべての役割に表があり、表の役割が合っていることを確認する。
 func TestTablesComplete(t *testing.T) {
 	t.Parallel()
 	for _, r := range app.AllRoles() {
@@ -55,7 +55,7 @@ func TestTablesComplete(t *testing.T) {
 	}
 }
 
-// TestCommands は、操作の ID が重ならず、表・案内・ヘルプに書いた ID がどれも操作の一覧にあることを確かめる。
+// TestCommands は、操作の ID が重ならず、表・案内・ヘルプに書いた ID がどれも操作の一覧にあることを確認する。
 func TestCommands(t *testing.T) {
 	t.Parallel()
 	seen := map[string]bool{}
@@ -95,7 +95,7 @@ func TestCommands(t *testing.T) {
 }
 
 // TestRoleCommands は、表の操作がどれもその役割の部品の受け付ける操作であること（app.RoleCommands）と、
-// 部品の受け付ける操作にはどれもキーがあること（文字の入力は Text）を確かめる。
+// 部品の受け付ける操作にはどれもキーがあること（文字の入力は Text）を確認する。
 func TestRoleCommands(t *testing.T) {
 	t.Parallel()
 	for _, r := range app.AllRoles() {
@@ -128,7 +128,7 @@ func TestRoleCommands(t *testing.T) {
 }
 
 // TestNoOverlap は、同じ役割の中で、1 つのキー入力に 2 つの割り当てが当たらないことと、
-// v0.1 の表がどれも 1 つのキーの並びであること（Resolver はまだ並びの途中を扱わない）を確かめる。
+// v0.1 の表がどれも 1 つのキーの並びであること（Resolver はまだ並びの途中を扱わない）を確認する。
 func TestNoOverlap(t *testing.T) {
 	t.Parallel()
 	evs := events()
@@ -156,7 +156,7 @@ func TestNoOverlap(t *testing.T) {
 	}
 }
 
-// TestPasteOnlyInserts は、どの道筋でも、貼り付けが入力欄への文字の入力にしかならないことを確かめる（tui §5。filer U2）。
+// TestPasteOnlyInserts は、どの経路でも、貼り付けが入力欄への文字の入力にしかならないことを確認する（tui §5。filer U2）。
 func TestPasteOnlyInserts(t *testing.T) {
 	t.Parallel()
 	var res Resolver
@@ -176,7 +176,7 @@ func TestPasteOnlyInserts(t *testing.T) {
 	}
 }
 
-// TestForbiddenKeys は、割り当てに使わないキー（filer §7: F11、Alt、Ctrl+I・Ctrl+M・Ctrl+[）がないことを確かめる。
+// TestForbiddenKeys は、割り当てに使わないキー（filer §7: F11、Alt、Ctrl+I・Ctrl+M・Ctrl+[）がないことを確認する。
 func TestForbiddenKeys(t *testing.T) {
 	t.Parallel()
 	for _, km := range Maps {
@@ -193,7 +193,7 @@ func TestForbiddenKeys(t *testing.T) {
 	}
 }
 
-// TestGuideItemsBound は、案内とヘルプの項目の操作に、どれもキーがあることを確かめる。
+// TestGuideItemsBound は、案内とヘルプの項目の操作に、どれもキーがあることを確認する。
 func TestGuideItemsBound(t *testing.T) {
 	t.Parallel()
 	for _, g := range Guides {
@@ -214,7 +214,7 @@ func TestGuideItemsBound(t *testing.T) {
 	}
 }
 
-// TestHelpCoversBrowse は、閲覧の画面のキー（作業場とペインと共通の表）が、ヘルプのどれか 1 行にだけ載っていることを確かめる（? はヘルプそのもの）。
+// TestHelpCoversBrowse は、閲覧の画面のキー（ワークスペースとペインと共通の表）が、ヘルプのどれか 1 行にだけ載っていることを確認する（? はヘルプそのもの）。
 func TestHelpCoversBrowse(t *testing.T) {
 	t.Parallel()
 	count := map[Ref]int{}
@@ -240,7 +240,7 @@ func TestHelpCoversBrowse(t *testing.T) {
 	}
 }
 
-// TestHelpKeys は、ヘルプのキーの欄の形を確かめる（操作ごとにキーを空白 1 つ、操作の間は空白 2 つ。フェーズ23で決めた）。
+// TestHelpKeys は、ヘルプのキーの欄の形を確認する（操作ごとにキーを空白 1 つ、操作の間は空白 2 つ。フェーズ23で決めた）。
 func TestHelpKeys(t *testing.T) {
 	t.Parallel()
 	want := []string{"Up k  Down j", "PgUp  PgDn  Home  End", "Enter", "h Left Backspace", "l Right", "Tab", "Space", "y", "p  P", "d  D",
@@ -257,14 +257,14 @@ func TestHelpKeys(t *testing.T) {
 	}
 }
 
-// TestGuides は、表から作った案内を確かめる（フェーズ22までの文言と同じ。ゴールデンファイルにない案内も含める）。
+// TestGuides は、表から作った案内を確認する（フェーズ22までの文言と同じ。ゴールデンファイルにない案内も含める）。
 // 案内は 80 桁の画面の 1 桁目から描くので、78 桁に収め、幅が曖昧な文字（conhost で 2 桁になる。filer §9.1）を使わない。
 func TestGuides(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct {
 		got, want string
 	}{
-		{MainGuide.Render(), "h 親へ  Tab 切替  Space マーク  y 覚える  p 貼る  v 表示  ? ヘルプ  q 終了"},
+		{MainGuide.Render(), "h 親へ  Tab 切替  Space マーク  y 記憶  p 貼り付け  v 表示  ? ヘルプ  q 終了"},
 		{ExecGuide.Render(), "y 実行する   n やめる"},
 		{ConfirmGuide.Render(), "Enter 実行   Esc やめる"},
 		{ConfirmConflictsGuide.Render(), "Enter 衝突の確認へ   Esc やめる"},
@@ -311,7 +311,7 @@ func TestGuides(t *testing.T) {
 	}
 }
 
-// TestAppTexts は、app が作る文言に書いたキーの名前が、表と合っていることを確かめる（割り当ての変更は後の版。そのときキーの名前を app に渡す）。
+// TestAppTexts は、app が作る文言に書いたキーの名前が、表と合っていることを確認する（割り当ての変更は後のバージョン。そのときキーの名前を app に渡す）。
 func TestAppTexts(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct {
@@ -331,7 +331,7 @@ func TestAppTexts(t *testing.T) {
 	}
 }
 
-// TestLookup は、道筋に沿った解決の性質を確かめる: 内側の役割から引き、解決した役割を Action.Role に入れる。
+// TestLookup は、経路に沿った解決の性質を確認する: 内側の役割から引き、解決した役割を Action.Role に入れる。
 func TestLookup(t *testing.T) {
 	t.Parallel()
 	var res Resolver
@@ -359,7 +359,7 @@ func TestLookup(t *testing.T) {
 	}
 }
 
-// FuzzLookup は、どんな入力のバイト列でも、解決が落ちず、貼り付けが文字の入力にしかならないことを確かめる。
+// FuzzLookup は、どんな入力のバイト列でも、解決が落ちず、貼り付けが文字の入力にしかならないことを確認する。
 func FuzzLookup(f *testing.F) {
 	for _, s := range []string{"q", "\x1b", "\x1b[A", "\x1b[200~D\x1b[201~", "\x0c", "あ", "\x1b[1;5A"} {
 		f.Add([]byte(s))

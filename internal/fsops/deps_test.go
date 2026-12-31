@@ -70,7 +70,7 @@ func TestDisallowedDeps(t *testing.T) {
 }
 
 // TestDependencies は、対応するすべての GOOS・GOARCH（amd64、arm64）と CGO_ENABLED の組み合わせで、
-// internal/fsops 配下のパッケージ（テストを含む）の依存が許可リストの中にあることを確かめる（SPEC §4）。
+// internal/fsops 配下のパッケージ（テストを含む）の依存が許可リストの中にあることを確認する（SPEC §4）。
 func TestDependencies(t *testing.T) {
 	t.Parallel()
 	gobin, err := exec.LookPath("go")

@@ -10,7 +10,7 @@ import (
 type remover struct {
 	ctx      context.Context
 	hooks    *testHooks
-	locks    *lockRetrier // 使用中の一時的な失敗のやり直し（§17.1）
+	locks    *lockRetrier // 使用中の一時的な失敗の再試行（§17.1）
 	recorded bool         // §13.3（移動元の削除）なら真
 	// onRemoved は、フォルダ以外のエントリを削除するたびに呼ばれる（進捗用。nil 可）。
 	onRemoved func(path string, info EntryInfo)
@@ -34,7 +34,7 @@ func (r *remover) fail(path string, err *OpError) {
 	}
 }
 
-// checkCanceled は、ctx がキャンセルされていれば canceled にして真を返す（エントリごとに確かめる。§16）。
+// checkCanceled は、ctx がキャンセルされていれば canceled にして真を返す（エントリごとに確認する。§16）。
 func (r *remover) checkCanceled() bool {
 	if r.ctx.Err() != nil {
 		r.canceled = true
@@ -42,10 +42,10 @@ func (r *remover) checkCanceled() bool {
 	return r.canceled
 }
 
-// removeErr は、削除の失敗を分類する（§13.2、§17）。失敗したら調べ直し、
+// removeErr は、削除の失敗を分類する（§13.2、§17）。失敗したら再確認、
 // エントリがもうなければ vanished を真にする（列挙・確認の後に消えた。消すものがないので失敗にしない）。
 // 種類に合わない方法での削除の失敗で、種類が変わっていれば KindSourceChanged にする。
-// restat は調べ直す関数、sys は読み取り専用の判定に使うパス。
+// restat は再確認する関数、sys は読み取り専用の判定に使うパス。
 func removeErr(path string, err error, e dirEntry, restat func() (dirEntry, error), sys string) (oe *OpError, vanished bool) {
 	now, serr := restat()
 	if serr != nil && classify(serr, classifyOpts{}) == KindNotFound {
@@ -61,7 +61,7 @@ func removeErr(path string, err error, e dirEntry, restat func() (dirEntry, erro
 	return &OpError{Op: "remove", Path: path, Kind: classify(err, classifyOpts{readOnly: readOnlyOrParent(sys)}), Err: withUserPaths(err, path, "")}, false
 }
 
-// removeIn は、確かめて開いたフォルダ d の中のエントリ e を削除する。削除できたら真。
+// removeIn は、確認して開いたフォルダ d の中のエントリ e を削除する。削除できたら真。
 func (r *remover) removeIn(d *secDir, e dirEntry) bool {
 	path := filepath.Join(d.path, e.name)
 	r.hooks.remove(path)
@@ -81,7 +81,7 @@ func (r *remover) removeTopEntry(path string, e dirEntry) bool {
 }
 
 // removeOnce は、エントリ e（path）を remove で削除する。削除できた（または既になかった）なら真。
-// 使用中で失敗したら、§13.2 の確認（Windows では開いたハンドルの fileID とリパースの確認）を含めてやり直す（§17.1）。
+// 使用中で失敗したら、§13.2 の確認（Windows では開いたハンドルの fileID とリパースの確認）を含めて再試行する（§17.1）。
 func (r *remover) removeOnce(path string, e dirEntry, remove func() error, restat func() (dirEntry, error)) bool {
 	gone, oe := removeWithRetry(r.locks, path, e, remove, restat)
 	switch {
@@ -96,7 +96,7 @@ func (r *remover) removeOnce(path string, e dirEntry, remove func() error, resta
 	return true
 }
 
-// removeWithRetry は、エントリ e（path）を remove で削除し、失敗を removeErr で分類する。使用中の間はやり直す（§17.1）。
+// removeWithRetry は、エントリ e（path）を remove で削除し、失敗を removeErr で分類する。使用中の間は再試行する（§17.1）。
 // 削除の前にエントリが消えていた（列挙・確認の後に消えた）なら vanished が真。待っている間にキャンセルされたら KindCanceled。
 func removeWithRetry(lr *lockRetrier, path string, e dirEntry, remove func() error, restat func() (dirEntry, error)) (vanished bool, oe *OpError) {
 	oe = lr.op(path, func() *OpError {
@@ -122,7 +122,7 @@ func (r *remover) removed(path string, info EntryInfo) {
 	}
 }
 
-// enter は、フォルダ path に §13.1 の方法で入る。確かめられなければ記録して nil を返す（I4）。
+// enter は、フォルダ path に §13.1 の方法で入る。確認できなければ記録して nil を返す（I4）。
 // 列挙の後に消えていた場合は、記録せずに nil と gone=true を返す（消すものがない）。
 func (r *remover) enter(parent *secDir, path, name string, want fileID) (d *secDir, gone bool) {
 	r.hooks.enterDir(path)
@@ -143,7 +143,7 @@ func (r *remover) enter(parent *secDir, path, name string, want fileID) (d *secD
 	return d, false
 }
 
-// deleteContents は、開いたフォルダ d の中身を後順で削除する（§13.2）。すべて削除できたら真。
+// deleteContents は、開いたフォルダ d の内容を後順で削除する（§13.2）。すべて削除できたら真。
 func (r *remover) deleteContents(d *secDir) bool {
 	entries, err := d.list()
 	if err != nil {
@@ -183,7 +183,7 @@ func (r *remover) deleteContents(d *secDir) bool {
 				return false
 			}
 			if !ok {
-				all = false // 中身の失敗は報告済み。フォルダは空でないので削除しない
+				all = false // 内容の失敗は報告済み。フォルダは空でないので削除しない
 				continue
 			}
 		}
@@ -215,7 +215,7 @@ func deleteItem(lr *lockRetrier, it Item, onRemoved func(string, EntryInfo)) Ite
 		res.Outcome, res.Err = OutcomeFailed, &OpError{Op: "remove", Path: it.Src, Kind: KindMountPoint} // 計画の後にマウントされた（§13.1）
 		return res
 	}
-	// 確かめた後にトップレベルの項目が消えていた（別の場所へ移されたなど）ら、何も削除していないので失敗にする（§7.3）。
+	// 確認した後にトップレベルの項目が消えていた（別の場所へ移されたなど）ら、何も削除していないので失敗にする（§7.3）。
 	gone := func() { r.fail(it.Src, &OpError{Op: "remove", Path: it.Src, Kind: KindNotFound}) }
 	if e.info.Type == TypeDir {
 		d, vanished := r.enter(nil, it.Src, filepath.Base(it.Src), e.id)
@@ -257,14 +257,14 @@ type recordEntry struct {
 	name     string        // 親フォルダの中の名前
 	info     EntryInfo     // 記録した時点の種類・サイズ・更新日時
 	id       fileID        // 記録した時点の fileID
-	children []recordEntry // フォルダのとき、コピーした中身（名前順）
-	// skipped は、フォルダのとき、衝突の決定による Skip でコピーしなかった中身の名前（§11.2 の手順 2）。
+	children []recordEntry // フォルダのとき、コピーした内容（名前順）
+	// skipped は、フォルダのとき、衝突の決定による Skip でコピーしなかった内容の名前（§11.2 の手順 2）。
 	// 移動元に残るので、フォルダがそれだけを残して空にならなくてもエラーにしない（§7.4）。
 	skipped []string
 }
 
 // matches は、今のエントリ now が記録 rec と一致するかを返す（§13.3）。
-// ファイルとリンクでは fileID・種類・サイズ・更新日時、フォルダでは fileID と種類だけを比べる（フォルダの更新日時は中身を消すと変わるため）。
+// ファイルとリンクでは fileID・種類・サイズ・更新日時、フォルダでは fileID と種類だけを比べる（フォルダの更新日時は内容を消すと変わるため）。
 func (rec recordEntry) matches(now dirEntry) bool {
 	if now.id != rec.id || now.info.Type != rec.info.Type {
 		return false
@@ -302,7 +302,7 @@ func onlyNames(d *secDir, keep []string) bool {
 
 // removeRecorded は、path にある項目のうち、記録 rec と照合して一致するエントリだけを削除する（§13.3、I2）。
 // 一致しないもの（コピー後に変更・置き換えられたもの）は削除せず Details に KindSourceChanged で報告する。
-// フォルダは中身の後に削除し、空でなければ（コピー中に追加されたファイルなど）残す。
+// フォルダは内容の後に削除し、空でなければ（コピー中に追加されたファイルなど）残す。
 // Windows では、照合で一致したエントリの読み取り専用属性を外してから削除する（macOS のロックは外さない）。
 // onRemoved は、フォルダ以外のエントリを削除するたびに呼ばれる（進捗用。nil 可）。
 func removeRecorded(lr *lockRetrier, path string, rec recordEntry, onRemoved func(EntryInfo)) removeOutcome {

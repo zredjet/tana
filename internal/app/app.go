@@ -19,7 +19,7 @@ import (
 const slowLoad = 200 * time.Millisecond
 
 // Cmd は、作業用の goroutine で動かす処理。Delay の後に Run を動かし、戻り値を Update に渡す（filer §10）。
-// Run は App の状態に触れない（必要な値は Cmd を作るときに写す）。
+// Run は App の状態に触れない（必要な値は Cmd を作るときにコピーする）。
 type Cmd struct {
 	Delay time.Duration
 	Run   func() any
@@ -36,7 +36,7 @@ type Config struct {
 	NewPlan      func(ctx context.Context, req fsops.Request) (Plan, error)
 	Rename       func(path, newName string) error // 名前の変更（filer §8.7）
 	Mkdir        func(parent, name string) error  // 新しいフォルダ（filer §8.7）
-	Wake         func()                           // 実行中の進捗が届いたことをイベントループに知らせる（tui が設定する）。nil なら知らせない
+	Wake         func()                           // 実行中の進捗が届いたことをイベントループに通知する（tui が設定する）。nil なら通知しない
 	Open         func(path string) error
 	IsExecutable func(path string, isDir bool) bool
 	CanOpen      func(path string) bool
@@ -72,24 +72,24 @@ type App struct {
 	panes      []*Pane
 	active     int // 操作中のペインの ID
 	showHidden bool
-	message    string // 知らせ（メッセージ行。filer §4 の置き方「知らせ」）
+	message    string // 通知（メッセージ行。filer §4 の置き方「通知」）
 	messageErr bool
-	ws         mounted    // 作業場（フォーカスの道筋の根。重ねる部品がないとき）
-	modals     []*mounted // 作業場の上に重ねた部品（下から順）
-	inner      focusKey   // 道筋の一番内側（変わったら門を掛け直す）
+	ws         mounted    // ワークスペース（フォーカスの経路の根。重ねる部品がないとき）
+	modals     []*mounted // ワークスペースの上に重ねた部品（下から順）
+	inner      focusKey   // 経路の一番内側（変わったらゲートを再設定する）
 	gen        int        // ID と世代の払い出し（ペイン、読み込み・開く処理・ファイル操作・名前の変更）。古い結果を捨てる
 	opening    int        // 関連付けで開く前の確認をしている世代（0 ならしていない）
 	frames     int        // 描いた回数（Drawn）
 	quit       bool
 
 	needs        Needs        // 表示形式が求めるもの（SetNeeds）
-	yanked       []string     // 覚えた項目のパス（y。filer §7）
-	yankDir      string       // 覚えたときのペインのフォルダ（見出しに出す）
+	yanked       []string     // 記憶した項目のパス（y。filer §7）
+	yankDir      string       // 記憶したときのペインのフォルダ（見出しに出す）
 	flows        []*flow      // 進めているファイル操作（計画から結果まで。filer §8。ID で引く。v0.1 では 1 つだけ）
 	last         *resultState // 直前の操作の結果（L でもう一度出す）
 	preview      Preview      // 操作中のペインのカーソル行のプレビュー（読んでいる途中なら Kind が PreviewNone）
 	previewGen   int          // プレビューの世代。カーソルが動いたら古い読み込みの結果を捨てる
-	previewStale bool         // 一覧を読み直したので、同じ項目でもプレビューを読み直す
+	previewStale bool         // 一覧を再読み込みしたので、同じ項目でもプレビューを再読み込みする
 }
 
 // New は、App を作り、各ペインの最初の読み込みを返す。
@@ -201,9 +201,9 @@ const (
 	ActSubmit
 
 	// ファイル操作（filer §7・§8）。
-	ActYank       // 対象を覚える
-	ActPasteCopy  // 覚えた項目をコピーする
-	ActPasteMove  // 覚えた項目を移動する
+	ActYank       // 対象を記憶する
+	ActPasteCopy  // 記憶した項目をコピーする
+	ActPasteMove  // 記憶した項目を移動する
 	ActDecide     // カーソル行の衝突に Action.Decision を設定する
 	ActDecideAll  // すべての衝突に Action.Decision を設定する（使えるものだけ）
 	ActNewerOnly  // 新しいときだけ上書き
@@ -223,7 +223,7 @@ type Action struct {
 	Kind     ActionKind
 	Text     string         // ActInsert
 	Decision fsops.Decision // ActDecide・ActDecideAll
-	Role     Role           // 届ける部品の役割（tui の keymap がキーを解決した役割）。RoleNone なら、道筋の内側から探す
+	Role     Role           // 届ける部品の役割（tui の keymap がキーを解決した役割）。RoleNone なら、経路の内側から探す
 }
 
 // Do は、利用者の操作を行う。キー入力のたびにメッセージ行を消す（filer §5.1）。
@@ -427,7 +427,7 @@ func (a *App) loaded(m loaded) []Cmd {
 	keep := ld.kind == loadReload && m.dir == p.dir && p.loaded
 	p.set(m.dir, m.items, a.showHidden, keep, ld.focus)
 	if m.pane == a.active {
-		a.previewStale = true // 読み直した一覧で、プレビューも読み直す
+		a.previewStale = true // 再読み込みした一覧で、プレビューも再読み込みする
 	}
 	return a.linkTarget(p)
 }

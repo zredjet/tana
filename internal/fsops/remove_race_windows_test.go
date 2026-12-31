@@ -10,9 +10,9 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Windows のファイル（ファイル用のリンクを含む）の削除（§13.2、§13.3）で、確かめた後・削除する直前に、そのファイルを別のもので
-// 置き換える・書き換える注入（beforeRemove フック）。削除は、確かめたファイルだけに対して行い、置き換えたもの・書き換えた移動元を消さない
-// （I2、I7。穴 2 で残った DeleteFileW の経路）。Unix の unlink・unlinkat は名前で消すので、この注入は Windows だけで行う（SPEC §13.2）。
+// Windows のファイル（ファイル用のリンクを含む）の削除（§13.2、§13.3）で、確認した後・削除する直前に、そのファイルを別のもので
+// 置き換える・書き換える注入（beforeRemove フック）。削除は、確認したファイルだけに対して行い、置き換えたもの・書き換えた移動元を消さない
+// （I2、I7。指摘 2 で残った DeleteFileW の経路）。Unix の unlink・unlinkat は名前で消すので、この注入は Windows だけで行う（SPEC §13.2）。
 
 // replaceFile は、p を p-moved に移し、p に別のファイル（内容 intruder）を置く。readOnly なら置いたファイルを読み取り専用にする。
 func replaceFile(t *testing.T, p string, readOnly bool) {
@@ -38,7 +38,7 @@ func replaceFileOnRemove(t *testing.T, victim string, readOnly bool) *testHooks 
 	}}
 }
 
-// intruderRemains は、victim に置いたファイルが（読み取り専用なら属性も）そのまま残り、元のファイルが victim-moved に残ることを確かめる。
+// intruderRemains は、victim に置いたファイルが（読み取り専用なら属性も）そのまま残り、元のファイルが victim-moved に残ることを確認する。
 func intruderRemains(t *testing.T, victim, original string, readOnly bool) {
 	t.Helper()
 	if !testfs.Exists(t, victim) {
@@ -58,8 +58,8 @@ func intruderRemains(t *testing.T, victim, original string, readOnly bool) {
 	}
 }
 
-// TestDeleteFileReplacedBeforeRemove は、完全削除（§13.2）で、確かめた後・削除の直前にファイルを別のファイルに置き換えても、
-// 置き換えたファイルを消さず KindSourceChanged で報告することを確かめる（入れ子のファイルとトップレベルのファイル）。
+// TestDeleteFileReplacedBeforeRemove は、完全削除（§13.2）で、確認した後・削除の直前にファイルを別のファイルに置き換えても、
+// 置き換えたファイルを消さず KindSourceChanged で報告することを確認する（入れ子のファイルとトップレベルのファイル）。
 func TestDeleteFileReplacedBeforeRemove(t *testing.T) {
 	t.Parallel()
 	for _, top := range []bool{false, true} {
@@ -81,7 +81,7 @@ func TestDeleteFileReplacedBeforeRemove(t *testing.T) {
 }
 
 // TestRemoveRecordedFileReplacedBeforeRemove は、記録した項目だけの削除（§13.3）で、照合の後・削除の直前にファイルを別のファイルに
-// 置き換えても、置き換えたファイルを消さず、その属性も変えず（読み取り専用を外さない）、KindSourceChanged で報告することを確かめる。
+// 置き換えても、置き換えたファイルを消さず、その属性も変えず（読み取り専用を外さない）、KindSourceChanged で報告することを確認する。
 func TestRemoveRecordedFileReplacedBeforeRemove(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct {
@@ -110,7 +110,7 @@ func TestRemoveRecordedFileReplacedBeforeRemove(t *testing.T) {
 }
 
 // TestRemoveRecordedFileEditedBeforeRemove は、記録した項目だけの削除（§13.3）で、照合の後・削除の直前に移動元のファイルが
-// 書き換えられても（同じファイルのまま、内容と大きさ・更新日時が変わる）、それを消さず KindSourceChanged で報告することを確かめる（I2）。
+// 書き換えられても（同じファイルのまま、内容と大きさ・更新日時が変わる）、それを消さず KindSourceChanged で報告することを確認する（I2）。
 func TestRemoveRecordedFileEditedBeforeRemove(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

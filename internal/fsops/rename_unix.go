@@ -29,7 +29,7 @@ func reserveThenRenameSys(s, d string) error {
 }
 
 // reserveThenRenameAt は reserveThenRenameSys の、移動元をフォルダ sfd からの相対の名前 s、移動先をフォルダ dfd からの相対の名前 d で
-// 指定する形（§13.1。書き込み先・マージ移動の移動元を、確かめて開いたフォルダからの相対で扱う）。AT_FDCWD ならパス。
+// 指定する形（§13.1。書き込み先・マージ移動の移動元を、確認して開いたフォルダからの相対で扱う）。AT_FDCWD ならパス。
 func reserveThenRenameAt(sfd int, s string, dfd int, d string) error {
 	linkErr := func(err error) error { return &os.LinkError{Op: "rename", Old: s, New: d, Err: err} }
 	var src unix.Stat_t
@@ -45,7 +45,7 @@ func reserveThenRenameAt(sfd int, s string, dfd int, d string) error {
 			return linkErr(err)
 		}
 		if err := ignoringEINTR(func() error { return unix.Fstatat(dfd, d, &reserved, unix.AT_SYMLINK_NOFOLLOW) }); err != nil {
-			return linkErr(unix.EEXIST) // 確かめられない
+			return linkErr(unix.EEXIST) // 確認できない
 		}
 	} else {
 		fd, err := ignoringEINTR2(func() (int, error) {
@@ -61,7 +61,7 @@ func reserveThenRenameAt(sfd int, s string, dfd int, d string) error {
 		}
 	}
 
-	// 2. 確保したものが自分の作ったもののままであることを確かめる。
+	// 2. 確保したものが自分の作ったもののままであることを確認する。
 	var now unix.Stat_t
 	ok := ignoringEINTR(func() error { return unix.Fstatat(dfd, d, &now, unix.AT_SYMLINK_NOFOLLOW) }) == nil && now.Dev == reserved.Dev && now.Ino == reserved.Ino
 	if ok && isDir {

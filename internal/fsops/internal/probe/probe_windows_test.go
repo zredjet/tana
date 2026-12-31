@@ -88,8 +88,8 @@ func currentSID(t *testing.T) string {
 	return u.User.Sid.String()
 }
 
-// parseIFile は $I ファイルを読む。形式: 版 8 バイト、元のサイズ 8 バイト、削除日時（FILETIME）8 バイト、
-// 版 2 ではパスの文字数 4 バイトと UTF-16 のパス、版 1 では 260 文字固定の UTF-16 のパス。
+// parseIFile は $I ファイルを読む。形式: バージョン 8 バイト、元のサイズ 8 バイト、削除日時（FILETIME）8 バイト、
+// バージョン 2 ではパスの文字数 4 バイトと UTF-16 のパス、バージョン 1 では 260 文字固定の UTF-16 のパス。
 func parseIFile(b []byte) (recycleInfo, error) {
 	var r recycleInfo
 	if len(b) < 24 {

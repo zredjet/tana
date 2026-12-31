@@ -48,7 +48,7 @@ type executor struct {
 	conflictIdx conflictIndex
 	progress    *progressReporter
 	buf         []byte       // コピーのバッファ（§10.1）。項目は 1 件ずつ処理するので、Execute の間使い回す
-	locks       *lockRetrier // 使用中の一時的な失敗のやり直し（§17.1）。待ちの合計の上限は Execute 全体で数える
+	locks       *lockRetrier // 使用中の一時的な失敗の再試行（§17.1）。待ちの合計の上限は Execute 全体で数える
 }
 
 // copyBuf はコピーのバッファを返す。最初に使うときに確保する。

@@ -58,7 +58,7 @@ func Outcome(o fsops.Outcome) string {
 	case fsops.OutcomeCopiedSourceKept:
 		return "移動元を残した"
 	case fsops.OutcomeTrashUnconfirmed:
-		return "ごみ箱に入ったか確かめられない"
+		return "ごみ箱に入ったか確認できない"
 	}
 	return ""
 }
@@ -162,7 +162,7 @@ func ResultError(o fsops.Outcome, err *fsops.OpError) string {
 	case err.Kind == fsops.KindSourceChanged && o == fsops.OutcomeCopiedSourceKept:
 		return "コピーの後に変更されたため残しました"
 	case o == fsops.OutcomeTrashUnconfirmed:
-		return "元の場所から消えましたが、ごみ箱に入ったことを確かめられません（完全に削除された可能性があります）"
+		return "元の場所から消えましたが、ごみ箱に入ったことを確認できません（完全に削除された可能性があります）"
 	}
 	return Error(err)
 }
@@ -175,8 +175,8 @@ func Count(n int) string { return strconv.Itoa(n) + " 件" }
 
 // コピー・移動の流れの文言（filer §8.1〜§8.5）。
 const (
-	NothingToYank   = "覚える項目がありません"
-	NothingYanked   = "覚えた項目がありません（y で覚えます）"
+	NothingToYank   = "記憶する項目がありません"
+	NothingYanked   = "記憶した項目がありません（y で記憶します）"
 	DestNotFound    = "コピー先のフォルダが見つかりません"
 	SpaceWarning    = "空き容量が足りない見込みです"
 	NothingRunnable = "実行できる項目がありません"
@@ -234,9 +234,9 @@ func Leftovers(op fsops.OpKind) []string {
 		"・名前を確保した空のファイル・フォルダ（exFAT など）")
 }
 
-// Yanked は、y で覚えたときの文言。
+// Yanked は、y で記憶したときの文言。
 func Yanked(n int) string {
-	return strconv.Itoa(n) + " 項目を覚えました（p でコピー、P で移動）"
+	return strconv.Itoa(n) + " 項目を記憶しました（p でコピー、P で移動）"
 }
 
 // CannotPlan は、計画を作れなかったとき（リクエスト全体の問題。filer §8.1）の文言。
@@ -340,7 +340,7 @@ func Duration(sec int) string {
 
 // ResultTitle は、結果の画面の 1 行目（「移動の結果: 一部にエラーがあります   C:\x -> D:\y」）。
 // 行き先のない操作（ごみ箱・完全削除）では、項目のあったフォルダだけを出す（to は使わない）。
-// 「 -> 」を付けるかは操作で決める（to の中身では決めない）。tui は to を空にした見出しで、パスに使える幅を数えるため。
+// 「 -> 」を付けるかは操作で決める（to の内容では決めない）。tui は to を空にした見出しで、パスに使える幅を数えるため。
 func ResultTitle(op fsops.OpKind, status string, from, to string) string {
 	name := Op(op) + "の結果"
 	switch op {

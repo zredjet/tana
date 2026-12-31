@@ -21,7 +21,7 @@
 └─ 16 項目  マーク 3 ──────────────────┘╚═ 5 項目 ═════════════════════════════╝|
  ..   親のフォルダ                                                              |
                                                                                 |
- h 親へ  Tab 切替  Space マーク  y 覚える  p 貼る  v 表示  ? ヘルプ  q 終了     |
+ h 親へ  Tab 切替  Space マーク  y 記憶  p 貼り付け  v 表示  ? ヘルプ  q 終了   |
 -- styles --
 ........................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.acccccccccccccccccccccccccccccccccccccca
@@ -46,7 +46,7 @@
 ........................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 ................................................................................
 ................................................................................
-.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.....
+.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...
 a = fg=default bg=default bold
 b = fg=blue bg=default bold
 c = fg=blue bg=default bold,reverse

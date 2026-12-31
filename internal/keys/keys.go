@@ -116,7 +116,7 @@ type Event struct {
 	Key      Key    // KeyEvent のとき
 	Mod      Mod    // KeyEvent のとき
 	Rune     rune   // KeyEvent で Key が KeyRune のとき
-	Text     string // PasteEvent のとき（印の間の元のバイト列）
+	Text     string // PasteEvent のとき（マーカーの間の元のバイト列）
 	Row, Col int    // CursorPositionEvent のとき（1 から数える）
 	Raw      string // このイベントになった元の入力（T3: すべてのイベントの Raw をつなぐと、受け取った入力と一致する）
 }

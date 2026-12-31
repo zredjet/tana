@@ -146,8 +146,8 @@ func clearReadOnly(path string) {
 	}
 }
 
-// SparseFile は、path に大きさ size の中身のない（穴だけの）ファイルを作る。大きなファイルを、ディスクを使わずに用意するためのもの。
-// NTFS では、スパースファイルにしてから大きさを変える（そうしないと大きさの分の領域を確保する）。
+// SparseFile は、path に大きさ size の内容のない（穴だけの）ファイルを作る。大きなファイルを、ディスクを使わずに用意するためのもの。
+// NTFS では、スパースファイルにしてから大きさを変える（そうしないと大きさに相当する領域を確保する）。
 func SparseFile(t testing.TB, path string, size int64) {
 	t.Helper()
 	f, err := os.OpenFile(ExtendedPath(path), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)

@@ -9,13 +9,13 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// TestReadDir は、リンクを辿らない列挙（§13.1）が、名前順（バイト順）で、種類・サイズ・更新日時・fileID を返すことを確かめる。
+// TestReadDir は、リンクを辿らない列挙（§13.1）が、名前順（バイト順）で、種類・サイズ・更新日時・fileID を返すことを確認する。
 func TestReadDir(t *testing.T) {
 	t.Parallel()
 	testReadDir(t, testfs.TempDir(t), true)
 }
 
-// TestReadDirOtherVolumes は、exFAT・FAT32 でも列挙できることを確かめる（Windows では FileIdBothDirectoryInfo への切り替え。V14）。
+// TestReadDirOtherVolumes は、exFAT・FAT32 でも列挙できることを確認する（Windows では FileIdBothDirectoryInfo への切り替え。V14）。
 func TestReadDirOtherVolumes(t *testing.T) {
 	t.Parallel()
 	for _, env := range []string{testfs.ExFATEnv, testfs.FAT32Env, testfs.CrossVolEnv} {
@@ -83,7 +83,7 @@ func testReadDir(t *testing.T, root string, links bool) {
 	}
 }
 
-// TestReadDirWin32UnsafeNames は、末尾が . や空白の名前・予約名を取り違えずに列挙することを確かめる。
+// TestReadDirWin32UnsafeNames は、末尾が . や空白の名前・予約名を取り違えずに列挙することを確認する。
 func TestReadDirWin32UnsafeNames(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -113,7 +113,7 @@ func TestReadDirWin32UnsafeNames(t *testing.T) {
 	}
 }
 
-// TestReadDirJunction は、ジャンクションを TypeJunction として返し、入り込まないことを確かめる（Windows）。
+// TestReadDirJunction は、ジャンクションを TypeJunction として返し、入り込まないことを確認する（Windows）。
 func TestReadDirJunction(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -127,7 +127,7 @@ func TestReadDirJunction(t *testing.T) {
 	}
 }
 
-// TestReadDirNotADir は、フォルダでないものやリンクを列挙しないことを確かめる（I4）。
+// TestReadDirNotADir は、フォルダでないものやリンクを列挙しないことを確認する（I4）。
 func TestReadDirNotADir(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

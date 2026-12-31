@@ -23,7 +23,7 @@ func TestNewSnapsCursor(t *testing.T) {
 	}
 }
 
-// TestMoveByClusters は、カーソルを書記素クラスタの単位で動かすことを確かめる（NFD の名前、絵文字、不正なバイト）。
+// TestMoveByClusters は、カーソルを書記素クラスタの単位で動かすことを確認する（NFD の名前、絵文字、不正なバイト）。
 func TestMoveByClusters(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct {
@@ -130,7 +130,7 @@ func TestDelete(t *testing.T) {
 	}
 }
 
-// TestChangedByOperation は、変更したかどうかを、文字列の比較ではなく、変更する操作があったかどうかで返すことを確かめる（filer §8.7）。
+// TestChangedByOperation は、変更したかどうかを、文字列の比較ではなく、変更する操作があったかどうかで返すことを確認する（filer §8.7）。
 func TestChangedByOperation(t *testing.T) {
 	t.Parallel()
 	e := New("name", 4)
@@ -180,7 +180,7 @@ func TestView(t *testing.T) {
 	check("zero width", e, 0, 3, 3, 0)
 }
 
-// TestViewLongText は、長い文字列（大きな貼り付け）でも、表示の範囲を文字列の長さに比例する時間で決めることを確かめる（filer U5）。
+// TestViewLongText は、長い文字列（大きな貼り付け）でも、表示の範囲を文字列の長さに比例する時間で決めることを確認する（filer U5）。
 // 長さの 2 乗の時間がかかると、この長さでは数分かかる。
 func TestViewLongText(t *testing.T) {
 	t.Parallel()

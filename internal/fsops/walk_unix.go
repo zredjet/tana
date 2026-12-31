@@ -24,7 +24,7 @@ func readDirSys(s string) ([]dirEntry, error) {
 	return listFD(fd, s)
 }
 
-// readDirFollowSys は、フォルダを最後の要素のリンクを辿って開き（利用者がリンクのフォルダに入った場合。§14.3）、中身をリンクを辿らずに列挙する。
+// readDirFollowSys は、フォルダを最後の要素のリンクを辿って開き（利用者がリンクのフォルダに入った場合。§14.3）、内容をリンクを辿らずに列挙する。
 func readDirFollowSys(s string) ([]dirEntry, error) {
 	fd, err := ignoringEINTR2(func() (int, error) {
 		return unix.Open(s, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC, 0)
@@ -36,7 +36,7 @@ func readDirFollowSys(s string) ([]dirEntry, error) {
 	return listFD(fd, s)
 }
 
-// listFD は、開いたフォルダ fd の中身を名前のバイト順で列挙する。fd は閉じない。s はエラーに使うパス。
+// listFD は、開いたフォルダ fd の内容を名前のバイト順で列挙する。fd は閉じない。s はエラーに使うパス。
 func listFD(fd int, s string) ([]dirEntry, error) { return listFDWith(fd, s, statAt) }
 
 // listFDWith は listFD の、各エントリを調べる関数 stat を指定できる形（テストで調べられないエントリを作るため）。

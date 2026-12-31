@@ -73,8 +73,8 @@ type cell struct {
 	text   string
 	width  int
 	style  Style
-	varies bool // 幅が端末によって違いうる（textwidth の印）。この後で位置を指定し直す
-	anchor bool // 欄の始め（Put で置き始めた位置、Fill の領域の左端）。ここで位置を指定し直す
+	varies bool // 幅が端末によって違いうる（textwidth のフラグ）。この後で位置を再指定する
+	anchor bool // 欄の始め（Put で置き始めた位置、Fill の領域の左端）。ここで位置を再指定する
 }
 
 var blankCell = cell{text: " ", width: 1}
@@ -187,7 +187,7 @@ func (s *Screen) breakAt(x, y int) {
 	}
 }
 
-// set は、行 y の x から幅 w の書記素クラスタ c を置く（呼び出し側が、画面と領域の中に収まることを確かめる）。
+// set は、行 y の x から幅 w の書記素クラスタ c を置く（呼び出し側が、画面と領域の中に収まることを確認する）。
 func (s *Screen) set(x, y int, text string, w int, st Style, varies, anchor bool) {
 	for i := x; i < x+w; i++ {
 		s.breakAt(i, y)

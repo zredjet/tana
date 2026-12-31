@@ -11,7 +11,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// wantFiles は、root からの相対パスとファイルの内容の対応がすべて成り立つことを確かめる。
+// wantFiles は、root からの相対パスとファイルの内容の対応がすべて成り立つことを確認する。
 func wantFiles(t *testing.T, root string, files map[string]string) {
 	t.Helper()
 	for rel, want := range files {
@@ -24,7 +24,7 @@ func wantFiles(t *testing.T, root string, files map[string]string) {
 	}
 }
 
-// TestCopyTree は、ファイルとフォルダのコピー（§10.1、§10.2）で、中身と名前がそのまま複製されることを確かめる（I6 を含む）。
+// TestCopyTree は、ファイルとフォルダのコピー（§10.1、§10.2）で、内容と名前がそのまま複製されることを確認する（I6 を含む）。
 func TestCopyTree(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -72,7 +72,7 @@ func TestCopyTree(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestAutoRenameName は、自動リネームの候補の名前（§9.2）を確かめる。
+// TestAutoRenameName は、自動リネームの候補の名前（§9.2）を確認する。
 func TestAutoRenameName(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -97,7 +97,7 @@ func TestAutoRenameName(t *testing.T) {
 	}
 }
 
-// TestCopyAutoRename は、自動リネームの連番（§9.2、§18.4「衝突」）を確かめる。既存のものは変わらない。
+// TestCopyAutoRename は、自動リネームの連番（§9.2、§18.4「衝突」）を確認する。既存のものは変わらない。
 func TestCopyAutoRename(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -146,7 +146,7 @@ func TestCopyAutoRename(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestCopySelf は、同じフォルダへのコピー（Self）を自動リネームで複製できることを確かめる（§18.4「衝突」）。
+// TestCopySelf は、同じフォルダへのコピー（Self）を自動リネームで複製できることを確認する（§18.4「衝突」）。
 func TestCopySelf(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -171,7 +171,7 @@ func TestCopySelf(t *testing.T) {
 	}
 }
 
-// TestCopyMerge は、マージで内側の衝突の決定がそれぞれ反映されることを確かめる（§9.4、§18.4「衝突」）。
+// TestCopyMerge は、マージで内側の衝突の決定がそれぞれ反映されることを確認する（§9.4、§18.4「衝突」）。
 func TestCopyMerge(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -220,7 +220,7 @@ func TestCopyMerge(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestCopyTargetGone は、上書き先・マージ先が計画後に消えていたら、衝突なしとして書くことを確かめる（§7.3）。
+// TestCopyTargetGone は、上書き先・マージ先が計画後に消えていたら、衝突なしとして書くことを確認する（§7.3）。
 func TestCopyTargetGone(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -243,7 +243,7 @@ func TestCopyTargetGone(t *testing.T) {
 	wantFiles(t, dest, map[string]string{"f.txt": "new", "d/x": "x"})
 }
 
-// TestCopyOverwriteReadOnly は、読み取り専用の上書き先が、両 OS で KindReadOnly になり、元のまま残ることを確かめる（§9.3、§18.4「読み取り専用」）。
+// TestCopyOverwriteReadOnly は、読み取り専用の上書き先が、両 OS で KindReadOnly になり、元のまま残ることを確認する（§9.3、§18.4「読み取り専用」）。
 func TestCopyOverwriteReadOnly(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -280,7 +280,7 @@ func TestCopyOverwriteReadOnly(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestCopyLockedSource は、共有なしで開かれているコピー元が KindLocked になり、ほかの項目は続くことを確かめる（§18.4「ロック」）。
+// TestCopyLockedSource は、共有なしで開かれているコピー元が KindLocked になり、ほかの項目は続くことを確認する（§18.4「ロック」）。
 func TestCopyLockedSource(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -306,7 +306,7 @@ func TestCopyLockedSource(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestCopyOverwriteLocked は、使用中の上書き先が KindLocked になり、元のまま残り、一時ファイルも残らないことを確かめる（§9.3、§18.4「ロック」）。
+// TestCopyOverwriteLocked は、使用中の上書き先が KindLocked になり、元のまま残り、一時ファイルも残らないことを確認する（§9.3、§18.4「ロック」）。
 func TestCopyOverwriteLocked(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -315,7 +315,7 @@ func TestCopyOverwriteLocked(t *testing.T) {
 	plan := mustPlan(t, Request{Op: OpCopy, Sources: []string{filepath.Join(root, "src", "t.txt")}, DestDir: filepath.Join(root, "dest")})
 	decide(t, plan, dst, DecisionOverwrite)
 	var res *Result
-	t.Run("locked", func(t *testing.T) { // サブテストの終了時にロックを外し、その後で上書き先の内容を確かめる
+	t.Run("locked", func(t *testing.T) { // サブテストの終了時にロックを外し、その後で上書き先の内容を確認する
 		testfs.Lock(t, dst)
 		res = execPlan(t, context.Background(), plan, ExecOptions{})
 	})
@@ -333,7 +333,7 @@ func TestCopyOverwriteLocked(t *testing.T) {
 	}
 }
 
-// TestCopyAutoRenameTooLong は、自動リネームの候補の名前が長すぎれば、切り詰めずに KindInvalidName で失敗することを確かめる（§9.2、I6）。
+// TestCopyAutoRenameTooLong は、自動リネームの候補の名前が長すぎれば、切り詰めずに KindInvalidName で失敗することを確認する（§9.2、I6）。
 func TestCopyAutoRenameTooLong(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -352,7 +352,7 @@ func TestCopyAutoRenameTooLong(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestCopySyncAlways は、SyncAlways（§10.5）でコピーでき、同期の警告が出ないことを確かめる。
+// TestCopySyncAlways は、SyncAlways（§10.5）でコピーでき、同期の警告が出ないことを確認する。
 func TestCopySyncAlways(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -369,7 +369,7 @@ func TestCopySyncAlways(t *testing.T) {
 }
 
 // TestCopyCancelInFolder は、フォルダのコピーの途中でキャンセルすると Partial（KindCanceled）になり、
-// 最終名のファイルはすべて完全で、一時ファイルが残らないことを確かめる（I3、§16）。
+// 最終名のファイルはすべて完全で、一時ファイルが残らないことを確認する（I3、§16）。
 func TestCopyCancelInFolder(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -402,7 +402,7 @@ func TestCopyCancelInFolder(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestCopyProgress は、コピーの進捗が StageCopy で報告され、逆戻りせず、終了時に全件が完了していることを確かめる（§16）。
+// TestCopyProgress は、コピーの進捗が StageCopy で報告され、逆戻りせず、終了時に全件が完了していることを確認する（§16）。
 // macOS の CI では -race で実行する（§18.4「並行性」）。
 func TestCopyProgress(t *testing.T) {
 	t.Parallel()
@@ -435,7 +435,7 @@ func TestCopyProgress(t *testing.T) {
 	}
 }
 
-// TestCopySkipIgnoresSourceChange は、Skip（未設定を含む）に決めた衝突は、計画後にコピー元の種類が変わっても Skipped（Err なし）になることを確かめる。
+// TestCopySkipIgnoresSourceChange は、Skip（未設定を含む）に決めた衝突は、計画後にコピー元の種類が変わっても Skipped（Err なし）になることを確認する。
 func TestCopySkipIgnoresSourceChange(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -452,7 +452,7 @@ func TestCopySkipIgnoresSourceChange(t *testing.T) {
 }
 
 // TestCopyDirReplacedByLink は、コピー元のフォルダを、フォルダと判定した後・開く前にリンクへ置き換えても（フックで注入）、
-// リンクの先の中身を複製せず KindSourceChanged で報告することを確かめる（§18.4 の I4「リンクを含むツリーのコピー」）。
+// リンクの先の内容を複製せず KindSourceChanged で報告することを確認する（§18.4 の I4「リンクを含むツリーのコピー」）。
 func TestCopyDirReplacedByLink(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

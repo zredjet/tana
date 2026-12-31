@@ -91,7 +91,7 @@ func (r *progressReporter) step(path string) {
 }
 
 // addBytes は、コピーで書き込んだバイト数を加える（バッファごと。§16）。
-// 進捗が逆戻りしないよう、失敗・キャンセルしたファイルの書き込み済みの分も戻さない（処理したバイト数として数える）。
+// 進捗が逆戻りしないよう、失敗・キャンセルしたファイルの書き込み済みのバイト数も戻さない（処理したバイト数として数える）。
 func (r *progressReporter) addBytes(n int64) {
 	r.cur.DoneBytes += n
 	r.report(false)

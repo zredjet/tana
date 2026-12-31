@@ -9,7 +9,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// secDir は、§13.1 の方法で確かめてから開いたフォルダ。削除（§13.2、§13.3）と同一ボリュームのマージ移動（§11.1）で使う。
+// secDir は、§13.1 の方法で確認してから開いたフォルダ。削除（§13.2、§13.3）と同一ボリュームのマージ移動（§11.1）で使う。
 // Unix では、トップレベルのフォルダはパスで、それより下は親フォルダのハンドルからの相対で O_NOFOLLOW を付けて開く。
 type secDir struct {
 	path  string // \\?\ の付かない形のパス（結果とフックに使う）
@@ -18,7 +18,7 @@ type secDir struct {
 	dirty bool   // 中の名前を変えた（作成・リネーム）。§10.5 の同期に使う
 }
 
-// openSecDir は、フォルダ path を開き、fileID が want と一致することを確かめる（§13.1）。
+// openSecDir は、フォルダ path を開き、fileID が want と一致することを確認する（§13.1）。
 // parent が nil ならパスで、そうでなければ parent からの相対で name を開く。
 // リンク・ジャンクションに置き換えられていた場合や fileID が違う場合は KindSourceChanged の *OpError を返す。
 func openSecDir(parent *secDir, path, name string, want fileID) (*secDir, error) {
@@ -68,7 +68,7 @@ func openNewSecDir(parent *secDir, path, name string) (*secDir, error) {
 	return &secDir{path: path, fd: fd, id: idStatFromStat(&st).id}, nil
 }
 
-// openDestRoot は、コピー先・移動先のフォルダ（DestDir）path を開き、fileID が計画時の want（リンクを辿った先）と一致することを確かめる（§13.1）。
+// openDestRoot は、コピー先・移動先のフォルダ（DestDir）path を開き、fileID が計画時の want（リンクを辿った先）と一致することを確認する（§13.1）。
 // DestDir 自体はリンクでもよいので、辿って開く。違えば KindSourceChanged の *OpError を返す。
 func openDestRoot(path string, want fileID) (*secDir, error) {
 	fd, err := ignoringEINTR2(func() (int, error) { return unix.Open(path, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC, 0) })
@@ -101,7 +101,7 @@ func (d *secDir) createFile(name string) (*os.File, error) {
 	return os.NewFile(uintptr(fd), d.join(name)), nil
 }
 
-// mkdir は、中に name のフォルダを作る（§10.2。0o700 で作り、パーミッションは中身の後に設定する）。
+// mkdir は、中に name のフォルダを作る（§10.2。0o700 で作り、パーミッションは内容の後に設定する）。
 func (d *secDir) mkdir(name string) error {
 	if err := ignoringEINTR(func() error { return unix.Mkdirat(d.fd, name, 0o700) }); err != nil {
 		return &os.PathError{Op: "mkdirat", Path: d.join(name), Err: err}
@@ -125,7 +125,7 @@ func (d *secDir) unlinkTemp(name string) error {
 	return nil
 }
 
-// openRegular は、中の name を読むために開き、通常のファイルで fileID が want であることを確かめる（§10.4 の読み直し）。
+// openRegular は、中の name を読むために開き、通常のファイルで fileID が want であることを確認する（§10.4 の再読み込み）。
 func (d *secDir) openRegular(name string, want fileID) (*os.File, srcMeta, error) {
 	return openRegularAt(d.fd, name, want)
 }
@@ -149,10 +149,10 @@ func (d *secDir) sync() error {
 
 func (d *secDir) close() { unix.Close(d.fd) }
 
-// list は中身を名前のバイト順で列挙する。
+// list は内容を名前のバイト順で列挙する。
 func (d *secDir) list() ([]dirEntry, error) { return listFD(d.fd, d.path) }
 
-// stat は、中の name をリンクを辿らずに調べる（§13.3 の照合、削除に失敗した後の調べ直し）。
+// stat は、中の name をリンクを辿らずに調べる（§13.3 の照合、削除に失敗した後の再確認）。
 func (d *secDir) stat(name string) (dirEntry, error) {
 	e, err := statAt(d.fd, name)
 	if err != nil {
@@ -162,7 +162,7 @@ func (d *secDir) stat(name string) (dirEntry, error) {
 }
 
 // remove は、中の e を §13.2 の方法（unlinkat）で削除する。recorded（§13.3 の削除か）は Unix では使わない。
-// unlinkat は名前で消すので、確かめた後に置き換えられたものを消しうる（Unix には、開いたハンドルで削除する方法がない。§13.2）。
+// unlinkat は名前で消すので、確認した後に置き換えられたものを消しうる（Unix には、開いたハンドルで削除する方法がない。§13.2）。
 func (d *secDir) remove(e dirEntry, recorded bool) error {
 	flags := 0
 	if e.dirAttr {
@@ -207,7 +207,7 @@ func isMismatchRemoveErr(err error) bool {
 	return false
 }
 
-// renameBetween は、from の中の fromName を、to の中の toName へリネームする（§13.1。確かめて開いたフォルダからの相対）。
+// renameBetween は、from の中の fromName を、to の中の toName へリネームする（§13.1。確認して開いたフォルダからの相対）。
 // from が nil なら fromName はパス（sysPath で変換したもの）。replace が偽なら排他リネーム（§8.4）、真なら置換リネーム（ファイルの上書き）。
 func renameBetween(from *secDir, fromName string, to *secDir, toName string, replace bool) error {
 	sfd := unix.AT_FDCWD

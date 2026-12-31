@@ -13,7 +13,7 @@ import (
 
 // reserveThenRename は SPEC §8.4 の「排他リネームが使えないボリュームでの代わりの手段」を、そのとおりに実装したもの。
 // 1. 移動先の名前を確保する（ファイルは O_EXCL で空のファイル、フォルダは mkdir）。
-// 2. 確保したものが自分の作ったもの（fileID が一致し、ファイルならサイズ 0、フォルダなら空）であることを確かめる。
+// 2. 確保したものが自分の作ったもの（fileID が一致し、ファイルならサイズ 0、フォルダなら空）であることを確認する。
 // 3. 通常の rename で置き換える。4. 失敗したら、確保したものを（fileID が一致する場合だけ）消す。
 func reserveThenRename(from, to string) error {
 	var src unix.Stat_t
@@ -61,7 +61,7 @@ func reserveThenRename(from, to string) error {
 	return nil
 }
 
-// TestV12Fallback は、§8.4 の代わりの手段が、RENAME_EXCL の使えない exFAT（と比較のため APFS・FAT32）で期待どおりに動くかを確かめる（V12 の追加確認）。
+// TestV12Fallback は、§8.4 の代わりの手段が、RENAME_EXCL の使えない exFAT（と比較のため APFS・FAT32）で期待どおりに動くかを確認する（V12 の追加確認）。
 // 既存の移動先を上書きしないこと（I1）は、テストの失敗として検出する。
 func TestV12Fallback(t *testing.T) {
 	check := func(t *testing.T, label, dir string) {
@@ -72,7 +72,7 @@ func TestV12Fallback(t *testing.T) {
 		}())
 		renameCases(t, "V12", label+", reserve-then-rename (§8.4 fallback)", dir, reserveThenRename)
 
-		// フォルダを、中身のあるまま新しい名前へ。
+		// フォルダを、内容のあるまま新しい名前へ。
 		d := filepath.Join(dir, "dir-with-contents")
 		testfs.Build(t, d, testfs.Tree{"src/a.txt": testfs.File("a"), "src/sub/b.txt": testfs.File("b")})
 		err := reserveThenRename(filepath.Join(d, "src"), filepath.Join(d, "dst"))

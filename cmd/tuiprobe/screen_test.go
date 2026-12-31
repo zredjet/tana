@@ -63,7 +63,7 @@ func newScreenSection() *screenSection {
 	return &screenSection{sectionHeader: sectionHeader{Cols: 80, Rows: 24}}
 }
 
-// TestScreenNavigateAndEdit は、一覧の移動・ペインの切り替え・入力欄（lineedit）の確定と取り消しを確かめる。
+// TestScreenNavigateAndEdit は、一覧の移動・ペインの切り替え・入力欄（lineedit）の確定と取り消しを確認する。
 func TestScreenNavigateAndEdit(t *testing.T) {
 	t.Parallel()
 	f := newScreenTerm(80, 24)
@@ -102,7 +102,7 @@ func TestScreenNavigateAndEdit(t *testing.T) {
 	}
 }
 
-// TestScreenPanics は、イベントループと作業用の goroutine の panic で、端末を戻して panic として記録することを確かめる（T1。VU1）。
+// TestScreenPanics は、イベントループと作業用の goroutine の panic で、端末を戻して panic として記録することを確認する（T1。VU1）。
 func TestScreenPanics(t *testing.T) {
 	t.Parallel()
 	for _, key := range []string{"!", "@"} {
@@ -119,7 +119,7 @@ func TestScreenPanics(t *testing.T) {
 	}
 }
 
-// TestScreenSignal は、シグナルで端末を戻して終わり、signal として記録することを確かめる（T1）。
+// TestScreenSignal は、シグナルで端末を戻して終わり、signal として記録することを確認する（T1）。
 func TestScreenSignal(t *testing.T) {
 	t.Parallel()
 	f := newScreenTerm(80, 24)
@@ -141,7 +141,7 @@ func (s stopWhen) Handle(l *tui.Loop, ev tui.Event) bool {
 	return s.probeScreen.Handle(l, ev) && !s.cond()
 }
 
-// TestScreenResizeAndPoll は、大きさの変更のイベントと、見回りで見つけた変化の両方を記録することを確かめる（VT4）。
+// TestScreenResizeAndPoll は、大きさの変更のイベントと、見回りで見つけた変化の両方を記録することを確認する（VT4）。
 func TestScreenResizeAndPoll(t *testing.T) {
 	t.Parallel()
 	f := newScreenTerm(80, 24)
@@ -167,7 +167,7 @@ func TestScreenResizeAndPoll(t *testing.T) {
 	}
 }
 
-// TestScreenProgressAndSmall は、進捗が作業用の goroutine から届いて終わることと、小さすぎる端末で案内だけを描くことを確かめる。
+// TestScreenProgressAndSmall は、進捗が作業用の goroutine から届いて終わることと、小さすぎる端末で案内だけを描くことを確認する。
 func TestScreenProgressAndSmall(t *testing.T) {
 	t.Parallel()
 	f := newScreenTerm(30, 8)
@@ -191,7 +191,7 @@ func TestScreenProgressAndSmall(t *testing.T) {
 	}
 }
 
-// TestScreenSelfTest は、-selftest の panic と作業用の goroutine の panic が、キーを押さずに起き、端末を戻して記録されることを確かめる。
+// TestScreenSelfTest は、-selftest の panic と作業用の goroutine の panic が、キーを押さずに起き、端末を戻して記録されることを確認する。
 func TestScreenSelfTest(t *testing.T) {
 	t.Parallel()
 	for _, kind := range []string{"panic", "worker-panic"} {

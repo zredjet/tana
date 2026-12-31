@@ -21,7 +21,7 @@ func fileSizeLimitPath(path string) int64 {
 	return fileSizeLimitHandle(h)
 }
 
-// fileSizeLimit は、確かめて開いたこのフォルダのあるファイルシステムのファイルの大きさの上限を返す（§10.6）。上限がない・調べられなければ 0。
+// fileSizeLimit は、確認して開いたこのフォルダのあるファイルシステムのファイルの大きさの上限を返す（§10.6）。上限がない・調べられなければ 0。
 func (d *secDir) fileSizeLimit() int64 { return fileSizeLimitHandle(d.h) }
 
 // fileSizeLimitHandle は、ハンドル h のあるファイルシステムの名前（GetVolumeInformationByHandleW）が FAT・FAT32 なら、その上限を返す。

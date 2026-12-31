@@ -12,10 +12,10 @@ import (
 	"github.com/zredjet/tana/internal/fsops"
 )
 
-// 門（filer §4 の「UI の骨格」）: 画面を描く前に届いた操作を、画面ごと・操作ごとに、行う（free）か捨てる（afterdraw）か。
-// 今の動作を写したもので、部品の作り直し（フェーズ22）の前後で変わらないことを確かめる。
+// ゲート（filer §4 の「UI の骨格」）: 画面を描く前に届いた操作を、画面ごと・操作ごとに、行う（free）か捨てる（afterdraw）か。
+// 今の動作を記録したもので、部品の再構築（フェーズ22）の前後で変わらないことを確認する。
 
-// gateConflicts は、覚えた a.txt・b.txt の、ファイル同士の衝突（上書きを選べる）。
+// gateConflicts は、記憶した a.txt・b.txt の、ファイル同士の衝突（上書きを選べる）。
 func gateConflicts(root string) []fsops.Conflict {
 	file := func(t time.Time) fsops.EntryInfo { return fsops.EntryInfo{Type: fsops.TypeFile, Size: 1, ModTime: t} }
 	newer, older := time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC), time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)
@@ -42,7 +42,7 @@ func gateFailed(fp *fakePlan) func(context.Context, fsops.ExecOptions) (*fsops.R
 	}
 }
 
-// gateCopy は、フォルダ root（tree で作ったもの）で、a.txt と b.txt を覚えて sub に貼り付け、確認画面を出した harness（計画は偽物）。
+// gateCopy は、フォルダ root（tree で作ったもの）で、a.txt と b.txt を記憶して sub に貼り付け、確認画面を出した harness（計画は偽物）。
 func gateCopy(t *testing.T, root string, hold bool) *harness {
 	t.Helper()
 	fp := &fakePlan{}
@@ -59,7 +59,7 @@ func gateCopy(t *testing.T, root string, hold bool) *harness {
 	return h
 }
 
-// gateStates は、門を確かめる画面と、その作り方。root は tree で作ったフォルダ。
+// gateStates は、ゲートを確認する画面と、その作り方。root は tree で作ったフォルダ。
 // 描く前と後を比べる 2 つの harness は、同じ root で作る（状態を、パスを置き換えずにそのまま比べるため）。
 var gateStates = []struct {
 	name  string
@@ -147,7 +147,7 @@ var gateStates = []struct {
 	}},
 }
 
-// gateWant は、画面ごとの門の今の動作。載っていない操作は、描く前も後も何もしない（none）。
+// gateWant は、画面ごとのゲートの今の動作。載っていない操作は、描く前も後も何もしない（none）。
 var gateWant = map[string]map[ActionKind]string{
 	"path": {ActInsert: "free", ActBackspace: "free", ActLeft: "free", ActLineHome: "free", ActSubmit: "free", ActCancel: "free"},
 	"rename": {ActInsert: "free", ActBackspace: "free", ActDelete: "free", ActLeft: "free", ActRight: "free", ActLineHome: "free",
@@ -170,7 +170,7 @@ func init() {
 	gateWant["help"] = map[ActionKind]string{ActCancel: "free"}
 }
 
-// gateSig は、門で比べる状態（メッセージ行は除く。キー入力のたびに門より前で消すため）。
+// gateSig は、ゲートで比べる状態（メッセージ行は除く。キー入力のたびにゲートより前で消すため）。
 // 重ねた部品の内容をすべて書く（入力欄は、ポインタでなく文字列とカーソルの位置）。
 func gateSig(h *harness) string {
 	a := h.a
@@ -193,12 +193,12 @@ func gateSig(h *harness) string {
 	return b.String()
 }
 
-// gateAction は、門を確かめる操作 k（決定は上書き、文字は x）。
+// gateAction は、ゲートを確認する操作 k（決定は上書き、文字は x）。
 func gateAction(k ActionKind) Action {
 	return Action{Kind: k, Text: "x", Decision: fsops.DecisionOverwrite}
 }
 
-// TestGateTable は、画面ごと・操作ごとに、描く前に届いた操作を行うか捨てるかを確かめる（U2・U3）。
+// TestGateTable は、画面ごと・操作ごとに、描く前に届いた操作を行うか捨てるかを確認する（U2・U3）。
 // free: 描く前も後も同じ結果になる。afterdraw: 描く前は何も変えず、描いた後は変える。none: どちらも何も変えない。
 func TestGateTable(t *testing.T) {
 	t.Parallel()
@@ -243,7 +243,7 @@ func TestGateTable(t *testing.T) {
 }
 
 // progressHarness は、実行中の進捗の画面の harness を作る。実行は ctx が終わるまで、steps の数だけ進捗を送る。
-// next に値を送るたびに、次の進捗を送り、sent に知らせる。
+// next に値を送るたびに、次の進捗を送り、sent に通知する。
 func progressHarness(t *testing.T, now *time.Time) (h *harness, next chan struct{}, sent chan struct{}) {
 	t.Helper()
 	fp := &fakePlan{}
@@ -274,7 +274,7 @@ func progressHarness(t *testing.T, now *time.Time) (h *harness, next chan struct
 	return h, next, sent
 }
 
-// TestRefreshWhileAsking は、中止の確認を出している間も、進捗を読み直すことを確かめる（filer §8.4）。
+// TestRefreshWhileAsking は、中止の確認を出している間も、進捗を再読み込みすることを確認する（filer §8.4）。
 func TestRefreshWhileAsking(t *testing.T) {
 	t.Parallel()
 	h, next, sent := progressHarness(t, nil)
@@ -293,7 +293,7 @@ func TestRefreshWhileAsking(t *testing.T) {
 	}
 }
 
-// TestTickWhileAsking は、中止の確認を出している間も、経過時間の描き直しの知らせが続くことを確かめる（filer §8.4）。
+// TestTickWhileAsking は、中止の確認を出している間も、経過時間の再描画の通知が続くことを確認する（filer §8.4）。
 func TestTickWhileAsking(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)
@@ -311,7 +311,7 @@ func TestTickWhileAsking(t *testing.T) {
 	}
 }
 
-// TestLastResultKeepsState は、L で結果の画面を開き直したとき、カーソル・展開・英語の詳細が保たれることを確かめる。
+// TestLastResultKeepsState は、L で結果の画面を再度開いたとき、カーソル・展開・英語の詳細が保たれることを確認する。
 func TestLastResultKeepsState(t *testing.T) {
 	t.Parallel()
 	h := gateCopy(t, tree(t), false)
@@ -335,7 +335,7 @@ func TestLastResultKeepsState(t *testing.T) {
 	}
 }
 
-// TestExecNotUnderOverlay は、開く前の確認の間にほかの画面を開いたら、実行の確認を出さないことを確かめる（filer §7）。
+// TestExecNotUnderOverlay は、開く前の確認の間にほかの画面を開いたら、実行の確認を出さないことを確認する（filer §7）。
 // 出すと、ほかの画面の下に隠れたまま（またはヘルプを置き換えて）、描いた後の扱いになり、見ていない確認を確定できる（U2）。
 func TestExecNotUnderOverlay(t *testing.T) {
 	t.Parallel()
@@ -357,7 +357,7 @@ func TestExecNotUnderOverlay(t *testing.T) {
 				c.NewPlan = func(_ context.Context, req fsops.Request) (Plan, error) { fp.req = req; return fp, nil }
 				c.IsExecutable = func(string, bool) bool { return true }
 			}, root, filepath.Join(root, "sub"))
-			// 直前の操作の結果を作っておく（L で開き直せるように）。
+			// 直前の操作の結果を作っておく（L で再度開けるように）。
 			h.pasteInto("b.txt", 1, ActPasteCopy)
 			h.confirm()
 			h.a.Drawn()
@@ -400,7 +400,7 @@ func TestExecNotUnderOverlay(t *testing.T) {
 	})
 }
 
-// TestPaneResultsByID は、作業用の goroutine の結果が、並びの番号ではなくペインの ID で届くことを確かめる（filer §4）。
+// TestPaneResultsByID は、作業用の goroutine の結果が、並びの番号ではなくペインの ID で届くことを確認する（filer §4）。
 // ペインの並びが変わっても別のペインに届かず、なくなったペイン宛ての結果は捨てる。
 func TestPaneResultsByID(t *testing.T) {
 	t.Parallel()

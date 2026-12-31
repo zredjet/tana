@@ -9,7 +9,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// secDir は、§13.1 の方法で確かめてから開いたフォルダ。削除（§13.2、§13.3）と同一ボリュームのマージ移動（§11.1）で使う。
+// secDir は、§13.1 の方法で確認してから開いたフォルダ。削除（§13.2、§13.3）と同一ボリュームのマージ移動（§11.1）で使う。
 // Windows では、共有モードに FILE_SHARE_DELETE を含めずに開き、そのフォルダの処理が終わるまで閉じない
 // （開いている間、そのフォルダは名前の変更・削除・リンクへの置き換えができない）。
 type secDir struct {
@@ -20,9 +20,9 @@ type secDir struct {
 	dirty bool   // 中の名前を変えた（作成・リネーム）。§10.5 の同期に使う
 }
 
-// openSecDir は、フォルダ path を開き、リパースポイント（リンク・ジャンクションなど）でないこと、fileID が want と一致することを確かめる（§13.1）。
+// openSecDir は、フォルダ path を開き、リパースポイント（リンク・ジャンクションなど）でないこと、fileID が want と一致することを確認する（§13.1）。
 // parent・name は Unix に合わせた引数で、Windows では使わない（親のハンドルを開いたままにしているので、パスで開いてよい）。
-// 確かめられなければ KindSourceChanged の *OpError を返す。
+// 確認できなければ KindSourceChanged の *OpError を返す。
 func openSecDir(parent *secDir, path, name string, want fileID) (*secDir, error) {
 	s, err := sysPath(path)
 	if err != nil {
@@ -62,7 +62,7 @@ func openSecDir(parent *secDir, path, name string, want fileID) (*secDir, error)
 
 // openDirHandle は、\\?\ 形式のパス s のフォルダを、共有モードに FILE_SHARE_DELETE を含めずに開く（§13.1。開いている間、
 // そのフォルダは名前の変更・削除・リンクへの置き換えができない）。follow が偽ならリパースポイントを辿らない。
-// フォルダであること（follow が偽ならリパースポイントでないことも）を確かめ、fileID を返す。確かめられなければ KindSourceChanged。
+// フォルダであること（follow が偽ならリパースポイントでないことも）を確認し、fileID を返す。確認できなければ KindSourceChanged。
 func openDirHandle(path, s string, follow bool) (windows.Handle, fileID, error) {
 	s16, err := windows.UTF16PtrFromString(s)
 	if err != nil {
@@ -111,7 +111,7 @@ func openNewSecDir(parent *secDir, path, name string) (*secDir, error) {
 	return &secDir{path: path, sys: s, h: h, id: id}, nil
 }
 
-// openDestRoot は、コピー先・移動先のフォルダ（DestDir）path を開き、fileID が計画時の want（リンクを辿った先）と一致することを確かめる（§13.1）。
+// openDestRoot は、コピー先・移動先のフォルダ（DestDir）path を開き、fileID が計画時の want（リンクを辿った先）と一致することを確認する（§13.1）。
 // DestDir 自体はリンクでもよいので、辿って開く。違えば KindSourceChanged の *OpError を返す。
 func openDestRoot(path string, want fileID) (*secDir, error) {
 	s, err := sysPath(path)
@@ -152,7 +152,7 @@ func (d *secDir) symlink(target, name string, dir bool) error {
 }
 
 // unlinkTemp は、中の fsops の一時ファイル name を削除する（§10.1 の手順 8）。
-// 一時ファイルは fsops が作ったものなので、削除できなければ読み取り専用属性を外してから削除し直す。
+// 一時ファイルは fsops が作ったものなので、削除できなければ読み取り専用属性を外してから再削除する。
 func (d *secDir) unlinkTemp(name string) error {
 	s := d.sysJoin(name)
 	err := os.Remove(s)
@@ -162,7 +162,7 @@ func (d *secDir) unlinkTemp(name string) error {
 	return withUserPaths(err, d.join(name), "")
 }
 
-// openRegular は、中の name を読むために開き、フォルダでなく fileID が want であることを確かめる（§10.4 の読み直し）。
+// openRegular は、中の name を読むために開き、フォルダでなく fileID が want であることを確認する（§10.4 の再読み込み）。
 func (d *secDir) openRegular(name string, want fileID) (*os.File, srcMeta, error) {
 	return openSourceSys(d.sysJoin(name), want)
 }
@@ -175,13 +175,13 @@ func (d *secDir) sync() error { return syncDirSys(d.sys) }
 
 func (d *secDir) close() { windows.CloseHandle(d.h) }
 
-// list は中身を名前のバイト順で列挙する（開いたハンドルで列挙する。§13.1）。
+// list は内容を名前のバイト順で列挙する（開いたハンドルで列挙する。§13.1）。
 func (d *secDir) list() ([]dirEntry, error) {
 	entries, err := listHandle(d.h, d.sys)
 	return entries, withUserPaths(err, d.path, "")
 }
 
-// stat は、中の name をリンクを辿らずに調べる（§13.3 の照合、削除に失敗した後の調べ直し）。
+// stat は、中の name をリンクを辿らずに調べる（§13.3 の照合、削除に失敗した後の再確認）。
 // 祖先のハンドルを開いたままにしているので、パスで調べてよい（§13.3）。
 func (d *secDir) stat(name string) (dirEntry, error) {
 	e, err := statEntrySys(d.sys + `\` + name)
@@ -189,7 +189,7 @@ func (d *secDir) stat(name string) (dirEntry, error) {
 	return e, withUserPaths(err, d.path+`\`+name, "")
 }
 
-// remove は、中の e を §13.2 の方法（確かめたハンドルでの削除）で削除する。recorded は §13.3 の削除か。
+// remove は、中の e を §13.2 の方法（確認したハンドルでの削除）で削除する。recorded は §13.3 の削除か。
 func (d *secDir) remove(e dirEntry, recorded bool) error {
 	return removeSys(d.sys+`\`+e.name, e, recorded)
 }
@@ -261,7 +261,7 @@ func statEntrySys(s string) (dirEntry, error) {
 }
 
 // removeSys は、\\?\ 形式のパス s にあるエントリ e を削除する（§13.2）。s を削除のアクセス権でリンクを辿らずに開き、
-// そのハンドルで e と同じものか確かめてから、同じハンドルに削除の印を付ける（removeVerified）。
+// そのハンドルで e と同じものか確認してから、同じハンドルに削除マークを付ける（removeVerified）。
 // フォルダの読み取り専用属性は外してから削除する（V15）。recorded が真なら（§13.3）、ファイルの読み取り専用属性も外す。
 func removeSys(s string, e dirEntry, recorded bool) error {
 	return removeVerified(s, e, recorded)
@@ -273,13 +273,13 @@ type fileDispositionInfo struct{ DeleteFile bool }
 // fileDispositionInfoEx は FILE_DISPOSITION_INFO_EX（x/sys/windows に定義がない）。
 type fileDispositionInfoEx struct{ Flags uint32 }
 
-// removeVerified は、エントリ e を、s を開いたハンドルで確かめてから、同じハンドルで削除する（総点検の穴 2）。
-// パスで DeleteFileW・RemoveDirectoryW を呼ぶと、確かめた後（フォルダでは中身を処理してハンドルを閉じた後）に、そのエントリが
+// removeVerified は、エントリ e を、s を開いたハンドルで確認してから、同じハンドルで削除する（総点検の指摘 2）。
+// パスで DeleteFileW・RemoveDirectoryW を呼ぶと、確認した後（フォルダでは内容を処理してハンドルを閉じた後）に、そのエントリが
 // 別のファイルやジャンクションなどに置き換えられた場合、置き換えたものを消してしまう。リパースポイントを開かずに
-// （FILE_FLAG_OPEN_REPARSE_POINT）削除のアクセス権で開き、fileID・フォルダ属性・種類（§14.1）が e と一致することを確かめる。
+// （FILE_FLAG_OPEN_REPARSE_POINT）削除のアクセス権で開き、fileID・フォルダ属性・種類（§14.1）が e と一致することを確認する。
 // recorded が真なら（§13.3）、フォルダ以外は大きさ・更新日時も e と比べる（照合の後に書き換えられた移動元を消さない。I2）。
-// 一致しなければ削除せず KindSourceChanged。確かめたものと消すものが同じになる。
-// 読み取り専用属性（フォルダは空でも削除に失敗する。V15）は、確かめたハンドルで外し、削除に失敗したら元に戻す。
+// 一致しなければ削除せず KindSourceChanged。確認したものと消すものが同じになる。
+// 読み取り専用属性（フォルダは空でも削除に失敗する。V15）は、確認したハンドルで外し、削除に失敗したら元に戻す。
 // ファイルの読み取り専用属性は recorded のときだけ外す（§13.2 では外さず、削除が ERROR_ACCESS_DENIED で失敗する。V15、V23）。
 func removeVerified(s string, e dirEntry, recorded bool) error {
 	s16, err := windows.UTF16PtrFromString(s)
@@ -301,12 +301,12 @@ func removeVerified(s string, e dirEntry, recorded bool) error {
 	})
 	if err != nil {
 		if pending {
-			// ほかのプロセスが開いたまま削除の印を付けた（削除待ち）。そのプロセスが閉じれば消えるので使用中とする（§17、§17.1）。
+			// ほかのプロセスが開いたまま削除マークを付けた（削除待ち）。そのプロセスが閉じれば消えるので使用中とする（§17、§17.1）。
 			return deletePendingErr("remove", s, &os.PathError{Op: "CreateFile", Path: s, Err: err})
 		}
 		return &os.PathError{Op: "remove", Path: s, Err: err}
 	}
-	defer windows.CloseHandle(h) // 削除の印を付けたハンドルを閉じると削除される
+	defer windows.CloseHandle(h) // 削除マークを付けたハンドルを閉じると削除される
 	var bi windows.ByHandleFileInformation
 	if err := windows.GetFileInformationByHandle(h, &bi); err != nil {
 		return &os.PathError{Op: "remove", Path: s, Err: err}
@@ -345,7 +345,7 @@ func removeVerified(s string, e dirEntry, recorded bool) error {
 	if err := markDelete(h); err != nil {
 		restore()
 		if e.dirAttr && errors.Is(err, windows.ERROR_DIR_NOT_EMPTY) && onlyDeletePending(s) {
-			// 残っているのは削除待ちだけ（exFAT・FAT32 では fsops が付けた印も、ほかのハンドルが開いていると残る）。
+			// 残っているのは削除待ちだけ（exFAT・FAT32 では fsops が付けたマークも、ほかのハンドルが開いていると残る）。
 			// ほかのプロセスが閉じれば空になるので、使用中とする（§13.2、§17.1）。
 			return deletePendingErr("remove", s, &os.PathError{Op: "remove", Path: s, Err: err})
 		}
@@ -354,7 +354,7 @@ func removeVerified(s string, e dirEntry, recorded bool) error {
 	return nil
 }
 
-// markDelete は、開いたハンドル h に削除の印を付ける（閉じると削除される）。DeleteFileW・RemoveDirectoryW と同じ結果にするため、
+// markDelete は、開いたハンドル h に削除マークを付ける（閉じると削除される）。DeleteFileW・RemoveDirectoryW と同じ結果にするため、
 // POSIX 形式（ほかのハンドルが開いていても名前がすぐ消える）の FileDispositionInfoEx を使い、それを受け付けないボリューム
 // （exFAT・FAT32 は ERROR_INVALID_PARAMETER を返し、何もしない）では FileDispositionInfo を使う（V23）。
 func markDelete(h windows.Handle) error {

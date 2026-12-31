@@ -9,7 +9,7 @@ import (
 )
 
 // TestV16 は、ボリュームの種類ごとに、fileID（SPEC §8.3）が取得できるか、名前の変更・別フォルダへの移動・書き換え・
-// 同じ名前での作り直しの前後で変わるかを記録する（V16。V14 の確認中に見つかった問題。§13.3 の照合の前提）。
+// 同じ名前での再作成の前後で変わるかを記録する（V16。V14 の確認中に見つかった問題。§13.3 の照合の前提）。
 // fileID の取得方法は OS ごとに fileIDs（v16_windows_test.go、v16_unix_test.go）で定める。
 func TestV16(t *testing.T) {
 	check := func(t *testing.T, label, dir string) {

@@ -64,7 +64,7 @@ func readMaster(t *testing.T, master, n int, timeout time.Duration) []byte {
 }
 
 // getTermios は fd の termios を返す。PENDIN は除く。
-// PENDIN は設定ではなく状態の印で、macOS のカーネルは ICANON を付け直すたびに立てる（未処理の入力を処理し直す印）。
+// PENDIN は設定ではなく状態のフラグで、macOS のカーネルは ICANON を付け直すたびに立てる（未処理の入力を再処理するフラグ）。
 func getTermios(t *testing.T, fd int) unix.Termios {
 	t.Helper()
 	tio, err := unix.IoctlGetTermios(fd, ioctlGetTermios)
@@ -90,7 +90,7 @@ func startOn(t *testing.T, slave int, opts Options) *Term {
 }
 
 // TestRawModeAndRestore は、開始時に raw モードと各モードの制御シーケンスを設定し、
-// Restore でそれらを戻して termios が開始前と同じになることを確かめる（T1）。
+// Restore でそれらを戻して termios が開始前と同じになることを確認する（T1）。
 func TestRawModeAndRestore(t *testing.T) {
 	master, slave := openPty(t)
 	before := getTermios(t, slave)
@@ -137,7 +137,7 @@ func TestRawModeAndRestore(t *testing.T) {
 	}
 }
 
-// TestRestoreConcurrent は、複数の goroutine から同時に Restore を呼んでも、1 回だけ戻すことを確かめる（T1）。
+// TestRestoreConcurrent は、複数の goroutine から同時に Restore を呼んでも、1 回だけ戻すことを確認する（T1）。
 func TestRestoreConcurrent(t *testing.T) {
 	master, slave := openPty(t)
 	before := getTermios(t, slave)
@@ -164,7 +164,7 @@ func TestRestoreConcurrent(t *testing.T) {
 }
 
 // TestStartFailsOnHighFd は、select で待てない大きな fd（FD_SETSIZE 以上）の端末では始めず、
-// termios を変えないことを確かめる（読み取りの goroutine が FdSet で panic し、端末を戻せなくなるため。T1）。
+// termios を変えないことを確認する（読み取りの goroutine が FdSet で panic し、端末を戻せなくなるため。T1）。
 func TestStartFailsOnHighFd(t *testing.T) {
 	_, slave := openPty(t)
 	before := getTermios(t, slave)
@@ -181,7 +181,7 @@ func TestStartFailsOnHighFd(t *testing.T) {
 	}
 }
 
-// TestStartFailsOnNonTerminal は、端末でない fd では始めないことを確かめる。
+// TestStartFailsOnNonTerminal は、端末でない fd では始めないことを確認する。
 func TestStartFailsOnNonTerminal(t *testing.T) {
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
@@ -197,7 +197,7 @@ func TestStartFailsOnNonTerminal(t *testing.T) {
 	}
 }
 
-// TestInput は、端末に書いた入力が、読んだ順にそのまま届くことを確かめる。
+// TestInput は、端末に書いた入力が、読んだ順にそのまま届くことを確認する。
 func TestInput(t *testing.T) {
 	master, slave := openPty(t)
 	tm := startOn(t, slave, Options{})
@@ -235,7 +235,7 @@ func TestInput(t *testing.T) {
 	}
 }
 
-// TestRestoreStopsReader は、入力を待っている読み取りの goroutine を、Restore が止めることを確かめる。
+// TestRestoreStopsReader は、入力を待っている読み取りの goroutine を、Restore が止めることを確認する。
 func TestRestoreStopsReader(t *testing.T) {
 	_, slave := openPty(t)
 	tm := startOn(t, slave, Options{})
@@ -255,7 +255,7 @@ func TestRestoreStopsReader(t *testing.T) {
 	}
 }
 
-// TestStartInputAfterRestore は、Restore の後の StartInput が、閉じたチャネルを返すことを確かめる。
+// TestStartInputAfterRestore は、Restore の後の StartInput が、閉じたチャネルを返すことを確認する。
 func TestStartInputAfterRestore(t *testing.T) {
 	_, slave := openPty(t)
 	tm := startOn(t, slave, Options{})
@@ -272,7 +272,7 @@ func TestStartInputAfterRestore(t *testing.T) {
 	}
 }
 
-// TestWriteAndSize は、書いたバイト列が変換されずに届くこと（OPOST なし）と、大きさを得られることを確かめる。
+// TestWriteAndSize は、書いたバイト列が変換されずに届くこと（OPOST なし）と、大きさを得られることを確認する。
 func TestWriteAndSize(t *testing.T) {
 	master, slave := openPty(t)
 	if err := unix.IoctlSetWinsize(master, unix.TIOCSWINSZ, &unix.Winsize{Row: 40, Col: 120}); err != nil {
@@ -339,8 +339,8 @@ func waitInput(t *testing.T, in <-chan Input, timeout time.Duration, cond func(I
 	}
 }
 
-// TestResize は、SIGWINCH を大きさの変更として届け、Size が新しい大きさを返すことを確かめる（tui §8）。
-// 疑似端末の子はこのプロセスの制御端末ではないので、カーネルは SIGWINCH を送らない。自分に送って確かめる。
+// TestResize は、SIGWINCH を大きさの変更として届け、Size が新しい大きさを返すことを確認する（tui §8）。
+// 疑似端末の子はこのプロセスの制御端末ではないので、カーネルは SIGWINCH を送らない。自分に送って確認する。
 func TestResize(t *testing.T) {
 	master, slave := openPty(t)
 	tm := startOn(t, slave, Options{})
@@ -361,7 +361,7 @@ func TestResize(t *testing.T) {
 	}
 }
 
-// TestSignals は、Options.Signals のとき、SIGHUP などを入力のチャネルに送り、Restore で受け取るのをやめることを確かめる。
+// TestSignals は、Options.Signals のとき、SIGHUP などを入力のチャネルに送り、Restore で受け取るのをやめることを確認する。
 func TestSignals(t *testing.T) {
 	_, slave := openPty(t)
 	tm := startOn(t, slave, Options{Signals: true})
@@ -382,7 +382,7 @@ func TestSignals(t *testing.T) {
 	}
 }
 
-// TestInputErrorWhenTerminalCloses は、端末が閉じられて読み取りに失敗したら、Err を持つ入力を送ってチャネルを閉じることを確かめる
+// TestInputErrorWhenTerminalCloses は、端末が閉じられて読み取りに失敗したら、Err を持つ入力を送ってチャネルを閉じることを確認する
 // （呼び出し側が Restore して終われるように）。
 func TestInputErrorWhenTerminalCloses(t *testing.T) {
 	master, slave := openPty(t)

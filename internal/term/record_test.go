@@ -30,7 +30,7 @@ func TestDecodeRecord(t *testing.T) {
 			want: Record{Kind: KeyRecord, KeyDown: true, RepeatCount: 1, VirtualKey: 0x1b, ScanCode: 1, Char: 0x1b, ControlKeys: 0x0108},
 		},
 		{
-			// 上位サロゲートだけの KEY_EVENT（VK_PACKET）。そのまま写す。
+			// 上位サロゲートだけの KEY_EVENT（VK_PACKET）。そのまま変換する。
 			name: "key up surrogate half",
 			in:   inputRecord(0x0001, 0, 0, 1, 0xe7, 0, 0xd83d, 0, 0x0001),
 			want: Record{Kind: KeyRecord, RepeatCount: 1, VirtualKey: 0xe7, Char: 0xd83d, ControlKeys: 0x10000},
@@ -102,7 +102,7 @@ func TestOutputMethodNames(t *testing.T) {
 	}
 }
 
-// TestRecordDecoder は、Windows の入力のレコードを keys に渡すバイト列に変えることを確かめる（T3。tui §8）。
+// TestRecordDecoder は、Windows の入力のレコードを keys に渡すバイト列に変えることを確認する（T3。tui §8）。
 func TestRecordDecoder(t *testing.T) {
 	t.Parallel()
 	key := func(down bool, rep uint16, c uint16) Record {

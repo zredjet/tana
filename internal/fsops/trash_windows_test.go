@@ -14,7 +14,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// TestTrashPrecheckWindows は、Windows のごみ箱の事前確認（§12.2）を確かめる。ファイルシステムは変更しない。
+// TestTrashPrecheckWindows は、Windows のごみ箱の事前確認（§12.2）を確認する。ファイルシステムは変更しない。
 func TestTrashPrecheckWindows(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -53,7 +53,7 @@ func TestTrashPrecheckWindows(t *testing.T) {
 }
 
 // TestTrashPrecheckCapacity は、ごみ箱が「すぐに削除する」設定のボリュームと、最大サイズを超える項目を、
-// 計画時に KindTrashUnavailable にすることを確かめる（§12.2、V13、V19）。CI の W:・X: を使う。
+// 計画時に KindTrashUnavailable にすることを確認する（§12.2、V13、V19）。CI の W:・X: を使う。
 func TestTrashPrecheckCapacity(t *testing.T) {
 	t.Parallel()
 	nuke := testfs.EnvDir(t, testfs.TrashNukeEnv)
@@ -76,7 +76,7 @@ func TestTrashPrecheckCapacity(t *testing.T) {
 		{filepath.Join(small, "exact.bin"), true}, // 最大サイズちょうどは入る（V19）
 		{filepath.Join(small, "over.bin"), false},
 		{filepath.Join(small, "small.bin"), true},
-		{filepath.Join(small, "dir-over"), false}, // フォルダは中身の合計（§12.1）
+		{filepath.Join(small, "dir-over"), false}, // フォルダは内容の合計（§12.1）
 		{filepath.Join(small, "dir-ok"), true},
 	}
 	for _, tt := range tests {
@@ -88,8 +88,8 @@ func TestTrashPrecheckCapacity(t *testing.T) {
 	}
 }
 
-// checkTrashed は、src がごみ箱の trashed（$Recycle.Bin の $R ファイル）に入ったことを確かめる（§18.4「ごみ箱」、V10）。
-// 対になる $I ファイル（版 2）に、元のパスが記録されていることも確かめる。
+// checkTrashed は、src がごみ箱の trashed（$Recycle.Bin の $R ファイル）に入ったことを確認する（§18.4「ごみ箱」、V10）。
+// 対になる $I ファイル（バージョン 2）に、元のパスが記録されていることも確認する。
 func checkTrashed(t *testing.T, src, trashed string, info EntryInfo) {
 	t.Helper()
 	if trashed == "" {
@@ -132,7 +132,7 @@ func checkTrashed(t *testing.T, src, trashed string, info EntryInfo) {
 	}
 }
 
-// TestTrashWindowsUnavailable は、ごみ箱が使えない場所の項目を実行しても、KindTrashUnavailable で失敗し、項目が完全に残ることを確かめる
+// TestTrashWindowsUnavailable は、ごみ箱が使えない場所の項目を実行しても、KindTrashUnavailable で失敗し、項目が完全に残ることを確認する
 // （§18.4 の I5。固定ドライブ以外のパス、ごみ箱の最大サイズを超える項目、「すぐに削除する」設定のボリューム、260 文字以上のパス、
 // Win32 の正規化で変わる名前）。foo. をごみ箱に入れようとしても、隣の foo は残る。
 func TestTrashWindowsUnavailable(t *testing.T) {
@@ -178,7 +178,7 @@ func TestTrashWindowsUnavailable(t *testing.T) {
 	wantFiles(t, root, map[string]string{testfs.NamePlain: "plain"})
 }
 
-// TestTrashExecuteRecheck は、計画の後にごみ箱の最大サイズを超えるまで大きくなった項目を、実行時の事前確認で止めることを確かめる（§12.1、§12.2）。
+// TestTrashExecuteRecheck は、計画の後にごみ箱の最大サイズを超えるまで大きくなった項目を、実行時の事前確認で止めることを確認する（§12.1、§12.2）。
 func TestTrashExecuteRecheck(t *testing.T) {
 	t.Parallel()
 	d := testfs.EnvDir(t, testfs.TrashSmallEnv)
@@ -200,7 +200,7 @@ func TestTrashExecuteRecheck(t *testing.T) {
 }
 
 // TestTrashPreDeleteAbort は、事前確認を飛ばしても（フック）、「すぐに削除する」設定のボリュームの項目は、
-// PreDeleteItem での中止（§12.2 の手順 4。二つ目の防御）により KindTrashUnavailable になり、完全に残ることを確かめる（I5、V18）。
+// PreDeleteItem での中止（§12.2 の手順 4。二つ目の防御）により KindTrashUnavailable になり、完全に残ることを確認する（I5、V18）。
 // 事前確認なしでは Windows の確認ダイアログ（FOF_WANTNUKEWARNING）で止まる可能性があるので、別プロセスで実行し、時間切れなら強制終了する。
 func TestTrashPreDeleteAbort(t *testing.T) {
 	testfs.RequireTrash(t)
@@ -234,11 +234,11 @@ func runTrashHelper(t *testing.T, p string, timeout time.Duration) (string, bool
 	return string(out), timedOut
 }
 
-// TestTrashOverCapacityBypass は、事前確認を飛ばして（総点検の穴 7）ごみ箱の最大サイズを超える項目をごみ箱へ入れようとしても、
-// 黙って完全削除されないことを確かめる（I5、V18、V19）。
+// TestTrashOverCapacityBypass は、事前確認を飛ばして（総点検の指摘 7）ごみ箱の最大サイズを超える項目をごみ箱へ入れようとしても、
+// 黙って完全削除されないことを確認する（I5、V18、V19）。
 //   - ファイル: PreDeleteItem では見分けられない（V18）ので、最後の防御は FOF_WANTNUKEWARNING の確認ダイアログ。ダイアログで止まる
 //     （時間切れで強制終了する）か、KindTrashUnavailable になり、どちらでもファイルは残る。
-//   - フォルダ: 中身ごとの PreDeleteItem で中止され（V19）、KindTrashUnavailable になり、中身も含めてすべて残る。
+//   - フォルダ: 内容ごとの PreDeleteItem で中止され（V19）、KindTrashUnavailable になり、内容も含めてすべて残る。
 func TestTrashOverCapacityBypass(t *testing.T) {
 	testfs.RequireTrash(t)
 	t.Parallel()
@@ -265,8 +265,8 @@ func TestTrashOverCapacityBypass(t *testing.T) {
 	}
 }
 
-// TestProgressSink は、IFileOperation の進捗通知の処理（§12.2 の手順 4・5）を確かめる。
-// PreDeleteItem は、ごみ箱に入らない項目を中止する。PostDeleteItem は、フォルダの中身ごとに届いても、最初の通知のパスと最初の失敗を覚える。
+// TestProgressSink は、IFileOperation の進捗通知の処理（§12.2 の手順 4・5）を確認する。
+// PreDeleteItem は、ごみ箱に入らない項目を中止する。PostDeleteItem は、フォルダの内容ごとに届いても、最初の通知のパスと最初の失敗を記録する。
 func TestProgressSink(t *testing.T) {
 	t.Parallel()
 	var s progressSink
@@ -318,7 +318,7 @@ func TestTrashPreDeleteAbortHelper(t *testing.T) {
 	t.Logf("HELPER-RESULT: %v outcome=%v err=%v", kind, res.Outcome, res.Err)
 }
 
-// TestHresultKind は、ごみ箱へ入れる呼び出しの HRESULT の分類を確かめる（§12.2、§17）。
+// TestHresultKind は、ごみ箱へ入れる呼び出しの HRESULT の分類を確認する（§12.2、§17）。
 // 確認ダイアログで「いいえ」を選ぶと、PerformOperations は COPYENGINE_E_USER_CANCELLED（0x80270000）を返す（フェーズ21の VM で確認）。
 func TestHresultKind(t *testing.T) {
 	t.Parallel()
@@ -333,7 +333,7 @@ func TestHresultKind(t *testing.T) {
 	}
 }
 
-// TestHresultFailed は、HRESULT の成否を SUCCEEDED/FAILED（最上位ビット）で判定することを確かめる。
+// TestHresultFailed は、HRESULT の成否を SUCCEEDED/FAILED（最上位ビット）で判定することを確認する。
 // ごみ箱へ入れるのに成功しても、PostDeleteItem は S_OK ではなく COPYENGINE_S_DONT_PROCESS_CHILDREN（0x00270008）を渡す
 // （2026-09-24 の CI の V18 のログで確認）。S_OK 以外を失敗とすると、ごみ箱に入った項目を失敗と報告してしまう。
 func TestHresultFailed(t *testing.T) {

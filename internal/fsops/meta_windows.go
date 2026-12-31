@@ -64,7 +64,7 @@ func dirMetaSys(s string) (srcMeta, error) {
 }
 
 // setMetaIn は、フォルダ d の中の、fsops が作ったファイル（一時ファイル）・フォルダ name に、メタデータ m を設定する（§15）。
-// リンクを辿らずに開き、fileID が作ったときの want と一致することを確かめてから設定する。
+// リンクを辿らずに開き、fileID が作ったときの want と一致することを確認してから設定する。
 // 設定できなかったものがあっても残りは続け、エラーをまとめて返す（呼び出し側は KindMetadata の警告にする）。
 // 順序: 照合 → Zone.Identifier（書き込みが要る。書くと更新日時が変わる）→ 更新日時と属性（読み取り専用にするのは最後）。
 func setMetaIn(d *secDir, name string, want fileID, m srcMeta, isDir bool, hooks *testHooks) error {
@@ -141,7 +141,7 @@ func unkeptStreams(h windows.Handle) []string {
 	return names
 }
 
-// streamNames は unkeptStreams の本体。列挙できなかった理由も返す（テストで確かめるため）。
+// streamNames は unkeptStreams の本体。列挙できなかった理由も返す（テストで確認するため）。
 func streamNames(h windows.Handle) ([]string, error) {
 	// FILE_STREAM_INFO は LARGE_INTEGER を含むので、8 バイト境界にそろえる（そろえないと ERROR_NOACCESS）。
 	alloc := func(n int) []byte {

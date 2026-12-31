@@ -8,11 +8,11 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// フォルダの中身を処理してハンドルを閉じた後・フォルダ自体を削除する直前に、そのフォルダをリンク（Windows ではジャンクション）へ
-// 置き換える注入（beforeRemove フック）。削除は、確かめたフォルダだけに対して行い、置き換えたリンクを消さない（I4。総点検の穴 2）。
+// フォルダの内容を処理してハンドルを閉じた後・フォルダ自体を削除する直前に、そのフォルダをリンク（Windows ではジャンクション）へ
+// 置き換える注入（beforeRemove フック）。削除は、確認したフォルダだけに対して行い、置き換えたリンクを消さない（I4。総点検の指摘 2）。
 // リンクの先の目印ファイルも残る。
 
-// linkRemains は、victim が置き換えたリンクのまま残り、リンクの先の目印ファイルも残ることを確かめる。
+// linkRemains は、victim が置き換えたリンクのまま残り、リンクの先の目印ファイルも残ることを確認する。
 func linkRemains(t *testing.T, root, victim string) {
 	t.Helper()
 	if !testfs.Exists(t, victim) || !isLinkEntry(t, victim) {
@@ -35,8 +35,8 @@ func replaceOnRemove(t *testing.T, root string, victims ...string) *testHooks {
 	}}
 }
 
-// TestDeleteDirReplacedByLinkBeforeRemove は、完全削除（§13.2）で、中身を消した後・フォルダを削除する直前にフォルダをリンクへ
-// 置き換えても、そのリンクを消さず KindSourceChanged で報告することを確かめる（入れ子のフォルダとトップレベルのフォルダ）。
+// TestDeleteDirReplacedByLinkBeforeRemove は、完全削除（§13.2）で、内容を消した後・フォルダを削除する直前にフォルダをリンクへ
+// 置き換えても、そのリンクを消さず KindSourceChanged で報告することを確認する（入れ子のフォルダとトップレベルのフォルダ）。
 func TestDeleteDirReplacedByLinkBeforeRemove(t *testing.T) {
 	t.Parallel()
 	for _, top := range []bool{false, true} {
@@ -59,7 +59,7 @@ func TestDeleteDirReplacedByLinkBeforeRemove(t *testing.T) {
 }
 
 // TestRemoveRecordedDirReplacedByLinkBeforeRemove は、記録した項目だけの削除（§13.3）で、同じ置き換えをしても、
-// そのリンクを消さず KindSourceChanged で報告することを確かめる。
+// そのリンクを消さず KindSourceChanged で報告することを確認する。
 func TestRemoveRecordedDirReplacedByLinkBeforeRemove(t *testing.T) {
 	t.Parallel()
 	for _, top := range []bool{false, true} {
@@ -82,8 +82,8 @@ func TestRemoveRecordedDirReplacedByLinkBeforeRemove(t *testing.T) {
 	}
 }
 
-// TestMoveMergeDirReplacedByLinkBeforeRemove は、同一ボリュームのマージ移動（§11.1）で、中身を移動した後・空になった移動元の
-// フォルダを削除する直前に、そのフォルダをリンクへ置き換えても、そのリンクを消さず KindSourceChanged で報告することを確かめる。
+// TestMoveMergeDirReplacedByLinkBeforeRemove は、同一ボリュームのマージ移動（§11.1）で、内容を移動した後・空になった移動元の
+// フォルダを削除する直前に、そのフォルダをリンクへ置き換えても、そのリンクを消さず KindSourceChanged で報告することを確認する。
 func TestMoveMergeDirReplacedByLinkBeforeRemove(t *testing.T) {
 	t.Parallel()
 	for _, top := range []bool{false, true} {

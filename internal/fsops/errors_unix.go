@@ -9,7 +9,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// lockRetrySys は、使用中（KindLocked）の失敗を §17.1 のとおりやり直すか。Unix の EBUSY（マウントポイントなど）は一時的なものではないので、やり直さない。
+// lockRetrySys は、使用中（KindLocked）の失敗を §17.1 のとおり再試行するか。Unix の EBUSY（マウントポイントなど）は一時的なものではないので、再試行しない。
 const lockRetrySys = false
 
 // classifyErrno は err に含まれる errno を分類する（SPEC §17）。

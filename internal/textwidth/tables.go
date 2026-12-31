@@ -2,7 +2,7 @@
 
 package textwidth
 
-// UnicodeVersion は、表を作った Unicode のデータの版。
+// UnicodeVersion は、表を作った Unicode のデータのバージョン。
 const UnicodeVersion = "18.0.0"
 
 // propStarts[i] から propStarts[i+1]-1 までの符号位置の性質が props[i]（props.go）。

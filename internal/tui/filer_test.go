@@ -277,7 +277,7 @@ func golden(t *testing.T, name string, s *screen.Screen) {
 	}
 }
 
-// TestGoldenFilesLF は、ゴールデンファイルの改行が LF のままであることを確かめる。
+// TestGoldenFilesLF は、ゴールデンファイルの改行が LF のままであることを確認する。
 // Windows のチェックアウト（core.autocrlf）で CRLF に変わると、すべての比較が 1 行目で食い違う（.gitattributes で防ぐ）。
 func TestGoldenFilesLF(t *testing.T) {
 	t.Parallel()
@@ -303,7 +303,7 @@ func TestGoldenMain(t *testing.T) {
 	sc.mainState()
 	golden(t, "main-80x24", sc.draw(80, 24))
 	golden(t, "main-120x40", sc.draw(120, 40))
-	// 隠しファイルを出して、右のペインに移る（更新日時を隠す幅は TestColumns で確かめる）。
+	// 隠しファイルを出して、右のペインに移る（更新日時を隠す幅は TestColumns で確認する）。
 	sc.keys(char('.'))
 	sc.keys(key(keys.KeyTab))
 	golden(t, "main-hidden-right-80x24", sc.draw(80, 24))
@@ -361,7 +361,7 @@ func TestGoldenLoadingAndErrors(t *testing.T) {
 	}
 }
 
-// TestGoldenTooSmall は、80×24 より小さい端末では「端末が小さすぎます」だけを出すことを確かめる（filer §3）。
+// TestGoldenTooSmall は、80×24 より小さい端末では「端末が小さすぎます」だけを出すことを確認する（filer §3）。
 func TestGoldenTooSmall(t *testing.T) {
 	t.Parallel()
 	sc := newScene(t)
@@ -372,7 +372,7 @@ func TestGoldenTooSmall(t *testing.T) {
 	}
 }
 
-// TestKeyMap は、キーの割り当てと、貼り付けをコマンドとして解釈しないことを確かめる（filer §7、tui §5）。
+// TestKeyMap は、キーの割り当てと、貼り付けをコマンドとして解釈しないことを確認する（filer §7、tui §5）。
 func TestKeyMap(t *testing.T) {
 	t.Parallel()
 	sc := newScene(t)
@@ -403,7 +403,7 @@ func TestKeyMap(t *testing.T) {
 	}
 }
 
-// TestPastePath は、パスの入力欄への貼り付けは最初の行だけを入れることを確かめる。改行は LF・CRLF・CR のどれでも届く。
+// TestPastePath は、パスの入力欄への貼り付けは最初の行だけを入れることを確認する。改行は LF・CRLF・CR のどれでも届く。
 func TestPastePath(t *testing.T) {
 	t.Parallel()
 	sc := newScene(t)
@@ -418,7 +418,7 @@ func TestPastePath(t *testing.T) {
 	}
 }
 
-// TestColumns は、ペインの内側の幅による欄の割り当てを確かめる。狭ければ更新日時を隠して名前に回す（filer §5.1）。
+// TestColumns は、ペインの内側の幅による欄の割り当てを確認する。狭ければ更新日時を隠して名前に回す（filer §5.1）。
 func TestColumns(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct {
@@ -442,7 +442,7 @@ func TestColumns(t *testing.T) {
 	}
 }
 
-// TestRunFiler は、端末（偽物）の上でファイラーを動かし、本物の fsops で一覧を描いて、q で終わることを確かめる。
+// TestRunFiler は、端末（偽物）の上でファイラーを動かし、本物の fsops で一覧を描いて、q で終わることを確認する。
 func TestRunFiler(t *testing.T) {
 	t.Parallel()
 	dir, err := filepath.EvalSymlinks(t.TempDir())
@@ -471,7 +471,7 @@ func TestRunFiler(t *testing.T) {
 	}
 }
 
-// BenchmarkDraw100k は、10 万件のフォルダで、カーソルを 1 行動かして描き、差分を書く時間を測る（filer VU8、VU1 の「スクロールが遅れない」）。
+// BenchmarkDraw100k は、10 万件のフォルダで、カーソルを 1 行動かして描き、差分を書く時間を計測する（filer VU8、VU1 の「スクロールが遅れない」）。
 func BenchmarkDraw100k(b *testing.B) {
 	entries := make([]fsops.Entry, 100_000)
 	for i := range entries {
@@ -608,7 +608,7 @@ func TestGoldenColumns(t *testing.T) {
 	golden(t, "columns-tab-80x24", sc.draw(80, 24))
 }
 
-// TestColumnsKeys は、Yazi 風の表示の ← → と、v で戻したときに 2 ペインの画面が元どおりであることを確かめる。
+// TestColumnsKeys は、Yazi 風の表示の ← → と、v で戻したときに 2 ペインの画面が元どおりであることを確認する。
 func TestColumnsKeys(t *testing.T) {
 	t.Parallel()
 	sc := newColumnsScene(t)
@@ -642,7 +642,7 @@ func TestColumnsKeys(t *testing.T) {
 	}
 }
 
-// TestRedrawKey は、Ctrl+L で、次に描くときに画面全体を端末に書き直すことを確かめる（入力欄を開いていても）。
+// TestRedrawKey は、Ctrl+L で、次に描くときに画面全体を端末に書き直すことを確認する（入力欄を開いていても）。
 func TestRedrawKey(t *testing.T) {
 	t.Parallel()
 	sc := newScene(t)
@@ -674,7 +674,7 @@ func TestRedrawKey(t *testing.T) {
 	}
 }
 
-// TestColumnsHiddenCurrent は、隠しフォルダの中にいるとき、隠しファイルを表示しなくても、親フォルダの列にそのフォルダを反転して出すことを確かめる。
+// TestColumnsHiddenCurrent は、隠しフォルダの中にいるとき、隠しファイルを表示しなくても、親フォルダの列にそのフォルダを反転して出すことを確認する。
 func TestColumnsHiddenCurrent(t *testing.T) {
 	t.Parallel()
 	sc := newColumnsScene(t)
@@ -694,8 +694,8 @@ func TestColumnsHiddenCurrent(t *testing.T) {
 	t.Errorf("the hidden current folder is not in the parent column:\n%s", render(s))
 }
 
-// TestMessageClearedByAnyKey は、割り当てのないキー・v・Ctrl+L・貼り付けでも、メッセージ行を消すことを確かめる（filer §5.1「次のキー入力で消す」）。
-// TestPlanningKeys は、計画を作っている間のキーを確かめる。v は表示形式を切り替える。
+// TestMessageClearedByAnyKey は、割り当てのないキー・v・Ctrl+L・貼り付けでも、メッセージ行を消すことを確認する（filer §5.1「次のキー入力で消す」）。
+// TestPlanningKeys は、計画を作っている間のキーを確認する。v は表示形式を切り替える。
 // メッセージ行は、「計画を作成中」を出している間だけ消さない（filer §5.1）。
 func TestPlanningKeys(t *testing.T) {
 	t.Parallel()
@@ -747,7 +747,7 @@ func TestMessageClearedByAnyKey(t *testing.T) {
 	t.Parallel()
 	sc := newScene(t)
 	for _, ev := range []keys.Event{char('x'), char('v'), ctrl('l'), paste("q")} {
-		sc.keys(char('p')) // 覚えていないので、メッセージ行に「覚えた項目がありません」
+		sc.keys(char('p')) // 記憶していないので、メッセージ行に「記憶した項目がありません」
 		if text, _ := sc.a.Message(); text != msg.NothingYanked {
 			t.Fatalf("message %q", text)
 		}

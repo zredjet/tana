@@ -17,7 +17,7 @@ import (
 	"github.com/zredjet/tana/internal/tui"
 )
 
-// 確認用の画面（filer §12.1 の最後、フェーズ16）。tui.Loop の上で、次のことを手で確かめる。
+// 確認用の画面（filer §12.1 の最後、フェーズ16）。tui.Loop の上で、次のことを手で確認する。
 //   - VU1: キーの区別、Esc の遅延、大きさの変更への追従、日本語の名前、10 万行の一覧のスクロール、正常終了・panic・シグナルの後の復元
 //   - VU4: 名前の入力欄での IME（変換中の文字が入力欄の本物のカーソルの位置に出るか、確定、Backspace）
 //   - VT4: 大きさを変えるたびに、大きさの変更のイベントが届くか（250 ミリ秒ごとの見回りと比べる）
@@ -41,7 +41,7 @@ var sampleNames = []string{
 	"不正なバイト\xff\xfe.bin",
 	"한국어 가나다.txt",
 	"क्षि デーヴァナーガリー.txt",
-	"とても長い名前のファイルでペインの幅に収まらないものが切り詰められることを確かめるための名前です.txt",
+	"とても長い名前のファイルでペインの幅に収まらないものが切り詰められることを確認するための名前です.txt",
 	"漢字だけの名前",
 	"spaces   and\ttab.txt",
 }
@@ -108,7 +108,7 @@ type selfTest struct {
 
 var selfTestKinds = []string{"panic", "worker-panic", "signal"}
 
-// selfTestMsg は、selfTest の時間が来たことの知らせ。
+// selfTestMsg は、selfTest の時間が来たことの通知。
 type selfTestMsg struct{ kind string }
 
 // probeScreen は、確認用の画面の状態と描画（tui.Handler）。

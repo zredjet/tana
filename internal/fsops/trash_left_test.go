@@ -11,15 +11,15 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// ごみ箱へ移す操作が成功を返したのに、元の場所に項目が残っている場合（§12.1。総点検の穴 11）。
+// ごみ箱へ移す操作が成功を返したのに、元の場所に項目が残っている場合（§12.1。総点検の指摘 11）。
 // 本物のごみ箱では起こせないので、ごみ箱へ移す呼び出しをフック（trashCall）で差し替える。本物のごみ箱には触れない。
 
 // TestTrashReportedButLeft は、ごみ箱へ移す操作が成功を返しても元の場所に残っている項目を、OutcomeFailed（KindUnknown）にし、
-// その項目に手を付けず、ほかの項目は続けることを確かめる。元の場所から消えた項目（ごみ箱に入ったことにする）は Done になる。
+// その項目に手を付けず、ほかの項目は続けることを確認する。元の場所から消えた項目（ごみ箱に入ったことにする）は Done になる。
 func TestTrashReportedButLeft(t *testing.T) {
 	t.Parallel()
 	if !trashAvailableHere() {
-		// 計画時の事前確認で KindTrashUnavailable になり、ごみ箱へ移す呼び出しまで進まない（TestTrashUnavailable が確かめる）。
+		// 計画時の事前確認で KindTrashUnavailable になり、ごみ箱へ移す呼び出しまで進まない（TestTrashUnavailable が確認する）。
 		t.Skipf("the trash is not available on %s (cgo=%v)", runtime.GOOS, cgoEnabled)
 	}
 	root := testfs.TempDir(t)
@@ -73,7 +73,7 @@ func TestTrashReportedButLeft(t *testing.T) {
 	}
 }
 
-// TestTrashOutcomeFromState は、ごみ箱へ移す呼び出しの結果を、呼び出しが返した成否ではなく呼び出しの後の状態で決めることを確かめる（§12.1）。
+// TestTrashOutcomeFromState は、ごみ箱へ移す呼び出しの結果を、呼び出しが返した成否ではなく呼び出しの後の状態で決めることを確認する（§12.1）。
 // 呼び出しはフック（trashCall）で差し替え、本物のごみ箱には触れない。
 func TestTrashOutcomeFromState(t *testing.T) {
 	t.Parallel()

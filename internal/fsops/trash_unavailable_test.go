@@ -10,7 +10,7 @@ import (
 )
 
 // TestTrashSysUnavailable は、ごみ箱が使えないビルド（Linux、cgo なしの macOS）の trashSys が、何も削除せずに
-// KindTrashUnavailable を返すことを確かめる（§12.4、I5）。事前確認で止まるので Execute からは呼ばれないが、最後の防御として確かめる。
+// KindTrashUnavailable を返すことを確認する（§12.4、I5）。事前確認で止まるので Execute からは呼ばれないが、最後の防御として確認する。
 func TestTrashSysUnavailable(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

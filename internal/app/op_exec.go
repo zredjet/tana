@@ -47,7 +47,7 @@ func (f *flow) progress(a *App) ProgressView {
 		}
 	}
 	// Windows では、ごみ箱に入らないと Windows が判断すると、完全削除の確認ダイアログが出て Execute が止まる（fsops §12.2）。
-	// ダイアログは ctx では閉じられないので、進捗が変わらなければ、ほかのウィンドウを確かめるよう知らせる（U5 の例外）。
+	// ダイアログは ctx では閉じられないので、進捗が変わらなければ、ほかのウィンドウを確認するよう通知する（U5 の例外）。
 	v.TrashDialog = a.cfg.TrashMayAsk && op.req.Op == fsops.OpTrash && a.cfg.Now().Sub(x.changed) >= trashDialogWait
 	if sec := v.Elapsed.Seconds(); sec >= 1 && p.DoneBytes > 0 {
 		v.Speed = float64(p.DoneBytes) / sec
@@ -117,7 +117,7 @@ func (c *cancelAskComp) commands() commandTable {
 
 // ---- 結果（filer §8.5） ----
 
-// resultState は、直前の操作の結果（L でもう一度出す）。カーソル・展開・英語の詳細もここに置く（開き直しても保つ）。
+// resultState は、直前の操作の結果（L でもう一度出す）。カーソル・展開・英語の詳細もここに置く（再度開いても保つ）。
 type resultState struct {
 	op          fsops.OpKind
 	from, to    string
@@ -203,9 +203,9 @@ func needsResultScreen(res *fsops.Result) bool {
 }
 
 // afterOperation は、操作の後始末をする。完了した項目のマークを外し（それ以外は残す。filer §6）、
-// 影響するペインを読み直す。移動の後は、覚えた項目を忘れる（filer §7）。ごみ箱・完全削除の後は、消えた項目（とその中）を覚えた項目から除く。
+// 影響するペインを再読み込みする。移動の後は、記憶した項目を忘れる（filer §7）。ごみ箱・完全削除の後は、消えた項目（とその中）を記憶した項目から除く。
 func (a *App) afterOperation(req fsops.Request, res *fsops.Result) []Cmd {
-	var gone []string // 元の場所から消えた項目（ごみ箱に入ったか確かめられないものも、元の場所にはない）
+	var gone []string // 元の場所から消えた項目（ごみ箱に入ったか確認できないものも、元の場所にはない）
 	for _, it := range res.Items {
 		if it.Outcome == fsops.OutcomeTrashUnconfirmed {
 			gone = append(gone, it.Src)
@@ -238,7 +238,7 @@ func (a *App) afterOperation(req fsops.Request, res *fsops.Result) []Cmd {
 }
 
 // affected は、フォルダ dir の表示が操作 req で変わりうるかを返す（コピー先・移動先、項目のあったフォルダ、移動した項目の中）。
-// 画面を読み直すかの判断だけに使う（fsops に渡すパスは作らない）。
+// 画面を再読み込みするかの判断だけに使う（fsops に渡すパスは作らない）。
 func affected(dir string, req fsops.Request) bool {
 	dir = filepath.Clean(dir)
 	if req.DestDir != "" && dir == filepath.Clean(req.DestDir) {
@@ -381,7 +381,7 @@ func (r *resultState) reason(it fsops.ItemResult) string {
 	return strings.Join(parts, "。")
 }
 
-// setResultRows は、結果の一覧を描いた行数を覚える（ページ単位の移動に使う）。
+// setResultRows は、結果の一覧を描いた行数を記録する（ページ単位の移動に使う）。
 func (a *App) setResultRows(n int) {
 	if a.last != nil {
 		a.last.rows = n

@@ -52,7 +52,7 @@ func (f *Filer) needs() app.Needs {
 
 // RunFiler は、App a の画面をイベントループ l で動かす。cmds は app.New が返した最初の処理。
 func RunFiler(l *Loop, a *app.App, cmds []app.Cmd) error {
-	a.SetWake(l.Wake) // 実行中の進捗は、最新の値を置いて Wake で知らせる（filer §10）
+	a.SetWake(l.Wake) // 実行中の進捗は、最新の値を置いて Wake で通知する（filer §10）
 	f := &Filer{app: a}
 	f.run(l, cmds)
 	return l.Run(f)
@@ -86,8 +86,8 @@ func (f *Filer) Handle(l *Loop, ev Event) bool {
 	return !f.app.Quit()
 }
 
-// key は、キー入力を処理する。キーは keymap の表で、フォーカスの道筋に沿って操作に解決する（filer §4）。
-// v は表示形式を切り替え（Filer が持つ）、Ctrl+L は画面全体を描き直す。ほかは app の操作に変える。
+// key は、キー入力を処理する。キーは keymap の表で、フォーカスの経路に沿って操作に解決する（filer §4）。
+// v は表示形式を切り替え（Filer が持つ）、Ctrl+L は画面全体を再描画する。ほかは app の操作に変える。
 // どのキー入力でも、メッセージ行を消す（操作にならないキーでも。「計画を作成中」の間は除く。filer §5.1）。
 func (f *Filer) key(ev keys.Event) []app.Cmd {
 	f.app.KeyPressed()
@@ -141,7 +141,7 @@ func (f *Filer) Draw(s *screen.Screen) {
 		return
 	}
 	a := f.app
-	// 作業場の配置: 下端にキーの案内・メッセージ行・状態行を寄せ、残りにペイン（表示形式ごと）を置く（G13）。
+	// ワークスペースの配置: 下端にキーの案内・メッセージ行・状態行を寄せ、残りにペイン（表示形式ごと）を置く（G13）。
 	d := dock{rest: screen.Region{W: cols, H: rows}}
 	guide, message, status := d.bottom(1), d.bottom(1), d.bottom(1)
 	if f.view == viewColumns {
@@ -152,7 +152,7 @@ func (f *Filer) Draw(s *screen.Screen) {
 		}
 	}
 	f.drawStatus(s, status)
-	if n := a.Yanked(); n > 0 { // 覚えている項目の数（y。filer §7）は、状態行の右に出す
+	if n := a.Yanked(); n > 0 { // 記憶している項目の数（y。filer §7）は、状態行の右に出す
 		text := " " + msg.YankedIndicator(n) + " "
 		w := textwidth.Width(text)
 		s.Put(screen.Region{X: status.X + status.W - w - 1, Y: status.Y, W: w, H: 1}, 0, 0, text, f.th().indicator)
@@ -484,7 +484,7 @@ func (f *Filer) shown(it listing.Item, keep string) bool {
 }
 
 // drawParentColumn は、親フォルダの一覧を描き、今のフォルダの行を反転する。今のフォルダが見えるように送る。
-// 今のフォルダは、隠しフォルダでも表示する（どこにいるかを示すため）。描くたびに一覧を写さない（大きなフォルダでも描画を重くしない）。
+// 今のフォルダは、隠しフォルダでも表示する（どこにいるかを示すため）。描くたびに一覧をコピーしない（大きなフォルダでも描画を重くしない）。
 func (f *Filer) drawParentColumn(s *screen.Screen, r screen.Region, p *app.Pane) {
 	items, current, err, ok := p.Parent()
 	if !ok {
@@ -546,7 +546,7 @@ func (f *Filer) drawPreview(s *screen.Screen, r screen.Region, pv app.Preview) {
 	dim := f.th().dim
 	switch pv.Kind {
 	case app.PreviewDir:
-		for _, it := range pv.Items { // 見える行の分だけ描く（一覧を写さない）
+		for _, it := range pv.Items { // 見える行だけ描く（一覧をコピーしない）
 			if row >= in.H {
 				break
 			}

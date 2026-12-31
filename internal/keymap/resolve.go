@@ -15,13 +15,13 @@ type Result struct {
 	Pending bool       // 並びの途中（v0.1 の表では起きない）
 }
 
-// Resolver は、キー入力を、フォーカスの道筋に沿って操作に解決する（filer §4）。
+// Resolver は、キー入力を、フォーカスの経路に沿って操作に解決する（filer §4）。
 // 並びの途中の状態は Resolver が持つ（keys のエスケープシーケンスの途中と同じく、tui の側の状態）。
-// v0.1 の表はどれも 1 つのキーなので、まだ途中の状態を持たない。並びを使うときに、ここに足す（道筋が変わったら途中の状態を捨てる）。
+// v0.1 の表はどれも 1 つのキーなので、まだ途中の状態を持たない。並びを使うときに、ここに追加する（経路が変わったら途中の状態を捨てる）。
 type Resolver struct{}
 
-// Lookup は、フォーカスの道筋 path（app.FocusPath。内側から外側）で、キー入力 ev を解決する。
-// 共通の表（Ctrl+L）を引き、次に道筋の内側の役割から、割り当て・どのキーでも・文字の入力の順に引く。
+// Lookup は、フォーカスの経路 path（app.FocusPath。内側から外側）で、キー入力 ev を解決する。
+// 共通の表（Ctrl+L）を引き、次に経路の内側の役割から、割り当て・どのキーでも・文字の入力の順に引く。
 // 解決した役割を Action.Role に入れる（app はその役割の部品に届ける）。
 func (*Resolver) Lookup(path []app.Role, ev keys.Event) Result {
 	if b, ok := Global.find(ev); ok {
@@ -81,7 +81,7 @@ func (k *Keymap) text(ev keys.Event) (string, bool) {
 	return "", false
 }
 
-// action は、ID の操作に役割 role を付けたもの。表に書いた ID は、テストで Commands にあることを確かめる。
+// action は、ID の操作に役割 role を付けたもの。表に書いた ID は、テストで Commands にあることを確認する。
 func action(id string, role app.Role) app.Action {
 	c, _ := CommandByID(id)
 	act := c.Action

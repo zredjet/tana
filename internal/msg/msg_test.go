@@ -18,7 +18,7 @@ func allKinds() []fsops.Kind {
 	return ks
 }
 
-// TestKindTextComplete は、すべての Kind に文言があることを確かめる（filer §8.8）。
+// TestKindTextComplete は、すべての Kind に文言があることを確認する（filer §8.8）。
 func TestKindTextComplete(t *testing.T) {
 	t.Parallel()
 	ks := allKinds()
@@ -38,7 +38,7 @@ func TestKindTextComplete(t *testing.T) {
 	}
 }
 
-// TestError は、エラーの文言と、コピー先・移動先の印（filer §8.8）を確かめる。
+// TestError は、エラーの文言と、コピー先・移動先のマーク（filer §8.8）を確認する。
 func TestError(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -57,9 +57,9 @@ func TestError(t *testing.T) {
 	}
 }
 
-// TestBrowseTextsWidth は、画面の文言に幅が曖昧な文字（conhost で 2 桁になる）を使っていないことを確かめる（filer §9.1）。
+// TestBrowseTextsWidth は、画面の文言に幅が曖昧な文字（conhost で 2 桁になる）を使っていないことを確認する（filer §9.1）。
 func TestBrowseTextsWidth(t *testing.T) {
-	// キーの案内とヘルプは、キーの名前と、ここのラベルから keymap が作る（keymap のテストでも確かめる）。
+	// キーの案内とヘルプは、キーの名前と、ここのラベルから keymap が作る（keymap のテストでも確認する）。
 	texts := []string{Loading("Esc"), LoadCanceled, CannotOpenName, ExecConfirm, PathInputTitle("Enter", "Esc"), TooSmall, HelpTitle,
 		CannotOpenDir(""), ShowingAncestor(""), Opened(""), OpenFailed(""), Items(1, 2, 3),
 		TypeParent, TypeDir, TypeJunction, TypeSymlink, TypeSpecial, UnitBytes, LinkArrow, YankedIndicator(3),
@@ -91,7 +91,7 @@ func TestBrowseTextsWidth(t *testing.T) {
 	}
 }
 
-// TestLabelsWidth は、サイズの欄の種類がどれも 5 桁（ASCII の 5 文字）であることを確かめる（欄の幅は tui が 5 桁で取る）。
+// TestLabelsWidth は、サイズの欄の種類がどれも 5 桁（ASCII の 5 文字）であることを確認する（欄の幅は tui が 5 桁で取る）。
 func TestLabelsWidth(t *testing.T) {
 	for _, l := range []string{LabelDir, LabelJunction, LabelSymlink, LabelSpecial, LabelError} {
 		if len(l) != 5 || strings.ContainsFunc(l, func(r rune) bool { return r < 0x20 || r > 0x7e }) {
@@ -100,7 +100,7 @@ func TestLabelsWidth(t *testing.T) {
 	}
 }
 
-// TestOpTextsComplete は、すべての操作・段階・結果・状態・決定・方式・種類に文言があることを確かめる（filer §8.8）。
+// TestOpTextsComplete は、すべての操作・段階・結果・状態・決定・方式・種類に文言があることを確認する（filer §8.8）。
 // 値の並びは、String() が "型(n)" の形を返すところで終わる。
 func TestOpTextsComplete(t *testing.T) {
 	check := func(name string, first, last int, str func(int) string, text func(int) string) {
@@ -143,7 +143,7 @@ func TestOpTextsComplete(t *testing.T) {
 	}
 }
 
-// TestResultError は、結果に固有の言い方と、衝突の決定によるスキップを確かめる（filer §8.5・§8.8）。
+// TestResultError は、結果に固有の言い方と、衝突の決定によるスキップを確認する（filer §8.5・§8.8）。
 func TestResultError(t *testing.T) {
 	for _, tt := range []struct {
 		o    fsops.Outcome
@@ -166,7 +166,7 @@ func TestResultError(t *testing.T) {
 	}
 }
 
-// TestOpWording は、操作ごとの言い方（ごみ箱・完全削除は「〜へコピーします」の形にしない）を確かめる。
+// TestOpWording は、操作ごとの言い方（ごみ箱・完全削除は「〜へコピーします」の形にしない）を確認する。
 func TestOpWording(t *testing.T) {
 	for _, tt := range []struct{ got, want string }{
 		{Done(fsops.OpCopy, 3, 0, false), "3 項目をコピーしました"},
@@ -183,7 +183,7 @@ func TestOpWording(t *testing.T) {
 	}
 }
 
-// TestNameError は、名前の変更・フォルダの作成のエラーに「コピー先・移動先で: 」を付けないことを確かめる（fsops.Mkdir のエラーは OnDest）。
+// TestNameError は、名前の変更・フォルダの作成のエラーに「コピー先・移動先で: 」を付けないことを確認する（fsops.Mkdir のエラーは OnDest）。
 func TestNameError(t *testing.T) {
 	if got := NameError(&fsops.OpError{Op: "mkdir", Kind: fsops.KindExist, OnDest: true}); got != Kind(fsops.KindExist) {
 		t.Errorf("NameError = %q", got)
@@ -193,7 +193,7 @@ func TestNameError(t *testing.T) {
 	}
 }
 
-// TestLeftovers は、応答がないまま終わるときに残りうるものの案内が、操作に合っていることを確かめる（filer §8.4、fsops の doc.go）。
+// TestLeftovers は、応答がないまま終わるときに残りうるものの案内が、操作に合っていることを確認する（filer §8.4、fsops の doc.go）。
 func TestLeftovers(t *testing.T) {
 	has := func(op fsops.OpKind, sub string) bool {
 		for _, l := range Leftovers(op) {

@@ -10,7 +10,7 @@ import (
 
 func TestIgnoringEINTR(t *testing.T) {
 	t.Parallel()
-	// EINTR の間はやり直し、それ以外のエラー・成功はそのまま返す。
+	// EINTR の間は再試行し、それ以外のエラー・成功はそのまま返す。
 	for _, tc := range []struct {
 		name string
 		errs []error

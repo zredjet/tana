@@ -13,11 +13,11 @@ func trashPrecheck(ctx context.Context, src string, info EntryInfo) *OpError {
 	return precheckResult(ctx, src, ok, err)
 }
 
-// errTrashSettingsUnknown は、ごみ箱の設定（Windows の最大サイズなど）を読めず、使えるかを確かめられなかったことを表す（§12.2）。
+// errTrashSettingsUnknown は、ごみ箱の設定（Windows の最大サイズなど）を読めず、使えるかを確認できなかったことを表す（§12.2）。
 var errTrashSettingsUnknown = errors.New("fsops: the trash settings could not be determined")
 
-// precheckResult は、事前確認の結果（使えるか ok、確かめる途中のエラー err）を分類する（§12.1）。
-// KindTrashUnavailable は使えないと確かめた場合だけにし、確かめられなかった場合はそのエラーの Kind にする
+// precheckResult は、事前確認の結果（使えるか ok、確認する途中のエラー err）を分類する（§12.1）。
+// KindTrashUnavailable は使えないと確認した場合だけにし、確認できなかった場合はそのエラーの Kind にする
 // （ごみ箱には入れない（I5）が、UI に完全削除を勧めさせないため）。
 func precheckResult(ctx context.Context, src string, ok bool, err error) *OpError {
 	switch {
@@ -45,7 +45,7 @@ func (ex *executor) trashItem(it Item) ItemResult {
 		return res
 	}
 	if ex.opt.hooks.trashPrecheck() {
-		// 計画の後に大きくなった項目などを見逃さないよう、今の大きさで確かめる。
+		// 計画の後に大きくなった項目などを見逃さないよう、今の大きさで確認する。
 		if oe := trashPrecheck(ex.ctx, it.Src, e.info); oe != nil {
 			res.Outcome, res.Err = OutcomeFailed, oe
 			if oe.Kind == KindCanceled {
@@ -99,5 +99,5 @@ func trashOutcome(src string, e dirEntry, trashed string, err error) (Outcome, *
 			return OutcomeDone, nil // 2. ごみ箱の中にある（呼び出しが失敗を返していても）
 		}
 	}
-	return OutcomeTrashUnconfirmed, callErr() // 3. ごみ箱に入ったことを確かめられない（完全に削除された可能性がある。V18）
+	return OutcomeTrashUnconfirmed, callErr() // 3. ごみ箱に入ったことを確認できない（完全に削除された可能性がある。V18）
 }

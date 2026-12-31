@@ -77,7 +77,7 @@ func Rename(path, newName string) error {
 	return renameWith(newLockRetrier(context.Background(), nil), path, newName)
 }
 
-// renameWith は Rename の本体。使用中の一時的な失敗は lr でやり直す（§17.1）。
+// renameWith は Rename の本体。使用中の一時的な失敗は lr で再試行する（§17.1）。
 func renameWith(lr *lockRetrier, path, newName string) error {
 	p, err := checkPath(path)
 	if err != nil {
@@ -106,7 +106,7 @@ func renameWith(lr *lockRetrier, path, newName string) error {
 		return &OpError{Op: "rename", Path: p, Dest: dest, Kind: classify(err, classifyOpts{readOnly: readOnlySys(s)}),
 			Err: withUserPaths(err, p, dest)}
 	}
-	// 名前の変更は、使用中の間はやり直す（§17.1）。
+	// 名前の変更は、使用中の間は再試行する（§17.1）。
 	retry := func(to string, rename func() error) error {
 		return lr.retry(to, false, func() error {
 			if err := lr.hooks.lockFaultErr("rename", to); err != nil {
@@ -126,7 +126,7 @@ func renameWith(lr *lockRetrier, path, newName string) error {
 		return nil
 	}
 	// 成功を返しても名前が変わらないボリュームがある（Windows の exFAT・FAT32。V1）ので、
-	// 親フォルダの列挙で新しい名前がバイト単位で現れたことを確かめ、現れなければ途中名を経由して 2 回で変える（§11.3）。
+	// 親フォルダの列挙で新しい名前がバイト単位で現れたことを確認し、現れなければ途中名を経由して 2 回で変える（§11.3）。
 	if ok, err := dirHasName(dir, newName); err != nil || ok {
 		return nil // 列挙に失敗した場合は、名前の変更自体は成功しているので成功とする
 	}

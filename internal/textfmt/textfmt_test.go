@@ -132,7 +132,7 @@ func TestTruncPath(t *testing.T) {
 	}
 }
 
-// TestEscape は、状態行の表記を確かめる（filer §9.3）。表示で置き換える文字を、符号位置やバイトの形にする。
+// TestEscape は、状態行の表記を確認する（filer §9.3）。表示で置き換える文字を、符号位置やバイトの形にする。
 func TestEscape(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct {
@@ -163,7 +163,7 @@ func TestEscape(t *testing.T) {
 	}
 }
 
-// FuzzTruncName は、切り詰めた名前が幅に収まり、~ の前が元の名前の書記素クラスタの境界までの部分であることを確かめる。
+// FuzzTruncName は、切り詰めた名前が幅に収まり、~ の前が元の名前の書記素クラスタの境界までの部分であることを確認する。
 func FuzzTruncName(f *testing.F) {
 	for _, s := range []string{"見積書_2026年度版.xlsx", "か\u3099き\u3099.txt", "👨\u200d👩\u200d👧.png", "a\x1bb.exe", "\u0600x.y", ".dot", "a.b.c"} {
 		f.Add(s, 7)

@@ -11,7 +11,7 @@ import (
 )
 
 // TestStreamNamesWindows は、FileStreamInfo による代替データストリームの列挙（§15）が、Zone.Identifier 以外の名前付きのストリームを
-// 返すことを、ファイルとフォルダ、開き方（読み取り・属性だけ）ごとに確かめる。列挙のエラーも記録する。
+// 返すことを、ファイルとフォルダ、開き方（読み取り・属性だけ）ごとに確認する。列挙のエラーも記録する。
 func TestStreamNamesWindows(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

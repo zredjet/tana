@@ -29,7 +29,7 @@ func Lstat(path string) (Entry, error) {
 	return publicEntry(p, e), nil
 }
 
-// ReadDir は、フォルダ dir の中身をリンクを辿らずに列挙し、名前のバイト順で返す（§13.1 と同じ方法。§14.3）。
+// ReadDir は、フォルダ dir の内容をリンクを辿らずに列挙し、名前のバイト順で返す（§13.1 と同じ方法。§14.3）。
 // dir 自体がリンク・ジャンクションなら、そのリンク先を列挙する（利用者がリンクのフォルダに入った場合）。
 // dir がフォルダでない（リンク先がファイルの場合を含む）ときは KindNotFound。AppleDouble の付属（§8.5）は含めない。
 // エラーは §17 で分類した *OpError（Op は "readdir"）。

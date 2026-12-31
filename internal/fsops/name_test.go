@@ -11,7 +11,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// TestValidateName は、Rename の新しい名前の検査（§11.3）を確かめる。
+// TestValidateName は、Rename の新しい名前の検査（§11.3）を確認する。
 func TestValidateName(t *testing.T) {
 	t.Parallel()
 	common := []string{"", ".", "..", "a/b", "/", "a\x00b"}
@@ -49,7 +49,7 @@ func TestValidateName(t *testing.T) {
 	}
 }
 
-// TestRename は Rename（§11.3）を確かめる。
+// TestRename は Rename（§11.3）を確認する。
 func TestRename(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -129,13 +129,13 @@ func TestRename(t *testing.T) {
 	}
 }
 
-// TestRenameCaseOnly は、大文字小文字だけ・正規化だけ違う名前への Rename（ファイル・フォルダ）で、名前がバイト単位で変わることを確かめる（§18.4「I6」、V1、V2）。
+// TestRenameCaseOnly は、大文字小文字だけ・正規化だけ違う名前への Rename（ファイル・フォルダ）で、名前がバイト単位で変わることを確認する（§18.4「I6」、V1、V2）。
 func TestRenameCaseOnly(t *testing.T) {
 	t.Parallel()
 	testRenameCaseOnly(t, testfs.TempDir(t))
 }
 
-// TestRenameCaseOnlyOtherVolumes は、exFAT・FAT32 でも名前が実際に変わることを確かめる（Windows では MoveFileExW が名前を変えずに成功を返す。V1、§11.3）。
+// TestRenameCaseOnlyOtherVolumes は、exFAT・FAT32 でも名前が実際に変わることを確認する（Windows では MoveFileExW が名前を変えずに成功を返す。V1、§11.3）。
 func TestRenameCaseOnlyOtherVolumes(t *testing.T) {
 	t.Parallel()
 	for _, env := range []string{testfs.ExFATEnv, testfs.FAT32Env} {
@@ -172,7 +172,7 @@ func testRenameCaseOnly(t *testing.T, root string) {
 	}
 }
 
-// TestRenameReadOnly は、読み取り専用の項目の名前の変更の扱いを確かめる。macOS のロック（UF_IMMUTABLE）は KindReadOnly になる（§17）。
+// TestRenameReadOnly は、読み取り専用の項目の名前の変更の扱いを確認する。macOS のロック（UF_IMMUTABLE）は KindReadOnly になる（§17）。
 func TestRenameReadOnly(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

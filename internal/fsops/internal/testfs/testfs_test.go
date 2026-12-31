@@ -153,13 +153,13 @@ func TestReadOnly(t *testing.T) {
 	if fi.Mode().Perm()&0o222 != 0 {
 		t.Errorf("mode of a read-only file = %v, want no write bits", fi.Mode())
 	}
-	// Windows のフォルダの読み取り専用属性は中身の作成を妨げない（SPEC §13.2）ので、Unix だけ確かめる。
+	// Windows のフォルダの読み取り専用属性は内容の作成を妨げない（SPEC §13.2）ので、Unix だけ確認する。
 	if runtime.GOOS != "windows" {
 		if err := os.WriteFile(filepath.Join(root, "rodir", "new.txt"), nil, 0o644); err == nil {
 			t.Error("creating a file in a read-only directory succeeded")
 		}
 	}
-	// 後片付け（t.Cleanup で書き込み可能に戻し、TempDir を削除できること）は、このテストの終了時に確かめられる。
+	// 後片付け（t.Cleanup で書き込み可能に戻し、TempDir を削除できること）は、このテストの終了時に確認できる。
 }
 
 func TestLock(t *testing.T) {
@@ -192,7 +192,7 @@ func TestLongPath(t *testing.T) {
 	}
 }
 
-// TestNames は、日本語・絵文字・NFC・NFD・大文字小文字の名前を作り、名前がバイト単位でそのまま残ることを確かめる（I6 の確認用）。
+// TestNames は、日本語・絵文字・NFC・NFD・大文字小文字の名前を作り、名前がバイト単位でそのまま残ることを確認する（I6 の確認用）。
 func TestNames(t *testing.T) {
 	t.Parallel()
 	root := TempDir(t)
@@ -223,7 +223,7 @@ func TestNames(t *testing.T) {
 }
 
 // TestWin32UnsafeNames は、末尾が . や空白の名前と予約名のエントリを作り、
-// 同名の別ファイル（foo）と取り違えずに読み書きできることを確かめる。
+// 同名の別ファイル（foo）と取り違えずに読み書きできることを確認する。
 func TestWin32UnsafeNames(t *testing.T) {
 	t.Parallel()
 	root := TempDir(t)

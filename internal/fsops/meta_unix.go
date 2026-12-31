@@ -26,7 +26,7 @@ func dirMetaSys(s string) (srcMeta, error) {
 }
 
 // setMetaIn は、フォルダ d の中の、fsops が作ったファイル（一時ファイル）・フォルダ name に、メタデータ m を設定する（§15）。
-// リンクを辿らずに d からの相対で開き、fileID が作ったときの want と一致することを確かめてから設定する。
+// リンクを辿らずに d からの相対で開き、fileID が作ったときの want と一致することを確認してから設定する。
 // 設定できなかったものがあっても残りは続け、エラーをまとめて返す（呼び出し側は KindMetadata の警告にする）。
 // 順序: 安全上のメタデータ（書き込み権限が要る）→ 更新日時 → パーミッション（読み取り専用にするのは最後）。
 func setMetaIn(d *secDir, name string, want fileID, m srcMeta, isDir bool, _ *testHooks) error {
@@ -44,7 +44,7 @@ func setMetaIn(d *secDir, name string, want fileID, m srcMeta, isDir bool, _ *te
 	if err := ignoringEINTR(func() error { return unix.Fstat(fd, &st) }); err != nil {
 		return &os.PathError{Op: "fstat", Path: s, Err: err}
 	}
-	// ファイルは大きさも照合する（fileID だけでは、削除と作り直しで番号が再利用される ext4 で取り違えるため。§7.3、V16）。
+	// ファイルは大きさも照合する（fileID だけでは、削除と再作成で番号が再利用される ext4 で取り違えるため。§7.3、V16）。
 	if idStatFromStat(&st).id != want || !isDir && st.Size != m.size {
 		return &OpError{Op: "metadata", Path: s, Kind: KindSourceChanged}
 	}
@@ -69,7 +69,7 @@ func setMetaIn(d *secDir, name string, want fileID, m srcMeta, isDir bool, _ *te
 
 // xattrNames は、list（listxattr の呼び出し）で拡張属性の名前を列挙する。列挙できなければ nil。
 func xattrNames(list func(dest []byte) (int, error)) []string {
-	for range 4 { // 列挙の間に増えた場合は読み直す
+	for range 4 { // 列挙の間に増えた場合は再読み込みする
 		n, err := list(nil)
 		if err != nil || n <= 0 {
 			return nil

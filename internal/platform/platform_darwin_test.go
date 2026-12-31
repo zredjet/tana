@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// TestIsExecutableDarwin は、.app・.command・.tool と、実行属性の付いたファイルを実行ファイルとすることを確かめる（filer §7）。
+// TestIsExecutableDarwin は、.app・.command・.tool と、実行属性の付いたファイルを実行ファイルとすることを確認する（filer §7）。
 func TestIsExecutableDarwin(t *testing.T) {
 	t.Parallel()
 	dir, err := filepath.EvalSymlinks(t.TempDir())

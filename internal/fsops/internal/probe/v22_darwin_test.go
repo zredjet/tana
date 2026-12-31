@@ -10,7 +10,7 @@ import (
 )
 
 // TestV22 は、macOS の exFAT・FAT32 で、拡張属性を保存する AppleDouble ファイル（`._名前`）が、名前の変更・削除でどう扱われるかを記録する
-// （V22。総点検の穴 12 の確認中に見つかった問題。SPEC §8.5、§15 の前提）。
+// （V22。総点検の指摘 12 の確認中に見つかった問題。SPEC §8.5、§15 の前提）。
 // 拡張属性には §15 で保持する com.apple.quarantine を使う。
 func TestV22(t *testing.T) {
 	const attr = "com.apple.quarantine"

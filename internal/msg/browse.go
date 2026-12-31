@@ -67,17 +67,17 @@ const (
 	LabelError    = "<ERR>" // 列挙はできたが調べられなかった項目
 )
 
-// YankedIndicator は、覚えている項目の数（状態行の右に出す）。
-func YankedIndicator(n int) string { return "覚えた項目 " + strconv.Itoa(n) }
+// YankedIndicator は、記憶している項目の数（状態行の右に出す）。
+func YankedIndicator(n int) string { return "記憶した項目 " + strconv.Itoa(n) }
 
-// PaneIndicator は、Yazi 風の表示で、どちらのペインを表示しているかの印（[1/2]。filer §5.3）。
+// PaneIndicator は、Yazi 風の表示で、どちらのペインを表示しているかのマーク（[1/2]。filer §5.3）。
 func PaneIndicator(i, n int) string { return "[" + strconv.Itoa(i) + "/" + strconv.Itoa(n) + "]" }
 
 // プレビューの文言（filer §6）。
 const (
 	PreviewEmpty    = "（空のフォルダ）"
 	PreviewBinary   = "テキストではないファイルです"
-	PreviewNotLocal = "中身が手元にないファイルです（読むと取得が始まるので、プレビューしません）"
+	PreviewNotLocal = "内容がローカルにないファイルです（読むと取得が始まるので、プレビューしません）"
 )
 
 // 起動（cmd/tana）の文言。

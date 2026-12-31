@@ -39,7 +39,7 @@ var reservedNames = []string{"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$",
 // CanOpen は、ShellExecute に渡してよいパスかを返す（filer §7）。
 // Win32 の正規化で別のものを指しうるパス（末尾が . や空白の要素、予約名）と、260 文字（UTF-16）以上のパスを開かない。
 // VU10 で、foo.cmd. を渡すと \\?\ を付けても隣の foo.cmd が動き、長いパスは失敗した（filer §12.7）。
-// 予約名は Windows 11 では正しいファイルが開いたが、Windows 10 では確かめていないので開かない。
+// 予約名は Windows 11 では正しいファイルが開いたが、Windows 10 では確認していないので開かない。
 func CanOpen(path string) bool {
 	if len(utf16.Encode([]rune(path))) >= windows.MAX_PATH {
 		return false

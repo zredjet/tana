@@ -8,7 +8,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// TestDestInsideShortName は、8.3 形式の短縮名で指したコピー元の内側を内側と判定することを確かめる（§8.3）。
+// TestDestInsideShortName は、8.3 形式の短縮名で指したコピー元の内側を内側と判定することを確認する（§8.3）。
 func TestDestInsideShortName(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

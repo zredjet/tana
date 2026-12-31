@@ -1,10 +1,10 @@
 package fsops
 
-// spaceInfo は、§6.4 の空き容量と大きさの上限の警告を、Warnings を呼んだ時点の衝突の決定で計算し直すための、計画時の記録。
+// spaceInfo は、§6.4 の空き容量と大きさの上限の警告を、Warnings を呼んだ時点の衝突の決定で再計算するための、計画時の記録。
 type spaceInfo struct {
 	dest     string
 	measured bool   // 空き容量を測れた
-	free     uint64 // 計画時に測った空き容量
+	free     uint64 // 計画時に計測した空き容量
 	base     int64  // 衝突に関わらず書くバイト数
 	// owned は、衝突ごとの、その衝突の決定で書くかが決まるバイト数（ファイルの衝突ではコピー元の大きさ、
 	// 衝突のあるフォルダでは、中の、自分の衝突を持たないファイルの大きさの合計）。
@@ -27,7 +27,7 @@ func (s *spaceInfo) add(owner ConflictID, n int64) {
 	s.owned[owner] += n
 }
 
-// renamed は、衝突 id か、その祖先の衝突が自動リネーム（中身をすべて別名で書く）かを返す。p.mu を持って呼ぶ。
+// renamed は、衝突 id か、その祖先の衝突が自動リネーム（内容をすべて別名で書く）かを返す。p.mu を持って呼ぶ。
 func (p *Plan) renamed(id ConflictID) bool {
 	for ; id != 0; id = p.conflicts[id-1].Parent {
 		if p.conflicts[id-1].Decision == DecisionAutoRename {

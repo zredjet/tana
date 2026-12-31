@@ -19,7 +19,7 @@ import (
 	"github.com/zredjet/tana/internal/term"
 )
 
-// fakeConsole は、書かれたものを覚え、カーソル位置の問い合わせに respond の結果を入力として返す。
+// fakeConsole は、書かれたものを記録し、カーソル位置の問い合わせに respond の結果を入力として返す。
 // onWrite があれば、書かれるたびに（書いた goroutine で）呼ぶ。画面に応じた入力を、時間に頼らずに届けるのに使う。
 type fakeConsole struct {
 	buf     bytes.Buffer
@@ -61,14 +61,14 @@ func (f *fakeConsole) send(b []byte) { f.in <- term.Input{Time: time.Now(), Byte
 
 func (f *fakeConsole) box() *inbox { return &inbox{ctx: context.Background(), in: f.in} }
 
-// measuredText は、measureCases が測る行に書いた文字列を取り出す。
+// measuredText は、measureCases が計測する行に書いた文字列を取り出す。
 func measuredText(w string) string {
 	prefix := "\x1b[" + strconv.Itoa(measureRow) + ";1H\x1b[2K"
 	return w[strings.LastIndex(w, prefix)+len(prefix):]
 }
 
-// TestWidthCasesAreSafe は、測る文字列に端末に出してはいけない文字（tui §4）が入っていないこと、
-// ID が重ならないこと、ずれの画面の ID が存在することを確かめる。
+// TestWidthCasesAreSafe は、計測する文字列に端末に出してはいけない文字（tui §4）が入っていないこと、
+// ID が重ならないこと、ずれの画面の ID が存在することを確認する。
 func TestWidthCasesAreSafe(t *testing.T) {
 	t.Parallel()
 	seen := map[string]bool{}
@@ -134,7 +134,7 @@ func TestMeasureCases(t *testing.T) {
 	}
 }
 
-// TestMeasureCasesNoResponse は、報告が届かない端末で、3 回続けて届かなければ止めることを確かめる。
+// TestMeasureCasesNoResponse は、報告が届かない端末で、3 回続けて届かなければ止めることを確認する。
 func TestMeasureCasesNoResponse(t *testing.T) {
 	t.Parallel()
 	f := newFake(func(string) (string, bool) { return "", false })
@@ -152,7 +152,7 @@ func TestMeasureCasesNoResponse(t *testing.T) {
 	}
 }
 
-// TestCPRReader は、報告が読み取りの途中で分かれて届く場合と、Windows のレコードで届く場合を確かめる。
+// TestCPRReader は、報告が読み取りの途中で分かれて届く場合と、Windows のレコードで届く場合を確認する。
 func TestCPRReader(t *testing.T) {
 	t.Parallel()
 	ch := make(chan term.Input, 10)
@@ -182,7 +182,7 @@ func TestCPRReader(t *testing.T) {
 
 var testTiming = keyTiming{quiet: 30 * time.Millisecond, textQuiet: 60 * time.Millisecond, noInput: 100 * time.Millisecond, textNoInput: 150 * time.Millisecond, drain: 10 * time.Millisecond}
 
-// TestRunKeys は、記録・やり直し・届かない場合・中断の流れを確かめる。
+// TestRunKeys は、記録・やり直し・届かない場合・中断の流れを確認する。
 // 入力は、手順の画面と結果の画面が書かれたときに（runKeys の goroutine で）入れる。
 // スリープで間を空けると、遅いランナーで手順の区切りがずれる（macOS の CI の -race で起きた）。
 func TestRunKeys(t *testing.T) {
@@ -249,7 +249,7 @@ func TestRunKeys(t *testing.T) {
 	}
 }
 
-// TestKeyStepsPasteMode は、bracketed paste を無効にするのが paste-plain の手順だけであることを確かめる。
+// TestKeyStepsPasteMode は、bracketed paste を無効にするのが paste-plain の手順だけであることを確認する。
 func TestKeyStepsPasteMode(t *testing.T) {
 	t.Parallel()
 	seen := map[string]bool{}
@@ -360,7 +360,7 @@ func TestSectionNames(t *testing.T) {
 }
 
 // TestRecordStepIgnoresNonKeyRecords は、キーの入力より前に届いた大きさの変更のレコードでは記録を始めず、
-// キーが届かなければ「届かない」とすることを確かめる（Windows で起動直後に届く WINDOW_BUFFER_SIZE_EVENT）。
+// キーが届かなければ「届かない」とすることを確認する（Windows で起動直後に届く WINDOW_BUFFER_SIZE_EVENT）。
 func TestRecordStepIgnoresNonKeyRecords(t *testing.T) {
 	t.Parallel()
 	ch := make(chan term.Input, 10)
@@ -393,7 +393,7 @@ func TestRecordStepIgnoresNonKeyRecords(t *testing.T) {
 }
 
 // TestRecordStepTextStartsOnText は、IME の手順が、IME の切り替えのキー（文字のないレコード）では記録を始めず、
-// 確定した文字が届いてから始めることを確かめる。
+// 確定した文字が届いてから始めることを確認する。
 func TestRecordStepTextStartsOnText(t *testing.T) {
 	t.Parallel()
 	ime := keySteps[slices.IndexFunc(keySteps, func(st keyStep) bool { return st.id == "ime" })]
@@ -471,8 +471,8 @@ func TestSelectAndMergeSteps(t *testing.T) {
 	}
 }
 
-// TestRecordStepIgnoresKeyUp は、キーを離したレコードだけでは手順の記録を始めないことを確かめる
-// （確かめの Enter を長く押したとき、離したレコードが drain の後に届く）。
+// TestRecordStepIgnoresKeyUp は、キーを離したレコードだけでは手順の記録を始めないことを確認する
+// （確認の Enter を長く押したとき、離したレコードが drain の後に届く）。
 func TestRecordStepIgnoresKeyUp(t *testing.T) {
 	t.Parallel()
 	ch := make(chan term.Input, 10)
@@ -488,7 +488,7 @@ func TestRecordStepIgnoresKeyUp(t *testing.T) {
 }
 
 // TestRecordStepJoinsSplitSurrogates は、サロゲートの対が 2 回の読み取りに分かれて届いたとき
-// （term は、上位サロゲートの読み取りのバイト列を空にし、後の読み取りに文字を含める）、1 つの文字として記録することを確かめる。
+// （term は、上位サロゲートの読み取りのバイト列を空にし、後の読み取りに文字を含める）、1 つの文字として記録することを確認する。
 func TestRecordStepJoinsSplitSurrogates(t *testing.T) {
 	t.Parallel()
 	ch := make(chan term.Input, 10)
@@ -509,7 +509,7 @@ func TestRecordStepJoinsSplitSurrogates(t *testing.T) {
 }
 
 // TestShowDriftWaitsForKey は、ずれの画面の撮影の待ちが、キー以外のレコード（フォーカス・大きさの変更・キーを離したもの）では終わらず、
-// キーで終わることを確かめる。
+// キーで終わることを確認する。
 func TestShowDriftWaitsForKey(t *testing.T) {
 	t.Parallel()
 	f := newFake(nil)
@@ -534,7 +534,7 @@ func TestShowDriftWaitsForKey(t *testing.T) {
 	}
 }
 
-// TestAppendRun は、確認用の画面の記録を、前の記録を残して配列の後ろに加えることを確かめる（1 つの記録だった節は、配列の最初の要素にする）。
+// TestAppendRun は、確認用の画面の記録を、前の記録を残して配列の後ろに加えることを確認する（1 つの記録だった節は、配列の最初の要素にする）。
 func TestAppendRun(t *testing.T) {
 	t.Parallel()
 	dir, err := filepath.EvalSymlinks(t.TempDir())

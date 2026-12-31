@@ -12,7 +12,7 @@ import (
 )
 
 // TestListFDStatError は、列挙はできたが調べられなかった 1 件のエントリで、フォルダ全体の列挙を失敗にせず、
-// そのエントリに statErr（エントリのパス付き）を付けて返すことを確かめる（1 件のために兄弟のエントリを処理できなくならないため）。
+// そのエントリに statErr（エントリのパス付き）を付けて返すことを確認する（1 件のために兄弟のエントリを処理できなくならないため）。
 func TestListFDStatError(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

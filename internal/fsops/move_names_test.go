@@ -9,8 +9,8 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// 移動で、名前をバイト単位でそのまま使うこと（I6、§18.4 の I6 の「移動」。総点検の穴 10）。
-// 日本語・絵文字・NFD の名前を、トップレベルの項目とフォルダの中身の両方に置く。
+// 移動で、名前をバイト単位でそのまま使うこと（I6、§18.4 の I6 の「移動」。総点検の指摘 10）。
+// 日本語・絵文字・NFD の名前を、トップレベルの項目とフォルダの内容の両方に置く。
 
 // oddNames は、変換されやすい名前とその内容。
 var oddNames = map[string]string{testfs.NameJapanese: "ja", testfs.NameEmoji: "emoji", testfs.NameNFD: "nfd"}
@@ -25,7 +25,7 @@ func oddTree(t *testing.T, dir string) {
 	testfs.Build(t, dir, tree)
 }
 
-// checkOddTree は、dir が oddTree のとおりで、名前がバイト単位で一致することを確かめる。
+// checkOddTree は、dir が oddTree のとおりで、名前がバイト単位で一致することを確認する。
 func checkOddTree(t *testing.T, dir string) {
 	t.Helper()
 	want := []string{"日本語のフォルダ"}
@@ -46,7 +46,7 @@ func checkOddTree(t *testing.T, dir string) {
 	wantFiles(t, dir, files)
 }
 
-// TestMoveNamesSameVolume は、同一ボリュームの移動（トップレベルの項目のリネームと、マージの中身の移動）で、名前がそのまま使われることを確かめる。
+// TestMoveNamesSameVolume は、同一ボリュームの移動（トップレベルの項目のリネームと、マージの内容の移動）で、名前がそのまま使われることを確認する。
 func TestMoveNamesSameVolume(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -71,7 +71,7 @@ func TestMoveNamesSameVolume(t *testing.T) {
 }
 
 // TestMoveNamesCrossVolume は、ボリュームをまたぐ移動（新しく作るフォルダとマージ先へのコピーと、記録した名前での移動元の削除）で、
-// 名前がそのまま使われ、移動元が消えることを確かめる。
+// 名前がそのまま使われ、移動元が消えることを確認する。
 func TestMoveNamesCrossVolume(t *testing.T) {
 	t.Parallel()
 	dest := testfs.CrossVolDir(t)

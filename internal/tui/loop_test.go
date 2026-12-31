@@ -18,7 +18,7 @@ import (
 	"github.com/zredjet/tana/internal/term"
 )
 
-// fakeTerm は、テスト用の端末。入力はチャネルに入れ、書かれたものと Restore の回数を覚える。
+// fakeTerm は、テスト用の端末。入力はチャネルに入れ、書かれたものと Restore の回数を記録する。
 type fakeTerm struct {
 	in chan term.Input
 
@@ -76,7 +76,7 @@ func (f *fakeTerm) restoreCount() int {
 
 func (f *fakeTerm) send(b string) { f.in <- term.Input{Time: time.Now(), Bytes: []byte(b)} }
 
-// recorder は、受け取ったイベントを覚え、onEvent で振る舞いを決めるハンドラ。
+// recorder は、受け取ったイベントを記憶し、onEvent で振る舞いを決めるハンドラ。
 type recorder struct {
 	events  []Event
 	draws   int
@@ -117,7 +117,7 @@ func keyStrings(evs []Event) []string {
 	return out
 }
 
-// TestRunKeysAndQuit は、入力がキーのイベントとしてハンドラに届き、ハンドラが false を返すと Run が終わって端末を戻すことを確かめる。
+// TestRunKeysAndQuit は、入力がキーのイベントとしてハンドラに届き、ハンドラが false を返すと Run が終わって端末を戻すことを確認する。
 func TestRunKeysAndQuit(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -142,7 +142,7 @@ func TestRunKeysAndQuit(t *testing.T) {
 	}
 }
 
-// TestRunDrawsOncePerBatch は、たまっている入力をすべて処理してから 1 回だけ描くことを確かめる（10 万行の一覧でスクロールが遅れない。VU1）。
+// TestRunDrawsOncePerBatch は、たまっている入力をすべて処理してから 1 回だけ描くことを確認する（10 万行の一覧でスクロールが遅れない。VU1）。
 func TestRunDrawsOncePerBatch(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -162,7 +162,7 @@ func TestRunDrawsOncePerBatch(t *testing.T) {
 	}
 }
 
-// TestRunResize は、大きさの変更で画面の大きさを変え、ハンドラに知らせてから描くことを確かめる。
+// TestRunResize は、大きさの変更で画面の大きさを変え、ハンドラに通知してから描くことを確認する。
 func TestRunResize(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -193,7 +193,7 @@ func TestRunResize(t *testing.T) {
 	}
 }
 
-// TestRunSignal は、シグナルをハンドラに知らせてから Run を終え、端末を戻すことを確かめる（T1）。
+// TestRunSignal は、シグナルをハンドラに通知してから Run を終え、端末を戻すことを確認する（T1）。
 func TestRunSignal(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -212,7 +212,7 @@ func TestRunSignal(t *testing.T) {
 	}
 }
 
-// TestRunPanicInHandler は、ハンドラ・描画の panic を回収し、端末を戻して PanicError を返すことを確かめる（T1）。
+// TestRunPanicInHandler は、ハンドラ・描画の panic を回収し、端末を戻して PanicError を返すことを確認する（T1）。
 func TestRunPanicInHandler(t *testing.T) {
 	t.Parallel()
 	for _, where := range []string{"handle", "draw"} {
@@ -235,7 +235,7 @@ func TestRunPanicInHandler(t *testing.T) {
 	}
 }
 
-// TestRunPanicInWorker は、Go で始めた作業用の goroutine の panic を回収し、Run を終えて端末を戻すことを確かめる（T1。filer §10）。
+// TestRunPanicInWorker は、Go で始めた作業用の goroutine の panic を回収し、Run を終えて端末を戻すことを確認する（T1。filer §10）。
 func TestRunPanicInWorker(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -257,7 +257,7 @@ func TestRunPanicInWorker(t *testing.T) {
 	}
 }
 
-// TestPostAndWake は、ほかの goroutine から Post したメッセージが順に届き、Wake が知らせとして届くことを確かめる。
+// TestPostAndWake は、ほかの goroutine から Post したメッセージが順に届き、Wake が通知として届くことを確認する。
 func TestPostAndWake(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -302,7 +302,7 @@ func TestPostAndWake(t *testing.T) {
 	l.Wake()
 }
 
-// TestRunInputErrors は、入力の読み取りの失敗と、入力のチャネルが閉じたときに、Run が終わって端末を戻すことを確かめる。
+// TestRunInputErrors は、入力の読み取りの失敗と、入力のチャネルが閉じたときに、Run が終わって端末を戻すことを確認する。
 func TestRunInputErrors(t *testing.T) {
 	t.Parallel()
 	readErr := errors.New("read failed")
@@ -321,7 +321,7 @@ func TestRunInputErrors(t *testing.T) {
 	}
 }
 
-// TestRunWriteError は、端末に書けなくなったら Run が終わることを確かめる。
+// TestRunWriteError は、端末に書けなくなったら Run が終わることを確認する。
 func TestRunWriteError(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -331,7 +331,7 @@ func TestRunWriteError(t *testing.T) {
 	}
 }
 
-// TestRunPasteIsNotKeys は、貼り付けの中身をキーとして渡さないことを確かめる（filer U2）。
+// TestRunPasteIsNotKeys は、貼り付けの内容をキーとして渡さないことを確認する（filer U2）。
 func TestRunPasteIsNotKeys(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -346,7 +346,7 @@ func TestRunPasteIsNotKeys(t *testing.T) {
 	}
 }
 
-// TestRunEscDeadlinePassed は、入力が届いた時刻で Esc の待ち時間を数えることを確かめる（ループが読むのが遅れても、Esc と次のキーを分ける）。
+// TestRunEscDeadlinePassed は、入力が届いた時刻で Esc の待ち時間を数えることを確認する（ループが読むのが遅れても、Esc と次のキーを分ける）。
 func TestRunEscDeadlinePassed(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -361,7 +361,7 @@ func TestRunEscDeadlinePassed(t *testing.T) {
 	}
 }
 
-// TestRunHandlerStops は、ハンドラが大きさの変更・知らせ・メッセージで false を返すと、Run が終わることを確かめる。
+// TestRunHandlerStops は、ハンドラが大きさの変更・通知・メッセージで false を返すと、Run が終わることを確認する。
 func TestRunHandlerStops(t *testing.T) {
 	t.Parallel()
 	for _, kind := range []EventKind{KindResize, KindWake, KindMessage} {
@@ -393,7 +393,7 @@ type sizeErrTerm struct {
 
 func (s sizeErrTerm) Size() (int, int, error) { return 0, 0, s.err }
 
-// TestRunSizeError は、大きさを得られなければ Run が終わって端末を戻すことを確かめる。
+// TestRunSizeError は、大きさを得られなければ Run が終わって端末を戻すことを確認する。
 func TestRunSizeError(t *testing.T) {
 	t.Parallel()
 	f := sizeErrTerm{newFakeTerm(20, 5), errors.New("no size")}
@@ -426,7 +426,7 @@ func (s *flakySize) Size() (int, int, error) {
 	return s.fakeTerm.Size()
 }
 
-// TestStatsAndNoColor は、フレームの統計と NO_COLOR を確かめる。
+// TestStatsAndNoColor は、フレームの統計と NO_COLOR を確認する。
 func TestStatsAndNoColor(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -458,7 +458,7 @@ func TestStatsAndNoColor(t *testing.T) {
 	}
 }
 
-// TestRunDrawsWhileEventsKeepComing は、イベントが途切れずに届き続けても、描画が止まらないことを確かめる（filer U5）。
+// TestRunDrawsWhileEventsKeepComing は、イベントが途切れずに届き続けても、描画が止まらないことを確認する（filer U5）。
 // 作業用の goroutine が Post を送り続ける間に、フレームが 3 つ描かれたら終える。
 func TestRunDrawsWhileEventsKeepComing(t *testing.T) {
 	t.Parallel()
@@ -478,11 +478,11 @@ func TestRunDrawsWhileEventsKeepComing(t *testing.T) {
 	}
 }
 
-// panicAfterRunEnv は、TestGoPanicAfterRun が子のプロセスに渡す環境変数。
+// panicAfterRunEnv は、TestGoPanicAfterRun が子プロセスに渡す環境変数。
 const panicAfterRunEnv = "TANA_TUI_PANIC_AFTER_RUN"
 
-// TestGoPanicAfterRun は、Run が終わった後に Go で始めた goroutine が panic したら、隠さずにプロセスを panic で終えることを確かめる
-// （端末はもう戻っている）。プロセスが終わるので、子のプロセスで動かす。
+// TestGoPanicAfterRun は、Run が終わった後に Go で始めた goroutine が panic したら、隠さずにプロセスを panic で終えることを確認する
+// （端末はもう戻っている）。プロセスが終わるので、子プロセスで動かす。
 func TestGoPanicAfterRun(t *testing.T) {
 	if os.Getenv(panicAfterRunEnv) != "" {
 		f := newFakeTerm(20, 5)
@@ -504,7 +504,7 @@ func TestGoPanicAfterRun(t *testing.T) {
 	}
 }
 
-// TestRunReturnsPendingWorkerPanic は、知らせを処理する前に Run が終わっても、Go で始めた goroutine の panic を返すことを確かめる。
+// TestRunReturnsPendingWorkerPanic は、通知を処理する前に Run が終わっても、Go で始めた goroutine の panic を返すことを確認する。
 func TestRunReturnsPendingWorkerPanic(t *testing.T) {
 	t.Parallel()
 	f := newFakeTerm(20, 5)
@@ -512,7 +512,7 @@ func TestRunReturnsPendingWorkerPanic(t *testing.T) {
 	r := &recorder{onEvent: func(l *Loop, ev Event) bool {
 		if ev.Kind == KindKey {
 			l.Go(func() { panic("boom before quit") })
-			// Go が panic を回収して置くまで待ってから、知らせを処理せずに終える。
+			// Go が panic を回収して置くまで待ってから、通知を処理せずに終える。
 			for {
 				l.mu.Lock()
 				pending := l.failure != nil

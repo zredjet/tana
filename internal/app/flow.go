@@ -11,22 +11,22 @@ import (
 	"github.com/zredjet/tana/internal/msg"
 )
 
-// ファイル操作の流れ（filer §8.1〜§8.6）と、持ち主と ID（filer §4 の「UI の骨格」）。
+// ファイル操作の流れ（filer §8.1〜§8.6）と、所有者と ID（filer §4 の「UI の骨格」）。
 // 流れは fsops の計画 1 つに対応し、ID で引く。流れの画面の部品（計画を作っている間・確認・衝突・完全削除の確認・進捗・中止の確認）は、
-// 流れを持ち主として重ね、流れの ID で置き換え・下ろす。進捗と中止の確認の部品は、流れの型ではなく runner（止められる実行）だけを見る。
-// v0.1 では、流れは同時に 1 つだけ（filer §7。begin で確かめる）。
+// 流れを所有者として重ね、流れの ID で置き換え・下ろす。進捗と中止の確認の部品は、流れの型ではなく runner（止められる実行）だけを見る。
+// v0.1 では、流れは同時に 1 つだけ（filer §7。begin で確認する）。
 
 // flow は、進めているファイル操作の流れ。
 type flow struct {
 	id        int
 	req       fsops.Request
-	from      string // 項目のあったフォルダ（覚えたときのフォルダ。見出しに出す）
+	from      string // 項目のあったフォルダ（記憶したときのフォルダ。見出しに出す）
 	fromTrash bool   // 完全削除: ごみ箱に入らなかった項目から進んだ（filer §8.6）
 	cancel    context.CancelFunc
 
 	planning, slow bool // 計画を作っている。0.2 秒を超えた
 	plan           Plan
-	warnings       []string // 計画の警告の文言（決定を変えたときに計算し直す）
+	warnings       []string // 計画の警告の文言（決定を変えたときに再計算する）
 
 	exec *execution // 実行（実行を始める前は nil）
 }
@@ -36,7 +36,7 @@ type execution struct {
 	slot         *progressSlot
 	progress     fsops.Progress
 	started      time.Time
-	changed      time.Time // 進捗が最後に変わった時刻（ごみ箱の確認ダイアログの知らせ。filer §8.4）
+	changed      time.Time // 進捗が最後に変わった時刻（ごみ箱の確認ダイアログの通知。filer §8.4）
 	canceling    bool
 	cancelAt     time.Time
 	unresponsive bool
@@ -70,9 +70,9 @@ const (
 	runUnresponsive          // 中止しても戻らない（応答しないネットワークドライブなど。filer §8.4）
 )
 
-// runner は、止められる実行（進捗と中止の確認の部品が見るもの）。後の版の別の種類の作業（圧縮・展開など）も、これを満たせば同じ部品で出せる（filer §16）。
+// runner は、止められる実行（進捗と中止の確認の部品が見るもの）。後のバージョンの別の種類の作業（圧縮・展開など）も、これを満たせば同じ部品で出せる（filer §16）。
 type runner interface {
-	ownerID() int                 // 持ち主の ID（中止の確認を重ねるときの持ち主）
+	ownerID() int                 // 所有者の ID（中止の確認を重ねるときの所有者）
 	progress(a *App) ProgressView // 進捗の内容（中止の確認を出しているかは、部品の側で決める）
 	stop(a *App)                  // 中止を求める
 	state() runState
@@ -106,7 +106,7 @@ func (a *App) flowOf(id int) *flow {
 	return nil
 }
 
-// cancelOwned は、持ち主 id の作業を止める（filer §4。止める入口は 1 つ。removeOwned が呼ぶ）。v0.1 では、流れの ctx だけ。
+// cancelOwned は、所有者 id の作業を止める（filer §4。止める入口は 1 つ。removeOwned が呼ぶ）。v0.1 では、流れの ctx だけ。
 func (a *App) cancelOwned(id int) {
 	if f := a.flowOf(id); f != nil && f.cancel != nil {
 		f.cancel()
@@ -197,11 +197,11 @@ type executed struct {
 	err  error
 }
 
-// opTick は、実行中に経過時間を描き直し、応答がないかを調べる知らせ。
+// opTick は、実行中に経過時間を再描画し、応答がないかを調べる通知。
 type opTick struct{ flow int }
 
 // execute は、計画をその時点の決定で実行する処理を返す。Execute は作業用の goroutine で動く（filer §10）。
-// 進捗は最新の値だけを progressSlot に置き、Wake でイベントループに知らせる（Execute を待たせない）。
+// 進捗は最新の値だけを progressSlot に置き、Wake でイベントループに通知する（Execute を待たせない）。
 func (a *App) execute(f *flow) []Cmd {
 	a.replaceOwned(f.id, &progressComp{r: f})
 	ctx, cancel := context.WithCancel(context.Background())
@@ -227,10 +227,10 @@ func (a *App) tick(f *flow) Cmd {
 	return Cmd{Delay: opTickInterval, Run: func() any { return opTick{flow: id} }}
 }
 
-// SetWake は、実行中の進捗が届いたことをイベントループに知らせる関数を設定する（tui が Loop.Wake を渡す）。
+// SetWake は、実行中の進捗が届いたことをイベントループに通知する関数を設定する（tui が Loop.Wake を渡す）。
 func (a *App) SetWake(f func()) { a.cfg.Wake = f }
 
-// Refresh は、実行中の流れの最新の進捗を読む（tui が Wake の知らせを受けたときに呼ぶ）。
+// Refresh は、実行中の流れの最新の進捗を読む（tui が Wake の通知を受けたときに呼ぶ）。
 // 一番上の部品では決めない（中止の確認を出している間も読む）。
 func (a *App) Refresh() {
 	for _, f := range a.flows {

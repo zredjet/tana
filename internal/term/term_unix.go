@@ -12,7 +12,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// resizeSignals は、端末の大きさの変更を知らせるシグナル。
+// resizeSignals は、端末の大きさの変更を通知するシグナル。
 func resizeSignals() []os.Signal { return []os.Signal{unix.SIGWINCH} }
 
 func isResizeSignal(sig os.Signal) bool { return sig == unix.SIGWINCH }
@@ -192,7 +192,7 @@ func (s *sysTerm) info() map[string]string {
 	return m
 }
 
-// retryEINTR は、f が EINTR で失敗したら呼び直す。
+// retryEINTR は、f が EINTR で失敗したら再度呼び出す。
 func retryEINTR(f func() (int, error)) (int, error) {
 	for {
 		n, err := f()

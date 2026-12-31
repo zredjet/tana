@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      # テスト用の 64 MB の VHD を作る（SPEC §19、§20。V12〜V14 の分はフェーズ3で承認済み）。
+      # テスト用の 64 MB の VHD を作る（SPEC §19、§20。V12〜V14 の項目はフェーズ3で承認済み）。
       #   T: NTFS  ボリュームをまたぐテスト用（FSOPS_CROSSVOL_DIR）
       #   U: exFAT、V: FAT32  V14 などのプローブ用
       #   W: NTFS  ごみ箱を「すぐに削除する」設定（V13）
@@ -152,7 +152,7 @@ jobs:
           # VT3: 疑似端末（/dev/ptmx）の中の term のテスト（開けなければ Skip する。tui §9）。
           go test -count=1 -v -run 'TestRawModeAndRestore|TestInput|TestResize|TestSignals' ./internal/term/
       - run: CGO_ENABLED=0 go vet ./...
-      # cgo なしのビルドでは、ごみ箱が使えないこと（KindTrashUnavailable）を確かめる（§18.4 の I5、§19）。
+      # cgo なしのビルドでは、ごみ箱が使えないこと（KindTrashUnavailable）を確認する（§18.4 の I5、§19）。
       - run: CGO_ENABLED=0 go test -count=1 -v -run 'TestTrashUnavailable|TestNewPlanTrashPrecheck' ./internal/fsops/
 
   ubuntu:
@@ -174,7 +174,7 @@ jobs:
       - run: go vet ./...
       - run: GOOS=windows go vet ./...
       - run: GOOS=darwin CGO_ENABLED=0 go vet ./...
-      # V12: renameat2(RENAME_NOREPLACE) を vfat でも確かめるため、64 MB の vfat のイメージを loop マウントする（フェーズ3で承認済み）。
+      # V12: renameat2(RENAME_NOREPLACE) を vfat でも確認するため、64 MB の vfat のイメージを loop マウントする（フェーズ3で承認済み）。
       - name: Mount a vfat image
         run: |
           truncate -s 64M "$RUNNER_TEMP/fsopsvfat.img"
@@ -183,7 +183,7 @@ jobs:
           sudo mount -o loop,uid=$(id -u),gid=$(id -g) "$RUNNER_TEMP/fsopsvfat.img" /mnt/fsopsvfat
           mount | grep fsopsvfat
           echo "FSOPS_PROBE_FAT32_DIR=/mnt/fsopsvfat" >> "$GITHUB_ENV"
-      # Linux の実装もテストで確かめる（総点検の穴 8）。ボリュームをまたぐテスト用に ext4 のイメージを loop マウントする。
+      # Linux の実装もテストで確認する（総点検の指摘 8）。ボリュームをまたぐテスト用に ext4 のイメージを loop マウントする。
       # exFAT は、ランナーのカーネルに exfat モジュールがなく、exfat-fuse でもマウントできなかったので使わない。
       - name: Mount an ext4 image
         run: |
@@ -205,5 +205,5 @@ jobs:
           go test -count=1 -v -run 'FileTooLarge|FileSizeLimit|OtherVolumes|ReadOnly|NoSpace|MoveMethod|Warnings|TestDelete|TestRemoveRecorded|TestCopy|TestMove|TestTrash|Win32UnsafeNames|LongPath|AppleDouble' ./internal/fsops/
           # VT3: 疑似端末（/dev/ptmx）の中の term のテスト（開けなければ Skip する。tui §9）。
           go test -count=1 -v -run 'TestRawModeAndRestore|TestInput|TestResize|TestSignals' ./internal/term/
-      # 動作確認用 CLI（fsopsctl）のテスト。ごみ箱が使えない環境で完全削除に切り替えないことも確かめる。
+      # 動作確認用 CLI（fsopsctl）のテスト。ごみ箱が使えない環境で完全削除に切り替えないことも確認する。
       - run: go test -count=1 -v ./cmd/...

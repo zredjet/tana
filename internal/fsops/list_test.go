@@ -13,7 +13,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// wantOpError は、err が Kind k の *OpError で、Path が path であることを確かめる（§14.3。パスは \\?\ の付かない形。§8.2）。
+// wantOpError は、err が Kind k の *OpError で、Path が path であることを確認する（§14.3。パスは \\?\ の付かない形。§8.2）。
 func wantOpError(t *testing.T, err error, op string, k Kind, path string) {
 	t.Helper()
 	oe, ok := errors.AsType[*OpError](err)
@@ -26,7 +26,7 @@ func wantOpError(t *testing.T, err error, op string, k Kind, path string) {
 	}
 }
 
-// TestLstatPublic は、Lstat が §14.1 の種類と、名前・サイズ・更新日時・読み取り専用を返すことを確かめる（§14.3）。
+// TestLstatPublic は、Lstat が §14.1 の種類と、名前・サイズ・更新日時・読み取り専用を返すことを確認する（§14.3）。
 func TestLstatPublic(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -68,7 +68,7 @@ func TestLstatPublic(t *testing.T) {
 	}
 }
 
-// TestLstatErrors は、Lstat のエラーが分類された *OpError であることを確かめる。
+// TestLstatErrors は、Lstat のエラーが分類された *OpError であることを確認する。
 func TestLstatErrors(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -79,7 +79,7 @@ func TestLstatErrors(t *testing.T) {
 	wantOpError(t, err, "lstat", KindInvalidRequest, "relative")
 }
 
-// TestReadDirPublic は、ReadDir が名前のバイト順に、リンクを辿らずに列挙し、Lstat と同じ値を返すことを確かめる（§14.3）。
+// TestReadDirPublic は、ReadDir が名前のバイト順に、リンクを辿らずに列挙し、Lstat と同じ値を返すことを確認する（§14.3）。
 func TestReadDirPublic(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -103,7 +103,7 @@ func TestReadDirPublic(t *testing.T) {
 			t.Errorf("%s: Err = %v", e.Name, e.Err)
 		}
 		// 列挙の値は、Lstat で 1 つずつ調べた値と同じ。ただし Windows のフォルダの更新日時は、列挙では親フォルダの索引に記録された値で、
-		// 中身が変わった後に更新されていないことがある（NTFS。§14.3）ので比べない。
+		// 内容が変わった後に更新されていないことがある（NTFS。§14.3）ので比べない。
 		l, err := Lstat(filepath.Join(dir, e.Name))
 		if err != nil {
 			t.Errorf("Lstat(%s): %v", e.Name, err)
@@ -127,7 +127,7 @@ func TestReadDirPublic(t *testing.T) {
 	}
 }
 
-// TestReadDirEntersLinkedFolder は、ReadDir に渡したフォルダ自体がリンクなら、そのリンク先を列挙することを確かめる
+// TestReadDirEntersLinkedFolder は、ReadDir に渡したフォルダ自体がリンクなら、そのリンク先を列挙することを確認する
 // （利用者がリンクのフォルダに入った場合。§14.3）。fsops の中の走査は、今までどおりリンクに入らない（I4）。
 func TestReadDirEntersLinkedFolder(t *testing.T) {
 	t.Parallel()
@@ -160,7 +160,7 @@ func TestReadDirEntersLinkedFolder(t *testing.T) {
 }
 
 // TestListLongPathAndUnsafeNames は、長いパスと、Win32 の正規化で変わる名前（末尾の . や空白、予約名）を、
-// 取り違えずに調べ・列挙できることを確かめる（§8.2）。
+// 取り違えずに調べ・列挙できることを確認する（§8.2）。
 func TestListLongPathAndUnsafeNames(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -198,7 +198,7 @@ func TestListLongPathAndUnsafeNames(t *testing.T) {
 	}
 }
 
-// TestReadlink は、リンク先の文字列を書き換えずに返すことと、エラーの分類を確かめる（§14.3）。
+// TestReadlink は、リンク先の文字列を書き換えずに返すことと、エラーの分類を確認する（§14.3）。
 func TestReadlink(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -225,7 +225,7 @@ func TestReadlink(t *testing.T) {
 	wantOpError(t, err, "readlink", KindInvalidRequest, "relative")
 }
 
-// TestPublicEntries は、列挙はできたが調べられなかったエントリを、Err を付けて返し、ほかのエントリを続けることを確かめる（§14.3）。
+// TestPublicEntries は、列挙はできたが調べられなかったエントリを、Err を付けて返し、ほかのエントリを続けることを確認する（§14.3）。
 func TestPublicEntries(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(testfs.TempDir(t), "d")

@@ -21,7 +21,7 @@ func execPlan(t *testing.T, ctx context.Context, plan *Plan, opt ExecOptions) *R
 	return res
 }
 
-// noTempFiles は、dir 以下に一時ファイル（.fsops-*.tmp）が残っていないことを確かめる（I3）。
+// noTempFiles は、dir 以下に一時ファイル（.fsops-*.tmp）が残っていないことを確認する（I3）。
 // ファイルを開かずに名前だけを調べる（ロックしたファイルがあっても調べられるように）。
 func noTempFiles(t *testing.T, dir string) {
 	t.Helper()
@@ -62,7 +62,7 @@ func decide(t *testing.T, plan *Plan, dst string, d Decision) {
 // ---- I1: 承認されていない上書きをしない ----
 
 // TestCopyConflictAfterPlan は、計画の後に同名のファイル・フォルダを作ってから実行すると、Skipped（KindExist）になり、
-// 既存のものが元のままであることを確かめる（§18.4 の I1）。
+// 既存のものが元のままであることを確認する（§18.4 の I1）。
 func TestCopyConflictAfterPlan(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -85,7 +85,7 @@ func TestCopyConflictAfterPlan(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestCopyConflictBeforeFinalRename は、一時ファイルを最終名にする直前に同名のファイルが現れても上書きしないことを確かめる（I1、§7.3）。
+// TestCopyConflictBeforeFinalRename は、一時ファイルを最終名にする直前に同名のファイルが現れても上書きしないことを確認する（I1、§7.3）。
 func TestCopyConflictBeforeFinalRename(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -107,7 +107,7 @@ func TestCopyConflictBeforeFinalRename(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestCopyUnsetDecisionSkips は、決定が未設定の衝突が Skip され、Err が nil であることを確かめる（§18.4 の I1、§7.4）。
+// TestCopyUnsetDecisionSkips は、決定が未設定の衝突が Skip され、Err が nil であることを確認する（§18.4 の I1、§7.4）。
 func TestCopyUnsetDecisionSkips(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -132,7 +132,7 @@ func TestCopyUnsetDecisionSkips(t *testing.T) {
 }
 
 // TestCopyOverwriteTargetReplaced は、計画後に上書き先を別のファイルに置き換えてから実行すると、Skipped（KindExist）で
-// 置き換えたファイルが元のままであることを確かめる（§18.4「計画」、§7.3）。
+// 置き換えたファイルが元のままであることを確認する（§18.4「計画」、§7.3）。
 func TestCopyOverwriteTargetReplaced(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -155,7 +155,7 @@ func TestCopyOverwriteTargetReplaced(t *testing.T) {
 }
 
 // TestCopyMergeTargetReplacedByLink は、計画後にマージ先を別の場所へのリンクに置き換えてから実行すると、Skipped（KindExist）で
-// リンク先に何も書かれないことを確かめる（§18.4「計画」、§7.3）。
+// リンク先に何も書かれないことを確認する（§18.4「計画」、§7.3）。
 func TestCopyMergeTargetReplacedByLink(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -175,7 +175,7 @@ func TestCopyMergeTargetReplacedByLink(t *testing.T) {
 	}
 }
 
-// TestCopyMergeNewEntryAfterPlan は、マージ先に計画後に現れたエントリを上書きしないことを確かめる（I1）。
+// TestCopyMergeNewEntryAfterPlan は、マージ先に計画後に現れたエントリを上書きしないことを確認する（I1）。
 func TestCopyMergeNewEntryAfterPlan(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -202,7 +202,7 @@ func bigFile(t *testing.T, path string) {
 	testfs.WriteFile(t, path, strings.Repeat("0123456789abcdef", 6<<16)) // 6 MiB
 }
 
-// TestCopyCancelMidFile は、ファイルの途中でキャンセルすると、最終名のファイルも一時ファイルも残らないことを確かめる（§18.4 の I3）。
+// TestCopyCancelMidFile は、ファイルの途中でキャンセルすると、最終名のファイルも一時ファイルも残らないことを確認する（§18.4 の I3）。
 func TestCopyCancelMidFile(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -233,8 +233,8 @@ func TestCopyCancelMidFile(t *testing.T) {
 	}
 }
 
-// TestCopyWriteFailure は、書き込みの途中に障害を注入すると、最終名のファイルも一時ファイルも残らないことを確かめる（§18.4 の I3）。
-// 上書きの場合は、上書き先が元のまま残ることも確かめる。
+// TestCopyWriteFailure は、書き込みの途中に障害を注入すると、最終名のファイルも一時ファイルも残らないことを確認する（§18.4 の I3）。
+// 上書きの場合は、上書き先が元のまま残ることも確認する。
 func TestCopyWriteFailure(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -268,7 +268,7 @@ func TestCopyWriteFailure(t *testing.T) {
 	noTempFiles(t, root)
 }
 
-// TestCopyOtherVolumes は、exFAT・FAT32・別のボリュームへのコピーで I1・I3 を満たすことを確かめる。
+// TestCopyOtherVolumes は、exFAT・FAT32・別のボリュームへのコピーで I1・I3 を満たすことを確認する。
 // macOS の exFAT では、最終名にする排他リネームに §8.4 の代わりの手段が使われる（§18.4 の I1、V12）。
 func TestCopyOtherVolumes(t *testing.T) {
 	t.Parallel()

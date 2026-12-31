@@ -28,7 +28,7 @@ const pasteText = "tana 貼り付け\n2行目\tタブ🍣"
 
 var keySteps = []keyStep{
 	{id: "esc", label: "Esc を 1 回押す"},
-	{id: "esc-x", label: "Esc を押して、すぐに x を押す（できるだけ速く続けて）", hint: "Esc の待ち時間を決めるため、人が続けて押したときの間隔を測ります"},
+	{id: "esc-x", label: "Esc を押して、すぐに x を押す（できるだけ速く続けて）", hint: "Esc の待ち時間を決めるため、人が続けて押したときの間隔を計測します"},
 	{id: "shift-a", label: "Shift＋A"},
 	{id: "ctrl-a", label: "Ctrl＋A"},
 	{id: "ctrl-c", label: "Ctrl＋C", hint: "このプローブは Ctrl＋C では止まりません"},
@@ -79,7 +79,7 @@ type keyTiming struct {
 	textQuiet   time.Duration // 同じ（IME・貼り付け）
 	noInput     time.Duration // 案内を出してからこの時間だけ何も届かなければ、「届かない」とする
 	textNoInput time.Duration // 同じ（IME・貼り付け）
-	drain       time.Duration // 確かめのキーの後に捨てる時間（Windows のキーを離したレコード）
+	drain       time.Duration // 確認のキーの後に捨てる時間（Windows のキーを離したレコード）
 }
 
 var defaultKeyTiming = keyTiming{quiet: time.Second, textQuiet: 3 * time.Second, noInput: 15 * time.Second, textNoInput: 60 * time.Second, drain: 300 * time.Millisecond}
@@ -318,7 +318,7 @@ func toRecordJSON(r term.Record) recordJSON {
 	return recordJSON{Kind: fmt.Sprintf("%#x", uint16(r.Kind)), Raw: hex.EncodeToString(r.Raw[:])}
 }
 
-// waitConfirm は、確かめのキーを待つ。Enter なら 'n'（次へ）、r なら 'r'（やり直す）、q なら 'q'（中断）を返す。
+// waitConfirm は、確認のキーを待つ。Enter なら 'n'（次へ）、r なら 'r'（やり直す）、q なら 'q'（中断）を返す。
 func waitConfirm(box *inbox) (byte, error) {
 	for {
 		x, err := box.next(24 * time.Hour)

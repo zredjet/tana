@@ -29,7 +29,7 @@ func writeData(t *testing.T, p, data string) {
 	}
 }
 
-// pasteInto は、操作中のペインで name を覚え、ペイン pane に移って貼り付ける（計画まで。確認画面が出る）。
+// pasteInto は、操作中のペインで name を記憶し、ペイン pane に移って貼り付ける（計画まで。確認画面が出る）。
 func (h *harness) pasteInto(name string, pane int, act ActionKind) {
 	h.t.Helper()
 	h.moveTo(name)
@@ -46,7 +46,7 @@ func (h *harness) confirm() {
 	h.do(ActSubmit)
 }
 
-// TestYankPasteCopy は、覚えて貼り付けるコピーの流れを確かめる（filer §7・§8）。コピーの後も覚えた項目は残る。
+// TestYankPasteCopy は、記憶して貼り付けるコピーの流れを確認する（filer §7・§8）。コピーの後も記憶した項目は残る。
 func TestYankPasteCopy(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -76,7 +76,7 @@ func TestYankPasteCopy(t *testing.T) {
 	}
 }
 
-// TestPasteMove は、移動の後に覚えた項目を忘れ、項目のあったペインも読み直すことを確かめる。
+// TestPasteMove は、移動の後に記憶した項目を忘れ、項目のあったペインも再読み込みすることを確認する。
 func TestPasteMove(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -94,7 +94,7 @@ func TestPasteMove(t *testing.T) {
 	}
 }
 
-// TestUnsetConflictSkips は、未選択の衝突がスキップになり、上書きしないことを確かめる（U1）。
+// TestUnsetConflictSkips は、未選択の衝突がスキップになり、上書きしないことを確認する（U1）。
 func TestUnsetConflictSkips(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -116,10 +116,10 @@ func TestUnsetConflictSkips(t *testing.T) {
 	if got := readFile(t, filepath.Join(root, "sub", "a.txt")); got != "old" {
 		t.Errorf("overwritten without a decision (U1): %q", got)
 	}
-	h.wantMessage(msg.Done(fsops.OpCopy, 0, 1, false)) // 選択によるスキップは画面を出さずに知らせる（filer §8.5）
+	h.wantMessage(msg.Done(fsops.OpCopy, 0, 1, false)) // 選択によるスキップは画面を出さずに通知する（filer §8.5）
 }
 
-// TestSelfConflictAutoRename は、同じフォルダへのコピーの衝突が、最初から自動リネームになっていることを確かめる（U1）。
+// TestSelfConflictAutoRename は、同じフォルダへのコピーの衝突が、最初から自動リネームになっていることを確認する（U1）。
 func TestSelfConflictAutoRename(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -135,7 +135,7 @@ func TestSelfConflictAutoRename(t *testing.T) {
 	}
 }
 
-// TestTypeahead は、計画を作っている間のキーを捨て、確認画面・衝突の画面は描いた後のキーでだけ進むことを確かめる（U2）。
+// TestTypeahead は、計画を作っている間のキーを捨て、確認画面・衝突の画面は描いた後のキーでだけ進むことを確認する（U2）。
 func TestTypeahead(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -169,7 +169,7 @@ func TestTypeahead(t *testing.T) {
 	}
 }
 
-// TestPlanningCancel は、計画を作っている間の Esc で中止し、後から届いた計画を捨てることを確かめる。
+// TestPlanningCancel は、計画を作っている間の Esc で中止し、後から届いた計画を捨てることを確認する。
 func TestPlanningCancel(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -190,7 +190,7 @@ func TestPlanningCancel(t *testing.T) {
 	h.wantMessage(msg.Kind(fsops.KindCanceled))
 }
 
-// TestConflictDecisions は、1 行ずつの決定・まとめての決定・新しいときだけ上書き・展開・未選択だけの表示を確かめる（filer §8.3）。
+// TestConflictDecisions は、1 行ずつの決定・まとめての決定・新しいときだけ上書き・展開・未選択だけの表示を確認する（filer §8.3）。
 func TestConflictDecisions(t *testing.T) {
 	t.Parallel()
 	root := tempDir(t)
@@ -293,7 +293,7 @@ func TestConflictDecisions(t *testing.T) {
 	h.wantMessage(msg.Done(fsops.OpCopy, 2, 3, false))
 }
 
-// TestAllowedMatchesFsops は、app の決定の規則が fsops の Decide と同じであることを確かめる。
+// TestAllowedMatchesFsops は、app の決定の規則が fsops の Decide と同じであることを確認する。
 func TestAllowedMatchesFsops(t *testing.T) {
 	t.Parallel()
 	root := tempDir(t)
@@ -328,7 +328,7 @@ func TestAllowedMatchesFsops(t *testing.T) {
 	check(fsops.Request{Op: fsops.OpCopy, Sources: srcs, DestDir: src}) // 自分自身への衝突
 }
 
-// TestMarksAfterOperation は、完了した項目のマークを外し、それ以外（選択によるスキップ）のマークを残すことを確かめる（filer §6）。
+// TestMarksAfterOperation は、完了した項目のマークを外し、それ以外（選択によるスキップ）のマークを残すことを確認する（filer §6）。
 func TestMarksAfterOperation(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -347,7 +347,7 @@ func TestMarksAfterOperation(t *testing.T) {
 	}
 }
 
-// TestPasteNothing は、覚えていないときと、覚えるものがないときのメッセージを確かめる。
+// TestPasteNothing は、記憶していないときと、記憶するものがないときのメッセージを確認する。
 func TestPasteNothing(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -359,7 +359,7 @@ func TestPasteNothing(t *testing.T) {
 	h.wantMessage(msg.NothingToYank)
 }
 
-// TestDestNotFound は、貼り付けるフォルダが消えていたとき、理由を出して終わることを確かめる（filer §8.1）。
+// TestDestNotFound は、貼り付けるフォルダが消えていたとき、理由を出して終わることを確認する（filer §8.1）。
 func TestDestNotFound(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -379,7 +379,7 @@ func TestDestNotFound(t *testing.T) {
 	h.wantMessage(msg.DestNotFound)
 }
 
-// TestResultOnFailure は、失敗した項目があれば結果の画面を出し、描く前のキーでは閉じず、L でもう一度出せることを確かめる（U3）。
+// TestResultOnFailure は、失敗した項目があれば結果の画面を出し、描く前のキーでは閉じず、L でもう一度出せることを確認する（U3）。
 func TestResultOnFailure(t *testing.T) {
 	t.Parallel()
 	if runtime.GOOS == "windows" {
@@ -474,7 +474,7 @@ func fakeHarnessAt(t *testing.T, root string, fp *fakePlan, now *time.Time) *har
 	}, root, filepath.Join(root, "sub"))
 }
 
-// TestResultScreenRules は、結果の画面を出す場合と、メッセージ行だけにする場合を確かめる（filer §8.5。U3）。
+// TestResultScreenRules は、結果の画面を出す場合と、メッセージ行だけにする場合を確認する（filer §8.5。U3）。
 func TestResultScreenRules(t *testing.T) {
 	t.Parallel()
 	failed := &fsops.OpError{Op: "copy", Kind: fsops.KindLocked}
@@ -523,7 +523,7 @@ func TestResultScreenRules(t *testing.T) {
 	}
 }
 
-// TestResultRows は、結果の一覧の並べ方（問題のあるもの、スキップ、完了の順）と、詳細の展開・英語の詳細を確かめる（filer §8.5）。
+// TestResultRows は、結果の一覧の並べ方（問題のあるもの、スキップ、完了の順）と、詳細の展開・英語の詳細を確認する（filer §8.5）。
 func TestResultRows(t *testing.T) {
 	t.Parallel()
 	locked := &fsops.OpError{Op: "copy", Path: "/p", Kind: fsops.KindLocked}
@@ -572,7 +572,7 @@ func TestResultRows(t *testing.T) {
 	}
 }
 
-// TestProgressAndCancel は、進捗（速度・残り時間）と、中止の確認（描いた後の y でだけ中止）を確かめる（filer §8.4。U2）。
+// TestProgressAndCancel は、進捗（速度・残り時間）と、中止の確認（描いた後の y でだけ中止）を確認する（filer §8.4。U2）。
 // 実行中は、ほかの操作を受け付けない。
 func TestProgressAndCancel(t *testing.T) {
 	t.Parallel()
@@ -624,7 +624,7 @@ func TestProgressAndCancel(t *testing.T) {
 	}
 }
 
-// TestUnresponsive は、中止しても Execute が戻らないとき、10 秒後に知らせて Q で終われることを確かめる（filer §8.4）。
+// TestUnresponsive は、中止しても Execute が戻らないとき、10 秒後に通知して Q で終われることを確認する（filer §8.4）。
 func TestUnresponsive(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)
@@ -667,7 +667,7 @@ func TestUnresponsive(t *testing.T) {
 	}
 }
 
-// TestAbort は、シグナルで終わるとき、実行中の操作を中止し、Execute が戻るのを待つことを確かめる（filer §10）。
+// TestAbort は、シグナルで終わるとき、実行中の操作を中止し、Execute が戻るのを待つことを確認する（filer §10）。
 func TestAbort(t *testing.T) {
 	t.Parallel()
 	started := make(chan struct{})
@@ -696,7 +696,7 @@ func TestAbort(t *testing.T) {
 	}
 }
 
-// TestPasteCancelsOpen は、関連付けで開く前の確認の途中で貼り付けると、その確認をやめ、操作の後に古い「実行しますか」を出さないことを確かめる。
+// TestPasteCancelsOpen は、関連付けで開く前の確認の途中で貼り付けると、その確認をやめ、操作の後に古い「実行しますか」を出さないことを確認する。
 func TestPasteCancelsOpen(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -725,7 +725,7 @@ func TestPasteCancelsOpen(t *testing.T) {
 	}
 }
 
-// TestCopyReloadsAffectedOnly は、コピーの後に読み直すのはコピー先のペインだけで、コピー元のペインは読み直さないことを確かめる（filer §6）。
+// TestCopyReloadsAffectedOnly は、コピーの後に再読み込みするのはコピー先のペインだけで、コピー元のペインは再読み込みしないことを確認する（filer §6）。
 func TestCopyReloadsAffectedOnly(t *testing.T) {
 	t.Parallel()
 	root := tree(t)

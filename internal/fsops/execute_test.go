@@ -9,7 +9,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// TestExecutePreconditions は、実行前の検査（§7.1）で何も実行せず error を返すことを確かめる。
+// TestExecutePreconditions は、実行前の検査（§7.1）で何も実行せず error を返すことを確認する。
 func TestExecutePreconditions(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -25,7 +25,7 @@ func TestExecutePreconditions(t *testing.T) {
 		t.Errorf("zero Plan: %v, %v; want an error", res, err)
 	}
 
-	// 許されない決定（§9.1）。Decide を通さずに設定して、実行前の検査を確かめる。
+	// 許されない決定（§9.1）。Decide を通さずに設定して、実行前の検査を確認する。
 	plan := mustPlan(t, Request{Op: OpCopy, Sources: []string{filepath.Join(root, "src", "f")}, DestDir: filepath.Join(root, "dest")})
 	plan.conflicts[0].Decision = DecisionOverwrite // ファイル → フォルダには許されない
 	if res, err := plan.Execute(context.Background(), ExecOptions{}); KindOf(err) != KindInvalidRequest || res != nil {
@@ -67,7 +67,7 @@ func TestExecutePreconditions(t *testing.T) {
 	}
 }
 
-// TestExecuteItemErrAndStatus は、計画時の Item.Err が Failed になり、Status が §7.4 に従うことを確かめる。
+// TestExecuteItemErrAndStatus は、計画時の Item.Err が Failed になり、Status が §7.4 に従うことを確認する。
 func TestExecuteItemErrAndStatus(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -95,7 +95,7 @@ func TestExecuteItemErrAndStatus(t *testing.T) {
 	}
 }
 
-// TestExecuteCanceledBeforeStart は、開始前にキャンセルされた ctx では、全項目が Skipped（KindCanceled）で StatusCanceled になることを確かめる。
+// TestExecuteCanceledBeforeStart は、開始前にキャンセルされた ctx では、全項目が Skipped（KindCanceled）で StatusCanceled になることを確認する。
 func TestExecuteCanceledBeforeStart(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -120,8 +120,8 @@ func TestExecuteCanceledBeforeStart(t *testing.T) {
 	}
 }
 
-// TestExecuteProgress は、進捗が項目の区切りと終了時に報告され、終了時に全件が完了していることを確かめる（§16）。
-// macOS の CI では -race で実行し、データ競合がないことも確かめる（§18.4「並行性」）。
+// TestExecuteProgress は、進捗が項目の区切りと終了時に報告され、終了時に全件が完了していることを確認する（§16）。
+// macOS の CI では -race で実行し、データ競合がないことも確認する（§18.4「並行性」）。
 func TestExecuteProgress(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

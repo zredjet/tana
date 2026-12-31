@@ -64,7 +64,7 @@ func Kind(k fsops.Kind) string {
 	return "予期しないエラーです"
 }
 
-// Error は、エラーの文言を返す。fsops の OpError なら Kind の文言にし、コピー先・移動先の側で起きたものには印を付ける（filer §8.8）。
+// Error は、エラーの文言を返す。fsops の OpError なら Kind の文言にし、コピー先・移動先の側で起きたものにはマークを付ける（filer §8.8）。
 func Error(err error) string {
 	oe, ok := errors.AsType[*fsops.OpError](err)
 	if !ok || oe == nil {

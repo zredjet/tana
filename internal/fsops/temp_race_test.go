@@ -10,7 +10,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// replaceTemp は、フォルダ dir にある fsops の一時ファイル（.fsops-*.tmp）を、中身の違う別のファイルに置き換え、そのパスを返す。
+// replaceTemp は、フォルダ dir にある fsops の一時ファイル（.fsops-*.tmp）を、内容の違う別のファイルに置き換え、そのパスを返す。
 func replaceTemp(t *testing.T, dir string) string {
 	t.Helper()
 	for _, name := range testfs.ListNames(t, dir) {
@@ -29,7 +29,7 @@ func replaceTemp(t *testing.T, dir string) string {
 }
 
 // TestCopyTempReplacedBeforeFinalRename は、書き終えた一時ファイルが、最終名にする直前に別のファイルへ置き換えられても（フックで注入）、
-// その置き換えたファイルを最終名にせず（新規・上書き・自動リネームのどれでも）、消しもしないことを確かめる（I1・I3。総点検の穴 3）。
+// その置き換えたファイルを最終名にせず（新規・上書き・自動リネームのどれでも）、消しもしないことを確認する（I1・I3。総点検の指摘 3）。
 func TestCopyTempReplacedBeforeFinalRename(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -79,8 +79,8 @@ func TestCopyTempReplacedBeforeFinalRename(t *testing.T) {
 }
 
 // TestTempReplacedBeforeVerify は、書き終えて fileID を記録した一時ファイルが、検証（§10.4）の前に別のファイルへ置き換えられ、
-// 検証などで失敗した場合に、置き換えたファイルを消さないことを確かめる（§10.1 の手順 8。fileID が一致する場合だけ削除する）。
-// VerifyHash では一時ファイルの読み直しで、VerifySize ではコピー元の変化で失敗させる。
+// 検証などで失敗した場合に、置き換えたファイルを消さないことを確認する（§10.1 の手順 8。fileID が一致する場合だけ削除する）。
+// VerifyHash では一時ファイルの再読み込みで、VerifySize ではコピー元の変化で失敗させる。
 func TestTempReplacedBeforeVerify(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -143,9 +143,9 @@ func replaceTempNewID(t *testing.T, dir string) string {
 	return ""
 }
 
-// TestTempReplacedDuringFinalRename は、一時ファイルを確かめてから最終名にするまでの間に、一時ファイルが別のファイルに置き換えられた場合
-// （フックで注入）、最終名には置き換えたものが置かれているので、Failed ではなく Partial（KindSourceChanged）と報告することを確かめる
-// （§10.1 の手順 7、§7.4）。新規と上書きの両方。Windows の exFAT・FAT32 では最終名にした後に確かめないので、一時フォルダだけで行う。
+// TestTempReplacedDuringFinalRename は、一時ファイルを確認してから最終名にするまでの間に、一時ファイルが別のファイルに置き換えられた場合
+// （フックで注入）、最終名には置き換えたものが置かれているので、Failed ではなく Partial（KindSourceChanged）と報告することを確認する
+// （§10.1 の手順 7、§7.4）。新規と上書きの両方。Windows の exFAT・FAT32 では最終名にした後に確認しないので、一時フォルダだけで行う。
 func TestTempReplacedDuringFinalRename(t *testing.T) {
 	t.Parallel()
 	for _, overwrite := range []bool{false, true} {
@@ -164,7 +164,7 @@ func TestTempReplacedDuringFinalRename(t *testing.T) {
 			}
 			injected := false
 			h := &testHooks{lockFault: func(op, p string) bool {
-				// 一時ファイルを確かめた直後、リネームの直前に呼ばれる。使用中の失敗は注入しない。
+				// 一時ファイルを確認した直後、リネームの直前に呼ばれる。使用中の失敗は注入しない。
 				if op == "rename" && !injected {
 					injected = true
 					replaceTempNewID(t, dest)

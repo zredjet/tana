@@ -10,7 +10,7 @@ import (
 )
 
 // TestAppleDoubleNamesOrdinary は、OS が拡張属性の保存に使わないボリューム（Windows・Linux のすべて、macOS の APFS）では、
-// `名前` と並ぶ `._名前` も通常のファイルとしてコピー・移動されることを確かめる（§8.5）。
+// `名前` と並ぶ `._名前` も通常のファイルとしてコピー・移動されることを確認する（§8.5）。
 func TestAppleDoubleNamesOrdinary(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

@@ -26,7 +26,7 @@ func quarantine(t *testing.T, path string) []byte {
 	return buf[:n]
 }
 
-// TestCopyQuarantine は、com.apple.quarantine がファイルに保持され、exFAT・FAT32 のコピー先でも保持されることを確かめる（§15、V6）。
+// TestCopyQuarantine は、com.apple.quarantine がファイルに保持され、exFAT・FAT32 のコピー先でも保持されることを確認する（§15、V6）。
 // フォルダとリンクには付けない。
 func TestCopyQuarantine(t *testing.T) {
 	t.Parallel()

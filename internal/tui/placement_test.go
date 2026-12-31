@@ -13,7 +13,7 @@ import (
 	"github.com/zredjet/tana/internal/screen"
 )
 
-// TestDrawersComplete は、重ねる部品のすべての役割に、配置と描き方があることを確かめる（作業場とペインは Draw が描く）。
+// TestDrawersComplete は、重ねる部品のすべての役割に、配置と描き方があることを確認する（ワークスペースとペインは Draw が描く）。
 func TestDrawersComplete(t *testing.T) {
 	t.Parallel()
 	for _, r := range app.AllRoles() {
@@ -27,7 +27,7 @@ func TestDrawersComplete(t *testing.T) {
 	}
 }
 
-// TestCursorOnlyWhenFocused は、本物のカーソル（IME の変換中の文字が出る所）を、道筋の一番内側の部品の描き方だけが置くことを確かめる（G8）。
+// TestCursorOnlyWhenFocused は、本物のカーソル（IME の変換中の文字が出る位置）を、経路の一番内側の部品の描き方だけが置くことを確認する（G8）。
 func TestCursorOnlyWhenFocused(t *testing.T) {
 	t.Parallel()
 	for _, open := range []rune{'g', 'n'} {
@@ -46,7 +46,7 @@ func TestCursorOnlyWhenFocused(t *testing.T) {
 	}
 }
 
-// TestThemeComplete は、見た目の表のすべての意味の名前が、既定の値を持つことを確かめる（G15）。
+// TestThemeComplete は、見た目の表のすべての意味の名前が、既定の値を持つことを確認する（G15）。
 func TestThemeComplete(t *testing.T) {
 	t.Parallel()
 	v := reflect.ValueOf(defaultTheme)
@@ -57,7 +57,7 @@ func TestThemeComplete(t *testing.T) {
 	}
 }
 
-// TestDialogKeepsKeys は、ダイアログの高さが画面に足りないときも、キーの案内の行（最後の行）を残すことを確かめる。
+// TestDialogKeepsKeys は、ダイアログの高さが画面に足りないときも、キーの案内の行（最後の行）を残すことを確認する。
 // 残さないと、確定のキー（完全削除の y）が見えないまま、確定できる状態になる（U2）。本文は切り詰め、残りの行数を示す。
 func TestDialogKeepsKeys(t *testing.T) {
 	t.Parallel()

@@ -1,4 +1,4 @@
-// tuiprobe は、端末の文字幅とキー入力を実測し、TUI の土台を手で確かめるプログラム（docs/SPEC-filer.md §12.1、docs/SPEC-tui.md §9）。
+// tuiprobe は、端末の文字幅とキー入力を実測し、TUI の土台を手で確認するプログラム（docs/SPEC-filer.md §12.1、docs/SPEC-tui.md §9）。
 //
 //	tuiprobe width  [-terminal 名前] [-o ファイル] [-hold 秒] [-output 方法] [-vtinput=true|false]
 //	tuiprobe keys   [-terminal 名前] [-o ファイル] [-vtinput] [-output 方法] [-steps ID,...]
@@ -29,13 +29,13 @@ import (
 
 const usageText = `使い方:
   tuiprobe width [-terminal 名前] [-o ファイル] [-hold 秒] [-output 方法] [-vtinput=true|false]
-      文字列ごとに、端末が進めた桁数をカーソル位置の問い合わせで測る。最後に、ずれの広がりを見る画面を -hold 秒だけ出す。
+      文字列ごとに、端末が進めた桁数をカーソル位置の問い合わせで計測する。最後に、ずれの広がりを見る画面を -hold 秒だけ出す。
   tuiprobe keys [-terminal 名前] [-o ファイル] [-vtinput] [-output 方法] [-steps ID,...]
       案内に従って押したキーを、届いたまま（Unix はバイト列、Windows は入力のレコード）記録する。
       -steps を付けると、その手順だけを記録し、ファイルにある同じ節の同じ手順を置き換える（撮り直し）。
   tuiprobe modes [-terminal 名前] [-o ファイル] [-hold 秒] [-decrqm=true|false]
       制御シーケンス（同期出力・自動改行・カーソル・bracketed paste）が使えるか（VT5）と、
-      位置の指定で書記素クラスタの結合が切れるか（VT7）を、カーソル位置の問い合わせで測る。
+      位置の指定で書記素クラスタの結合が切れるか（VT7）を、カーソル位置の問い合わせで計測する。
       -decrqm は DECRQM の問い合わせを送るか（既定は Terminal.app 以外で送る）。
   tuiprobe screen [-terminal 名前] [-o ファイル] [-selftest panic|worker-panic|signal] [-selftest-after 秒]
       確認用の画面（2 つのペインの 10 万行の一覧、入力欄、進捗、panic の試験）。キー・大きさの変更・終わり方を記録する（VU1・VU4・VT4）。
@@ -43,7 +43,7 @@ const usageText = `使い方:
 
 共通の引数:
   -terminal 名前         端末の名前（例: Terminal.app、iTerm2、Windows Terminal、conhost）。省略すると環境変数から推測する
-  -terminal-version 版   端末の版
+  -terminal-version バージョン   端末のバージョン
   -font 名前             フォントの名前と大きさ
   -note 文               メモ
   -o ファイル            結果のファイル（既定は <端末>-<日付>.json）
@@ -178,13 +178,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "screen":
 		name = "screen"
 		if o.selfTest.kind != "" {
-			name += "_selftest_" + strings.ReplaceAll(o.selfTest.kind, "-", "_") // 手で確かめた記録（screen）を上書きしない
+			name += "_selftest_" + strings.ReplaceAll(o.selfTest.kind, "-", "_") // 手で確認した記録（screen）を上書きしない
 		}
 		var res *screenSection
 		res, runErr = runScreen(t, sec, o.selfTest)
 		result = res
 		if o.selfTest.kind == "" && res != nil {
-			// 手で確かめた記録は、起動するたびに配列の後ろに加える（起動し直しても、前の記録が消えないように）。
+			// 手で確認した記録は、起動するたびに配列の後ろに加える（再起動しても、前の記録が消えないように）。
 			runs, err := appendRun(o.out, name, res)
 			if err != nil {
 				runErr = errors.Join(runErr, err)

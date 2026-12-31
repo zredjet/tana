@@ -8,7 +8,7 @@ import (
 )
 
 // TestLayoutMatchesFormulas は、配置の補助が、フェーズ22までの画面ごとの式と同じ結果になることを、
-// ゴールデンファイルにない大きさ（幅 80〜200・高さ 24〜60）で確かめる。
+// ゴールデンファイルにない大きさ（幅 80〜200・高さ 24〜60）で確認する。
 func TestLayoutMatchesFormulas(t *testing.T) {
 	t.Parallel()
 	for cols := 80; cols <= 200; cols++ {

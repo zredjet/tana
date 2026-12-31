@@ -4,7 +4,7 @@ import (
 	"testing"
 )
 
-// TestPlanAccessorsReturnCopies は、Plan の取得メソッドが返した値を変更しても計画が変わらないことを確かめる（SPEC §5）。
+// TestPlanAccessorsReturnCopies は、Plan の取得メソッドが返した値を変更しても計画が変わらないことを確認する（SPEC §5）。
 func TestPlanAccessorsReturnCopies(t *testing.T) {
 	t.Parallel()
 	p := &Plan{

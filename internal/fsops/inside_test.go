@@ -7,7 +7,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// TestDestInside は、コピー先がコピー元の内側か（§8.3）の判定を確かめる。リンク経由の場合を含む（§18.4「計画」）。
+// TestDestInside は、コピー先がコピー元の内側か（§8.3）の判定を確認する。リンク経由の場合を含む（§18.4「計画」）。
 func TestDestInside(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -45,7 +45,7 @@ func TestDestInside(t *testing.T) {
 	}
 }
 
-// TestDestInsideCaseAlias は、大文字小文字の違うパスで指した内側のフォルダも内側と判定することを確かめる（文字列で比べない）。
+// TestDestInsideCaseAlias は、大文字小文字の違うパスで指した内側のフォルダも内側と判定することを確認する（文字列で比べない）。
 func TestDestInsideCaseAlias(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -59,7 +59,7 @@ func TestDestInsideCaseAlias(t *testing.T) {
 	}
 }
 
-// TestDestInsideJunction は、ジャンクション経由でコピー元の内側を指すコピー先を内側と判定することを確かめる（§18.4「計画」、Windows）。
+// TestDestInsideJunction は、ジャンクション経由でコピー元の内側を指すコピー先を内側と判定することを確認する（§18.4「計画」、Windows）。
 func TestDestInsideJunction(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -87,7 +87,7 @@ func TestDestInsideJunction(t *testing.T) {
 	}
 }
 
-// TestDestInsideLongPath は、260 文字を超えるパスでも判定できることを確かめる。
+// TestDestInsideLongPath は、260 文字を超えるパスでも判定できることを確認する。
 func TestDestInsideLongPath(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -99,7 +99,7 @@ func TestDestInsideLongPath(t *testing.T) {
 	}
 }
 
-// TestDestInsideOtherVolume は、別のボリュームのコピー先を内側と判定しないことを確かめる。
+// TestDestInsideOtherVolume は、別のボリュームのコピー先を内側と判定しないことを確認する。
 func TestDestInsideOtherVolume(t *testing.T) {
 	t.Parallel()
 	cross := testfs.CrossVolDir(t)

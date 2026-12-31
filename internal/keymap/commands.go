@@ -5,7 +5,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops"
 )
 
-// Command は、キーに割り当てる操作と、その安定した名前（ID）。ID は、キーの表・案内・ヘルプと、後の版の設定ファイル・パレットで使う（filer §4）。
+// Command は、キーに割り当てる操作と、その安定した名前（ID）。ID は、キーの表・案内・ヘルプと、後のバージョンの設定ファイル・パレットで使う（filer §4）。
 type Command struct {
 	ID     string
 	Action app.Action // Role は入れない（キーを解決した役割を Resolver が入れる）

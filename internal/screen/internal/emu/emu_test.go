@@ -2,7 +2,7 @@ package emu
 
 import "testing"
 
-// TestErrors は、screen が出力しないはずの制御文字・シーケンス・文字を、誤りとして記録することを確かめる
+// TestErrors は、screen が出力しないはずの制御文字・シーケンス・文字を、誤りとして記録することを確認する
 // （screen のテストの T2 の確認は、これに頼る）。
 func TestErrors(t *testing.T) {
 	t.Parallel()
@@ -67,7 +67,7 @@ func TestCellsAndStyle(t *testing.T) {
 	}
 }
 
-// TestSynchronized は、同期出力の開始と終わりを覚えることを確かめる（screen が囲み忘れていないかの確認に使う）。
+// TestSynchronized は、同期出力の開始と終わりを記憶することを確認する（screen が囲み忘れていないかの確認に使う）。
 func TestSynchronized(t *testing.T) {
 	t.Parallel()
 	e := New(4, 1)
@@ -81,8 +81,8 @@ func TestSynchronized(t *testing.T) {
 	}
 }
 
-// TestJoinLeft は、左のセルと結合する端末の模擬を確かめる（Windows Terminal・iTerm2。tui §9 の VT7）。
-// 左のセルと 1 つの書記素クラスタになる文字は、位置を指定し直しても左のセルにまとめ、桁を進めない。
+// TestJoinLeft は、左のセルと結合する端末の模擬を確認する（Windows Terminal・iTerm2。tui §9 の VT7）。
+// 左のセルと 1 つの書記素クラスタになる文字は、位置を再指定しても左のセルにまとめ、桁を進めない。
 func TestJoinLeft(t *testing.T) {
 	t.Parallel()
 	e := New(8, 1)

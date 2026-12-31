@@ -32,7 +32,7 @@ func idStatFromStat(st *unix.Stat_t) idStat {
 	id.vol = uint64(st.Dev)
 	ino := uint64(st.Ino)
 	if ino >= syntheticIno && st.Size == 0 && st.Mode&unix.S_IFMT == unix.S_IFREG {
-		// fileID では同一性を確かめられないので、「そのボリュームの空のファイル」を表す一定の値にする（§8.3）。
+		// fileID では同一性を確認できないので、「そのボリュームの空のファイル」を表す一定の値にする（§8.3）。
 		// 照合は、一緒に比べる種類・大きさ・更新日時で行うことになる。空のファイルはデータを持たないので、取り違えても失うデータはない。
 		ino = syntheticIno
 	}

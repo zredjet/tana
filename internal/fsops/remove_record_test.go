@@ -47,7 +47,7 @@ func keptWith(out removeOutcome, path string, kind Kind) bool {
 	})
 }
 
-// TestRemoveRecordedAll は、記録から変わっていないツリーをすべて削除することを確かめる（§13.3）。
+// TestRemoveRecordedAll は、記録から変わっていないツリーをすべて削除することを確認する（§13.3）。
 func TestRemoveRecordedAll(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -72,7 +72,7 @@ func TestRemoveRecordedAll(t *testing.T) {
 	checkMarkers(t, root)
 }
 
-// TestRemoveRecordedKeepsChanged は、記録の後に変更・追加・置き換えられたものを削除しないことを確かめる（I2、§18.4）。
+// TestRemoveRecordedKeepsChanged は、記録の後に変更・追加・置き換えられたものを削除しないことを確認する（I2、§18.4）。
 func TestRemoveRecordedKeepsChanged(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -118,7 +118,7 @@ func TestRemoveRecordedKeepsChanged(t *testing.T) {
 	}
 }
 
-// TestRemoveRecordedDirReplacedByLink は、記録したフォルダが入り込む前にリンクへ置き換えられても、リンクの先に入り込まないことを確かめる（I4）。
+// TestRemoveRecordedDirReplacedByLink は、記録したフォルダが入り込む前にリンクへ置き換えられても、リンクの先に入り込まないことを確認する（I4）。
 func TestRemoveRecordedDirReplacedByLink(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -142,7 +142,7 @@ func TestRemoveRecordedDirReplacedByLink(t *testing.T) {
 	}
 }
 
-// TestRemoveRecordedCancel は、移動元の削除中にキャンセルされたら、そこで止まることを確かめる（§16）。
+// TestRemoveRecordedCancel は、移動元の削除中にキャンセルされたら、そこで止まることを確認する（§16）。
 func TestRemoveRecordedCancel(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -170,7 +170,7 @@ func TestRemoveRecordedCancel(t *testing.T) {
 	}
 }
 
-// TestRemoveRecordedReadOnly は、読み取り専用の扱いを確かめる（§13.3）。
+// TestRemoveRecordedReadOnly は、読み取り専用の扱いを確認する（§13.3）。
 // Windows: 照合で一致した読み取り専用のファイルは属性を外して削除する。使用中で削除できなければ属性を元に戻す。
 // macOS: ロック（UF_IMMUTABLE）は外さず、KindReadOnly で残す。
 func TestRemoveRecordedReadOnly(t *testing.T) {
@@ -217,7 +217,7 @@ func TestRemoveRecordedReadOnly(t *testing.T) {
 }
 
 // TestRemoveRecordedReportsAdded は、記録の後に移動元へ追加されたエントリ（移動先にはない）を、消さずに Details で 1 件ずつ報告することを
-// 確かめる（§11.2 の手順 4「残ったパスを Details で報告する」、§13.3）。同じフォルダの中で別のエントリが失敗した場合も報告する。
+// 確認する（§11.2 の手順 4「残ったパスを Details で報告する」、§13.3）。同じフォルダの中で別のエントリが失敗した場合も報告する。
 // 衝突の決定による Skip で残したものは報告しない。
 func TestRemoveRecordedReportsAdded(t *testing.T) {
 	t.Parallel()

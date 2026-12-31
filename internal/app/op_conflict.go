@@ -65,7 +65,7 @@ func (c *conflictsComp) conflictsView() ConflictsView {
 			v.Unset++
 		}
 	}
-	v.Warnings = f.warnings // 決定を変えたときに計算し直す（fsops §6.4）
+	v.Warnings = f.warnings // 決定を変えたときに再計算する（fsops §6.4）
 	v.Rows = conflictRows(cs, c.collapsed, c.unsetOnly)
 	c.cursor = max(min(c.cursor, len(v.Rows)-1), 0)
 	v.Cursor = c.cursor
@@ -138,7 +138,7 @@ func conflictByID(cs []fsops.Conflict, id fsops.ConflictID) (fsops.Conflict, boo
 	return cs[id-1], true
 }
 
-// setConflictRows は、衝突の一覧を描いた行数を覚える（ページ単位の移動に使う）。
+// setConflictRows は、衝突の一覧を描いた行数を記録する（ページ単位の移動に使う）。
 func (a *App) setConflictRows(n int) {
 	for _, m := range a.modals {
 		if c, ok := m.c.(*conflictsComp); ok {
@@ -246,7 +246,7 @@ func (c *conflictsComp) commands() commandTable {
 	})
 }
 
-// decide は決定を設定し、警告（空き容量の見込みは決定で変わる）を計算し直す。使えることは呼ぶ側で確かめている。
+// decide は決定を設定し、警告（空き容量の見込みは決定で変わる）を再計算する。使えることは呼ぶ側で確認している。
 func (a *App) decide(f *flow, id fsops.ConflictID, d fsops.Decision) {
 	if err := f.plan.Decide(id, d); err != nil {
 		a.logErr(err)

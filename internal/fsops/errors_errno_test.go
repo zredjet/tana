@@ -13,7 +13,7 @@ type errnoCase struct {
 	want  Kind
 }
 
-// wrapForms は、os パッケージなどが返す形で errno を包んだエラーを返す。
+// wrapForms は、os パッケージなどが返す形で errno をラップしたエラーを返す。
 func wrapForms(errno syscall.Errno) []error {
 	return []error{
 		errno,
@@ -24,9 +24,9 @@ func wrapForms(errno syscall.Errno) []error {
 	}
 }
 
-// testErrnoTable は、表の各エラー番号が、どの包み方でも期待どおりに分類されることを確かめる。
-// 表には readOnly を使うエラー番号を入れない（testReadOnlyErrno で確かめる）。
-// 表のエラー番号では readOnly が呼ばれないことも確かめる。
+// testErrnoTable は、表の各エラー番号が、どのラップの方法でも期待どおりに分類されることを確認する。
+// 表には readOnly を使うエラー番号を入れない（testReadOnlyErrno で確認する）。
+// 表のエラー番号では readOnly が呼ばれないことも確認する。
 func testErrnoTable(t *testing.T, cases []errnoCase) {
 	t.Helper()
 	for _, c := range cases {
@@ -43,7 +43,7 @@ func testErrnoTable(t *testing.T, cases []errnoCase) {
 	}
 }
 
-// testErrnoWithOpts は、errno を o で分類すると、どの包み方でも want になることを確かめる。
+// testErrnoWithOpts は、errno を o で分類すると、どのラップの方法でも want になることを確認する。
 func testErrnoWithOpts(t *testing.T, errno syscall.Errno, o classifyOpts, want Kind) {
 	t.Helper()
 	for _, err := range wrapForms(errno) {
@@ -53,7 +53,7 @@ func testErrnoWithOpts(t *testing.T, errno syscall.Errno, o classifyOpts, want K
 	}
 }
 
-// testReadOnlyErrno は、errno が readOnly の結果に応じて KindReadOnly か KindPermission になることを確かめる。
+// testReadOnlyErrno は、errno が readOnly の結果に応じて KindReadOnly か KindPermission になることを確認する。
 func testReadOnlyErrno(t *testing.T, errno syscall.Errno) {
 	t.Helper()
 	tests := []struct {

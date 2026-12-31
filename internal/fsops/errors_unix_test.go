@@ -57,7 +57,7 @@ func TestClassifyErrnoUnix(t *testing.T) {
 	testErrnoWithOpts(t, unix.ENOENT, classifyOpts{noFollow: true}, KindNotFound)
 }
 
-// TestClassifyRealErrorsUnix は、Unix に固有の実際のエラーが期待どおりに分類されることを確かめる。
+// TestClassifyRealErrorsUnix は、Unix に固有の実際のエラーが期待どおりに分類されることを確認する。
 func TestClassifyRealErrorsUnix(t *testing.T) {
 	t.Parallel()
 	dir := testfs.TempDir(t)

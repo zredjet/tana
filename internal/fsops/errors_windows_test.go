@@ -60,7 +60,7 @@ func TestClassifyErrnoWindows(t *testing.T) {
 	testErrnoWithOpts(t, windows.ERROR_ACCESS_DENIED, classifyOpts{symlinkCreate: true}, KindPermission)
 }
 
-// TestClassifyLockedWindows は、共有モード 0 で開かれたファイルを開くと KindLocked になることを確かめる。
+// TestClassifyLockedWindows は、共有モード 0 で開かれたファイルを開くと KindLocked になることを確認する。
 func TestClassifyLockedWindows(t *testing.T) {
 	t.Parallel()
 	path := filepath.Join(testfs.TempDir(t), "locked.txt")

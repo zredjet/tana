@@ -14,7 +14,7 @@ import (
 )
 
 // checkStrings は、列挙型の各値の String() が prefix で始まる一意の識別子であり、
-// 範囲外の値が "<型名>(<数値>)" になることを確かめる。
+// 範囲外の値が "<型名>(<数値>)" になることを確認する。
 func checkStrings[T interface {
 	~int
 	fmt.Stringer
@@ -167,7 +167,7 @@ func TestClassifyGeneric(t *testing.T) {
 	}
 }
 
-// TestClassifyRealErrors は、実際の OS のエラーが期待どおりに分類されることを確かめる。
+// TestClassifyRealErrors は、実際の OS のエラーが期待どおりに分類されることを確認する。
 func TestClassifyRealErrors(t *testing.T) {
 	t.Parallel()
 	dir := testfs.TempDir(t)

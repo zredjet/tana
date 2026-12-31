@@ -6,19 +6,19 @@ import (
 	"github.com/zredjet/tana/internal/lineedit"
 )
 
-// UI の骨格（filer §4）: 部品・置き方・フォーカスの道筋・門。
+// UI の骨格（filer §4）: 部品・置き方・フォーカスの経路・ゲート。
 //
-// 画面の状態は、部品（component）の木で持つ。土台は作業場（Workspace）で、その上に重ねる部品（modals）を積む。
-// キーは、フォーカスの道筋（一番上の根から、フォーカスのある子をたどった並び）の内側の部品から届け、
+// 画面の状態は、部品（component）の木で持つ。土台はワークスペース（Workspace）で、その上に重ねる部品（modals）を積む。
+// キーは、フォーカスの経路（一番上の根から、フォーカスのある子をたどった並び）の内側の部品から届け、
 // 部品の操作表（commandTable）に載った操作だけを行う。
-// 門（Gate）: 操作表の各行は、描く前でも行う（GateFree）か、部品が現れてから画面を描いた後だけ行う（GateAfterDraw）かを必ず宣言する（U2）。
+// ゲート（Gate）: 操作表の各行は、描く前でも行う（GateFree）か、部品が現れてから画面を描いた後だけ行う（GateAfterDraw）かを必ず宣言する（U2）。
 
 // Role は、部品の役割。キーの割り当ての表と、描き方を決める。
 type Role int
 
 const (
 	RoleNone      Role = iota
-	RoleWorkspace      // 作業場（ペインの外の閲覧の操作）
+	RoleWorkspace      // ワークスペース（ペインの外の閲覧の操作）
 	RolePane           // 操作中のペイン
 	RoleHelp           // ヘルプ
 	RolePath           // パスの入力（g）
@@ -34,7 +34,7 @@ const (
 	RoleDelete         // 完全削除の確認（filer §8.6）
 )
 
-// AllRoles は、すべての役割を返す（テストで、役割ごとの表がそろっていることを確かめる）。
+// AllRoles は、すべての役割を返す（テストで、役割ごとの表がそろっていることを確認する）。
 func AllRoles() []Role {
 	var out []Role
 	for r := RoleWorkspace; r <= RoleDelete; r++ {
@@ -43,7 +43,7 @@ func AllRoles() []Role {
 	return out
 }
 
-// Gate は、画面を描く前に届いた操作を行うか（filer §4 の門。U2）。0 は使わない（どの行も意図して選ぶ）。
+// Gate は、画面を描く前に届いた操作を行うか（filer §4 のゲート。U2）。0 は使わない（どの行も意図して選ぶ）。
 type Gate int
 
 const (
@@ -73,8 +73,8 @@ type component interface {
 type mounted struct {
 	c       component
 	id      int // 部品の ID
-	owner   int // 持ち主の ID（ファイル操作の流れなど。0 ならなし）
-	shownAt int // 道筋の一番内側になったときの a.frames。これより後に描いてから届いた AfterDraw の操作だけを行う
+	owner   int // 所有者の ID（ファイル操作の流れなど。0 ならなし）
+	shownAt int // 経路の一番内側になったときの a.frames。これより後に描いてから届いた AfterDraw の操作だけを行う
 }
 
 // View は、部品の内容（tui が描く）。
@@ -87,12 +87,12 @@ func (a *App) push(c component, owner int) {
 	a.modals = append(a.modals, &mounted{c: c, id: a.newID(), owner: owner})
 }
 
-// pushAsync は、作業用の goroutine の結果で、作業場の上に部品 c を重ねる（filer §4。G6）。
+// pushAsync は、作業用の goroutine の結果で、ワークスペースの上に部品 c を重ねる（filer §4。G6）。
 // 利用者が閲覧で打っているキーを、急に出た部品が横取りしないように、操作がすべて AfterDraw の部品だけを重ねる。
 // 重ねなければ false。
 func (a *App) pushAsync(c component) bool {
 	if len(a.modals) > 0 {
-		return false // 作業場にフォーカスがない（ほかの部品の下に隠れて、描いた後の扱いにならないように）
+		return false // ワークスペースにフォーカスがない（ほかの部品の下に隠れて、描いた後の扱いにならないように）
 	}
 	for _, cmd := range c.commands() {
 		if cmd.gate != GateAfterDraw {
@@ -103,7 +103,7 @@ func (a *App) pushAsync(c component) bool {
 	return true
 }
 
-// replaceOwned は、持ち主 owner の一番上の部品を c に置き換える。なければ false。
+// replaceOwned は、所有者 owner の一番上の部品を c に置き換える。なければ false。
 func (a *App) replaceOwned(owner int, c component) bool {
 	for i := len(a.modals) - 1; i >= 0; i-- {
 		if a.modals[i].owner == owner {
@@ -127,7 +127,7 @@ func (a *App) remove(m *mounted) {
 	a.modals = slices.DeleteFunc(a.modals, func(x *mounted) bool { return x == m })
 }
 
-// removeOwned は、持ち主 owner の部品をすべて下ろし、持ち主の作業を止める（filer §4。持ち主がいなくなったら、その作業も止める）。
+// removeOwned は、所有者 owner の部品をすべて下ろし、所有者の作業を止める（filer §4。所有者がいなくなったら、その作業も止める）。
 func (a *App) removeOwned(owner int) {
 	a.cancelOwned(owner)
 	a.modals = slices.DeleteFunc(a.modals, func(x *mounted) bool { return x.owner == owner })
@@ -149,9 +149,9 @@ func (a *App) topRole() Role {
 	return RoleNone
 }
 
-// ---- フォーカスの道筋 ----
+// ---- フォーカスの経路 ----
 
-// path は、フォーカスの道筋を、内側から外側の順に返す。重ねる部品があれば、一番上のものが根になり、作業場へは渡らない。
+// path は、フォーカスの経路を、内側から外側の順に返す。重ねる部品があれば、一番上のものが根になり、ワークスペースへは渡らない。
 func (a *App) path() []*mounted {
 	root := a.top()
 	if root == nil {
@@ -165,7 +165,7 @@ func (a *App) path() []*mounted {
 	return out
 }
 
-// FocusPath は、フォーカスの道筋の役割を、内側から外側の順に返す（tui がキーの表を引く順）。
+// FocusPath は、フォーカスの経路の役割を、内側から外側の順に返す（tui がキーの表を引く順）。
 func (a *App) FocusPath() []Role {
 	var out []Role
 	for _, m := range a.path() {
@@ -174,13 +174,13 @@ func (a *App) FocusPath() []Role {
 	return out
 }
 
-// focusKey は、道筋の一番内側の部品と役割（どちらかが変われば、門を掛け直す。filer §4）。
+// focusKey は、経路の一番内側の部品と役割（どちらかが変われば、ゲートを再設定する。filer §4）。
 type focusKey struct {
 	id   int
 	role Role
 }
 
-// settleFocus は、道筋の一番内側が変わっていれば、その時点を記録する（Do と Update の終わりに呼ぶ）。
+// settleFocus は、経路の一番内側が変わっていれば、その時点を記録する（Do と Update の終わりに呼ぶ）。
 // 重ねた、下ろして下の部品が現れた、フォーカスやモードが変わった、のどれでも、ここで記録する。
 func (a *App) settleFocus() {
 	m := a.path()[0]
@@ -190,8 +190,8 @@ func (a *App) settleFocus() {
 	}
 }
 
-// KeyPressed は、キー入力があったことを知らせる。メッセージ行を消す（filer §5.1）。
-// 道筋の一番内側の部品が消さないとき（計画を作成中の表示の間）は消さない。Do が呼ぶ。
+// KeyPressed は、キー入力があったことを通知する。メッセージ行を消す（filer §5.1）。
+// 経路の一番内側の部品が消さないとき（計画を作成中の表示の間）は消さない。Do が呼ぶ。
 // 操作にならないキー入力でも消すため、tui もキー入力のたびに呼ぶ形にする（今の tui は Planning を見て ClearMessage を呼ぶ。フェーズ23で keymap に替えるときに、これに替える）。
 func (a *App) KeyPressed() {
 	if !a.path()[0].c.keepsMessage(a) {
@@ -199,8 +199,8 @@ func (a *App) KeyPressed() {
 	}
 }
 
-// dispatch は、操作 act を道筋の部品に届ける。act.Role があればその役割の部品に、なければ内側から見て、
-// 操作表にその操作を持つ最初の部品に届ける。門で捨てる操作と、届け先のない操作は何もしない。
+// dispatch は、操作 act を経路の部品に届ける。act.Role があればその役割の部品に、なければ内側から見て、
+// 操作表にその操作を持つ最初の部品に届ける。ゲートで捨てる操作と、届け先のない操作は何もしない。
 func (a *App) dispatch(act Action) []Cmd {
 	for _, m := range a.path() {
 		if act.Role != RoleNone && m.c.role() != act.Role {
@@ -223,7 +223,7 @@ func (a *App) dispatch(act Action) []Cmd {
 
 // ---- tui が読む状態 ----
 
-// Modals は、作業場の上に重ねた部品の内容を、下から順に返す。
+// Modals は、ワークスペースの上に重ねた部品の内容を、下から順に返す。
 func (a *App) Modals() []View {
 	var out []View
 	for _, m := range a.modals {
@@ -232,7 +232,7 @@ func (a *App) Modals() []View {
 	return out
 }
 
-// SetListRows は、役割 r の一覧を描いた行数を覚える（ページ単位の移動に使う。衝突・結果）。
+// SetListRows は、役割 r の一覧を描いた行数を記録する（ページ単位の移動に使う。衝突・結果）。
 func (a *App) SetListRows(r Role, n int) {
 	switch r {
 	case RoleConflicts:
@@ -253,7 +253,7 @@ func ModalView[T View](a *App) (T, bool) {
 	return zero, false
 }
 
-// RoleCommands は、役割 r の部品が受け付ける操作を返す（tui の keymap のテストで、表と照らし合わせる）。
+// RoleCommands は、役割 r の部品が受け付ける操作を返す（tui の keymap のテストで、表と照合する）。
 func RoleCommands(r Role) []ActionKind {
 	var out []ActionKind
 	for k := range tableOf(r) {
@@ -326,7 +326,7 @@ func editCommands(e func() *lineedit.Editor, guard func() bool, after func()) co
 	return t
 }
 
-// listCommands は、一覧のカーソルの移動の操作表（衝突・結果）。門は役割が決める（衝突は AfterDraw、結果は Free）。
+// listCommands は、一覧のカーソルの移動の操作表（衝突・結果）。ゲートは役割が決める（衝突は AfterDraw、結果は Free）。
 // move は、カーソルを操作 k で動かす（moveCursor を使う）。
 func listCommands(gate Gate, move func(k ActionKind)) commandTable {
 	t := commandTable{}
@@ -336,7 +336,7 @@ func listCommands(gate Gate, move func(k ActionKind)) commandTable {
 	return t
 }
 
-// with は、操作表 t に rows の行を足した表を返す。
+// with は、操作表 t に rows の行を追加した表を返す。
 func (t commandTable) with(rows commandTable) commandTable {
 	for k, c := range rows {
 		t[k] = c

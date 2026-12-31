@@ -35,7 +35,7 @@ func raws(ev []Event) string {
 	return b.String()
 }
 
-// TestDecode は、バイト列の解釈を表で確かめる（tui §5）。どの行も、イベントの元の入力をつなぐと入力と一致する（T3）。
+// TestDecode は、バイト列の解釈を表で確認する（tui §5）。どの行も、イベントの元の入力をつなぐと入力と一致する（T3）。
 func TestDecode(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -117,7 +117,7 @@ func TestDecode(t *testing.T) {
 	}
 }
 
-// TestEscWait は、Esc の待ち時間を、時刻を渡して確かめる（スリープしない）。
+// TestEscWait は、Esc の待ち時間を、時刻を渡して確認する（スリープしない）。
 func TestEscWait(t *testing.T) {
 	t.Parallel()
 	var d Decoder
@@ -168,7 +168,7 @@ func TestEscWait(t *testing.T) {
 }
 
 // TestHeldEsc は、Esc を押し続けた（キーリピートで ESC が待ち時間より短い間隔で届き続けた）ときも、
-// 届くたびに Esc が確定し、保留中の入力が増え続けないことを確かめる。
+// 届くたびに Esc が確定し、保留中の入力が増え続けないことを確認する。
 func TestHeldEsc(t *testing.T) {
 	t.Parallel()
 	var d Decoder
@@ -194,7 +194,7 @@ func TestHeldEsc(t *testing.T) {
 	}
 }
 
-// TestLongCSI は、終わりのバイトが届かない長い CSI を、上限の長さで解釈できない入力にすることを確かめる（保留が増え続けないように）。
+// TestLongCSI は、終わりのバイトが届かない長い CSI を、上限の長さで解釈できない入力にすることを確認する（保留が増え続けないように）。
 func TestLongCSI(t *testing.T) {
 	t.Parallel()
 	in := "\x1b[" + strings.Repeat("1", 100)
@@ -209,7 +209,7 @@ func TestLongCSI(t *testing.T) {
 	}
 }
 
-// TestPasteWait は、終わりの印が届かない貼り付けの扱い（tui §5）を確かめる。
+// TestPasteWait は、終了マーカーが届かない貼り付けの扱い（tui §5）を確認する。
 func TestPasteWait(t *testing.T) {
 	t.Parallel()
 	sec := func(s float64) time.Time { return t0.Add(time.Duration(s * float64(time.Second))) }
@@ -224,7 +224,7 @@ func TestPasteWait(t *testing.T) {
 		t.Errorf("split paste = %v", strs(ev))
 	}
 
-	// 1 秒たつと、そこまでを貼り付けにする。その後も終わりの印までは貼り付け（キーとして解釈しない）。
+	// 1 秒たつと、そこまでを貼り付けにする。その後も終了マーカーまでは貼り付け（キーとして解釈しない）。
 	d = Decoder{}
 	d.Feed([]byte("\x1b[200~ab"), t0)
 	if ev := d.Tick(sec(1)); strings.Join(strs(ev), " | ") != `Paste("ab")` {
@@ -273,7 +273,7 @@ func TestPasteWait(t *testing.T) {
 		t.Errorf("Tick with PasteWait 100ms = %v", strs(ev))
 	}
 
-	// 開始の印だけが届いて終わった場合も、印をイベントに含める（T3）。
+	// 開始マーカーだけが届いて終わった場合も、マーカーをイベントに含める（T3）。
 	d = Decoder{}
 	d.Feed([]byte("\x1b[200~"), t0)
 	ev = d.Tick(far)
@@ -282,7 +282,7 @@ func TestPasteWait(t *testing.T) {
 	}
 }
 
-// TestCursorPositionExpected は、問い合わせを待っている間だけ、カーソル位置の報告として解釈することを確かめる。
+// TestCursorPositionExpected は、問い合わせを待っている間だけ、カーソル位置の報告として解釈することを確認する。
 func TestCursorPositionExpected(t *testing.T) {
 	t.Parallel()
 	var d Decoder

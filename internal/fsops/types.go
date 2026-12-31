@@ -53,7 +53,7 @@ type Plan struct {
 	totalFiles  int
 	totalBytes  int64
 	warnings    []*OpError
-	space       *spaceInfo // §6.4 の警告を決定に応じて計算し直すための記録（OpCopy / OpMove）
+	space       *spaceInfo // §6.4 の警告を決定に応じて再計算するための記録（OpCopy / OpMove）
 
 	mu      sync.Mutex // conflicts の Decision と started を守る
 	started bool       // Execute が開始された
@@ -90,7 +90,7 @@ func (p *Plan) TotalFiles() int { return p.totalFiles }
 func (p *Plan) TotalBytes() int64 { return p.totalBytes }
 
 // Warnings は実行を妨げない問題（空き容量不足の見込み、フォルダ内の走査エラーなど）のコピーを返す。
-// 空き容量と大きさの上限の警告は、呼んだ時点の衝突の決定で計算し直す（§6.4）。Decide の後に呼び直せば、決定を反映する。
+// 空き容量と大きさの上限の警告は、呼んだ時点の衝突の決定で再計算する（§6.4）。Decide の後に再度呼び出せば、決定を反映する。
 func (p *Plan) Warnings() []*OpError {
 	ws := make([]*OpError, len(p.warnings))
 	for i, w := range p.warnings {
@@ -334,7 +334,7 @@ const (
 	OutcomeFailed
 	OutcomePartial          // フォルダの一部だけ処理できた
 	OutcomeCopiedSourceKept // 移動: 移動先は完成したが、移動元の削除に失敗
-	OutcomeTrashUnconfirmed // ごみ箱: 元の場所から消えたが、ごみ箱に入ったことを確かめられなかった（完全に削除された可能性がある。§12.1）
+	OutcomeTrashUnconfirmed // ごみ箱: 元の場所から消えたが、ごみ箱に入ったことを確認できなかった（完全に削除された可能性がある。§12.1）
 )
 
 func (o Outcome) String() string {

@@ -22,7 +22,7 @@ func trashAvailableHere() bool {
 	return false
 }
 
-// TestNewPlanTrashPrecheck は、計画時のごみ箱の事前確認（§12.1）を確かめる。
+// TestNewPlanTrashPrecheck は、計画時のごみ箱の事前確認（§12.1）を確認する。
 // Linux と cgo なしの macOS では、計画時の Item.Err が KindTrashUnavailable になる（§18.4 の I5 の計画時の部分）。
 func TestNewPlanTrashPrecheck(t *testing.T) {
 	t.Parallel()
@@ -44,7 +44,7 @@ func TestNewPlanTrashPrecheck(t *testing.T) {
 }
 
 // TestTrashUnavailable は、ごみ箱が使えないビルド（Linux、cgo なしの macOS）で、計画時の Item.Err と実行結果の両方が
-// KindTrashUnavailable になり、ファイルが残ることを確かめる（§18.4 の I5、§12.3、§12.4）。CI の ubuntu と macOS の CGO_ENABLED=0 で実行する（§19）。
+// KindTrashUnavailable になり、ファイルが残ることを確認する（§18.4 の I5、§12.3、§12.4）。CI の ubuntu と macOS の CGO_ENABLED=0 で実行する（§19）。
 func TestTrashUnavailable(t *testing.T) {
 	t.Parallel()
 	if trashAvailableHere() {
@@ -68,7 +68,7 @@ func TestTrashUnavailable(t *testing.T) {
 	}
 }
 
-// TestTrash は、ファイル・フォルダ・シンボリックリンクがごみ箱に入り、元の場所から消え、ごみ箱の中にあることを確かめる（§18.4「ごみ箱」）。
+// TestTrash は、ファイル・フォルダ・シンボリックリンクがごみ箱に入り、元の場所から消え、ごみ箱の中にあることを確認する（§18.4「ごみ箱」）。
 // リンクを含むフォルダ（Windows ではジャンクションも）をごみ箱に入れても、リンクの先の目印ファイルが残る（§18.4 の I4）。
 // トップレベルのシンボリックリンクは、リンク自体だけが入る。FSOPS_TEST_TRASH=1 のときだけ実行する。
 func TestTrash(t *testing.T) {
@@ -125,7 +125,7 @@ func TestTrash(t *testing.T) {
 }
 
 // noRealTrash は、ごみ箱へ移す呼び出し（trashSys）を、呼ばれたらテストを失敗させるものに置き換えるフックを返す。
-// ごみ箱が使えないことを確かめるテストが、防御が壊れたときに本物のごみ箱を呼ばないようにする
+// ごみ箱が使えないことを確認するテストが、防御が壊れたときに本物のごみ箱を呼ばないようにする
 // （ごみ箱のテストは FSOPS_TEST_TRASH=1 のときだけ本物を使う。§18.2）。事前確認・実行時の再確認は通常どおり行われる。
 func noRealTrash(t *testing.T) *testHooks {
 	return &testHooks{trashCall: func(src string, info EntryInfo) (string, error) {
@@ -134,8 +134,8 @@ func noRealTrash(t *testing.T) *testHooks {
 	}}
 }
 
-// TestTrashPrecheckKinds は、事前確認の結果の分類を確かめる（§12.1）。使えないと確かめた場合だけ KindTrashUnavailable にし、
-// 確かめられなかった場合（エラー、設定を読めない）は、そのエラーの Kind にする（UI に完全削除を勧めさせないため）。
+// TestTrashPrecheckKinds は、事前確認の結果の分類を確認する（§12.1）。使えないと確認した場合だけ KindTrashUnavailable にし、
+// 確認できなかった場合（エラー、設定を読めない）は、そのエラーの Kind にする（UI に完全削除を勧めさせないため）。
 func TestTrashPrecheckKinds(t *testing.T) {
 	t.Parallel()
 	bg := context.Background()
@@ -167,7 +167,7 @@ func TestTrashPrecheckKinds(t *testing.T) {
 }
 
 // TestTrashUserCancelOneItem は、ごみ箱へ入れる呼び出しが KindCanceled を返しても（Windows の確認ダイアログで「いいえ」を選んだ。§12.2）、
-// ctx が中止されていなければ、その項目だけが失敗になり、残りの項目は処理を続けることを確かめる（§7.2。フェーズ21で決めた）。
+// ctx が中止されていなければ、その項目だけが失敗になり、残りの項目は処理を続けることを確認する（§7.2。フェーズ21で決めた）。
 // 残りを止めるのは ctx の中止だけ。ごみ箱の呼び出しはフックで差し替える（本物のごみ箱に触れない）。
 func TestTrashUserCancelOneItem(t *testing.T) {
 	t.Parallel()
@@ -175,7 +175,7 @@ func TestTrashUserCancelOneItem(t *testing.T) {
 	testfs.Build(t, root, testfs.Tree{"a.txt": testfs.File("a"), "b.txt": testfs.File("b")})
 	plan := mustPlan(t, Request{Op: OpTrash, Sources: []string{filepath.Join(root, "a.txt"), filepath.Join(root, "b.txt")}})
 	for i := range plan.items {
-		plan.items[i].Err = nil // ごみ箱のないビルドでも、実行の流れを確かめる（計画の時点の事前確認の結果を消す）
+		plan.items[i].Err = nil // ごみ箱のないビルドでも、実行の流れを確認する（計画の時点の事前確認の結果を消す）
 	}
 	var calls []string
 	h := &testHooks{bypassTrashPrecheck: true, trashCall: func(src string, _ EntryInfo) (string, error) {

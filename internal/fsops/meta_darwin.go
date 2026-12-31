@@ -14,7 +14,7 @@ const quarantineAttr = "com.apple.quarantine"
 // readExtra は、開いたコピー元 f の com.apple.quarantine を読む（§15）。なければ nil。s はエラーに使うパス。
 func readExtra(f *os.File, s string) ([]byte, error) {
 	fd := int(f.Fd())
-	for range 4 { // 読む間に大きくなった場合は読み直す
+	for range 4 { // 読む間に大きくなった場合は再読み込みする
 		n, err := ignoringEINTR2(func() (int, error) { return unix.Fgetxattr(fd, quarantineAttr, nil) })
 		if errors.Is(err, unix.ENOATTR) {
 			return nil, nil

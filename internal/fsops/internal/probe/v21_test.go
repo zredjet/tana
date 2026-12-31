@@ -8,7 +8,7 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// TestV21 は、排他リネーム（§8.4）の代わりになる不可分な操作が、ボリュームの種類ごとに使えるかを記録する（SPEC §20 V21。総点検の穴 5）。
+// TestV21 は、排他リネーム（§8.4）の代わりになる不可分な操作が、ボリュームの種類ごとに使えるかを記録する（SPEC §20 V21。総点検の指摘 5）。
 // §8.4 の代わりの手段（名前を確保してから置き換える）の残る危険を、別の操作で閉じられるかを判断するため。
 // ハードリンク（link。移動先があれば失敗する）と、OS ごとの操作（v21Ops。macOS の renamex_np の RENAME_EXCL・RENAME_SWAP と clonefile、
 // Linux の renameat2 の RENAME_NOREPLACE・RENAME_EXCHANGE、Windows の MoveFileExW(0)）を試す。

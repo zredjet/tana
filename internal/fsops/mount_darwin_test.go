@@ -28,8 +28,8 @@ func mountImage(t *testing.T, mountpoint string) {
 	})
 }
 
-// TestDeleteMountPoint は、完全削除で、フォルダの中のマウントポイントに入らず、マウントされたボリュームの中身を消さないこと、
-// そのエントリを KindMountPoint で報告し、計画でも警告すること、トップレベルのマウントポイントは計画で KindMountPoint になることを確かめる（§13.1）。
+// TestDeleteMountPoint は、完全削除で、フォルダの中のマウントポイントに入らず、マウントされたボリュームの内容を消さないこと、
+// そのエントリを KindMountPoint で報告し、計画でも警告すること、トップレベルのマウントポイントは計画で KindMountPoint になることを確認する（§13.1）。
 func TestDeleteMountPoint(t *testing.T) {
 	root := testfs.TempDir(t)
 	testfs.Build(t, root, testfs.Tree{"tree/a.txt": testfs.File("a"), "tree/mnt": testfs.Dir()})

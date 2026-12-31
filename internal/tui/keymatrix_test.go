@@ -15,9 +15,9 @@ import (
 )
 
 // キーの行列: 画面の状態ごとに、どのキー入力が、どの操作になるかを表にして、ゴールデンファイルと比べる。
-// キーの割り当てを作り直すとき（filer §4 の「UI の骨格」。フェーズ22・23）に、振る舞いが変わっていないことを確かめる。
+// キーの割り当てを再作成するとき（filer §4 の「UI の骨格」。フェーズ22・23）に、振る舞いが変わっていないことを確認する。
 
-// actionNames は、行列に書く操作の名前。操作を足したら、ここにも足す（TestKeyMatrix が確かめる）。
+// actionNames は、行列に書く操作の名前。操作を追加したら、ここにも追加する（TestKeyMatrix が確認する）。
 var actionNames = map[app.ActionKind]string{
 	app.ActUp: "Up", app.ActDown: "Down", app.ActPageUp: "PageUp", app.ActPageDown: "PageDown", app.ActHome: "Home", app.ActEnd: "End",
 	app.ActEnter: "Enter", app.ActEnterDir: "EnterDir", app.ActParent: "Parent", app.ActNextPane: "NextPane",
@@ -31,7 +31,7 @@ var actionNames = map[app.ActionKind]string{
 	app.ActPurge: "Purge", app.ActRename: "Rename", app.ActNewDir: "NewDir",
 }
 
-// matrixState は、行列の列（画面の状態）とその作り方。role は、作り方が意図した画面になったかを確かめるための、一番上の重ねる部品の役割。
+// matrixState は、行列の列（画面の状態）とその作り方。role は、作り方が意図した画面になったかを確認するための、一番上の重ねる部品の役割。
 type matrixState struct {
 	name  string
 	role  app.Role

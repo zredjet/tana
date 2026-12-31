@@ -77,7 +77,7 @@ func reparseEntry(p string) (EntryInfo, error) {
 }
 
 // attrFlags は、ファイル属性から一覧のための属性（§14.3）を求める。
-// 読み取り専用属性は、フォルダでは保護を意味しない（エクスプローラーがカスタマイズの印に使う）ので、フォルダでないものだけに使う。
+// 読み取り専用属性は、フォルダでは保護を意味しない（エクスプローラーがカスタマイズのマークに使う）ので、フォルダでないものだけに使う。
 func attrFlags(attrs uint32) (hidden, readOnly bool) {
 	return attrs&windows.FILE_ATTRIBUTE_HIDDEN != 0,
 		attrs&windows.FILE_ATTRIBUTE_READONLY != 0 && attrs&windows.FILE_ATTRIBUTE_DIRECTORY == 0

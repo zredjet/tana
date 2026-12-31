@@ -25,7 +25,7 @@ type line struct {
 
 // drawLinesIn は、領域 r に、題名 title の枠を描き、行を並べる（行を並べるダイアログ。領域は配置が決める）。
 // 最後の行はキーの案内。高さが足りないときも必ず残し、本文を切り詰めて、切った行の数を出す
-// （確定のキーが見えないまま、確定できる状態にしない。U2。フェーズ23で直した）。
+// （確定のキーが見えないまま、確定できる状態にしない。U2。フェーズ23で修正した）。
 func (f *Filer) drawLinesIn(s *screen.Screen, r screen.Region, title string, lines []line) {
 	drawBox(s, r, boxDouble, title, f.th().bold)
 	in := screen.Region{X: r.X + 2, Y: r.Y + 1, W: r.W - 4, H: r.H - 2}
@@ -46,7 +46,7 @@ func (f *Filer) confirmLines(s *screen.Screen, view app.View) (string, int, []li
 	w := min(cols-4, 68)
 	in := w - 4
 	lines := []line{{}, {text: msg.ConfirmSummary(v.Op, v.Count, textfmt.TruncPath(v.Dest, in-20))}}
-	if v.Op != fsops.OpTrash { // ごみ箱では fsops が中身を数えないので、合計は出さない（filer §8.2）
+	if v.Op != fsops.OpTrash { // ごみ箱では fsops が内容を数えないので、合計は出さない（filer §8.2）
 		size := ""
 		if v.Bytes > 0 {
 			size = sizeUnit(v.Bytes)
@@ -119,7 +119,7 @@ func (f *Filer) drawConflicts(s *screen.Screen, r screen.Region, view app.View, 
 	}
 	rule := strings.Repeat(boxSingle.h, cols)
 	s.Put(full, 0, header, rule, f.th().dim)
-	colX, colW := rowColumns(2, cols-2, 1, flex, infoW, infoW, decisionW) // 左端の 2 桁（カーソルの印）の後に、名前・コピー元・コピー先・決定
+	colX, colW := rowColumns(2, cols-2, 1, flex, infoW, infoW, decisionW) // 左端の 2 桁（カーソルのマーク）の後に、名前・コピー元・コピー先・決定
 	nameW := colW[0]
 	for i, h := range msg.ConflictColumns {
 		s.Put(full, colX[i], header+1, h, f.th().dim)
@@ -194,7 +194,7 @@ func fitPaths(cols int, frame, from, to string) (string, string) {
 	return textfmt.TruncPath(from, avail-tw), textfmt.TruncPath(to, tw)
 }
 
-// infoText は、衝突の一覧のコピー元・コピー先の欄（サイズか種類、更新日時、新しい方の印）。種類は一覧と同じ表記（<DIR> など）。
+// infoText は、衝突の一覧のコピー元・コピー先の欄（サイズか種類、更新日時、新しい方のマーク）。種類は一覧と同じ表記（<DIR> など）。
 func infoText(info fsops.EntryInfo, newer bool, now time.Time) string {
 	size := sizeText(listing.Item{Info: info})
 	mark := ""
@@ -300,14 +300,14 @@ func (f *Filer) drawResult(s *screen.Screen, r screen.Region, view app.View, fr 
 	s.Put(full, 1, 1, strings.Join(counts, "   "), screen.Style{})
 	rule := strings.Repeat(boxSingle.h, cols)
 	s.Put(full, 0, 2, rule, f.th().dim)
-	// 結果の欄の幅は、出す結果の文言の幅に合わせる（「ごみ箱に入ったか確かめられない」は長い）。
+	// 結果の欄の幅は、出す結果の文言の幅に合わせる（「ごみ箱に入ったか確認できない」は長い）。
 	outW := 0
 	for _, r := range v.Rows {
 		if !r.Detail {
 			outW = max(outW, textwidth.Width(msg.Outcome(r.Outcome)))
 		}
 	}
-	colX, colW := rowColumns(2, cols-3, 1, outW, min(24, cols/4), flex) // 左端の 2 桁（カーソルの印）の後に、結果・名前・理由
+	colX, colW := rowColumns(2, cols-3, 1, outW, min(24, cols/4), flex) // 左端の 2 桁（カーソルのマーク）の後に、結果・名前・理由
 	// 英語の詳細（e）は、カーソル行のものを画面の下に折り返して出す（行の中に出すと、深い階層のパスで Kind が見えなくなる）。
 	var english []string
 	if v.English && v.Cursor < len(v.Rows) {

@@ -17,7 +17,7 @@ const (
 	FocusRecord      RecordKind = 0x0010 // FOCUS_EVENT
 )
 
-// Record は Windows の入力のレコード（INPUT_RECORD）を、OS に依存しない型に写したもの（tui §5）。
+// Record は Windows の入力のレコード（INPUT_RECORD）を、OS に依存しない型に変換したもの（tui §5）。
 type Record struct {
 	Kind RecordKind
 
@@ -101,7 +101,7 @@ const vkMenu = 0x12
 //   - conhost が Alt＋テンキーの並びの最後に送る、Alt を離したレコードの文字も含める（BMP の外の文字を貼り付けたとき）。
 //   - サロゲートの対は、2 回の読み取りにまたがっても組み立てる。対にならない半分は U+FFFD にする。
 //   - 文字を持たないレコード（キーを離したレコード、Shift・Ctrl のレコード、フォーカス、メニュー）は捨てる。入力を表さない。
-//   - 大きさの変更のレコードは、大きさが変わった印にする。
+//   - 大きさの変更のレコードは、大きさが変わったフラグにする。
 type recordDecoder struct {
 	high uint16 // 前の読み取りの最後に残った上位サロゲート（0 ならなし）
 }

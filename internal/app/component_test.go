@@ -12,13 +12,13 @@ import (
 	"github.com/zredjet/tana/internal/msg"
 )
 
-// UI の骨格（filer §4）の性質のテスト。部品・役割を足すと、自動で対象になる（役割の数が合わなければ失敗する）。
+// UI の骨格（filer §4）の性質のテスト。部品・役割を追加すると、自動で対象になる（役割の数が合わなければ失敗する）。
 
 // commitKinds は、確定の操作。重ねる部品では、入力欄のほかは描いた後だけ行う（U2）。
 var commitKinds = []ActionKind{ActSubmit, ActYes, ActPurge, ActDecide, ActDecideAll, ActNewerOnly}
 
-// TestGateDeclared は、すべての役割の操作表で、門を宣言していること（0 がないこと）と、
-// 重ねる部品の確定の操作が AfterDraw であることを確かめる。
+// TestGateDeclared は、すべての役割の操作表で、ゲートを宣言していること（0 がないこと）と、
+// 重ねる部品の確定の操作が AfterDraw であることを確認する。
 func TestGateDeclared(t *testing.T) {
 	t.Parallel()
 	for _, r := range AllRoles() {
@@ -44,7 +44,7 @@ func TestGateDeclared(t *testing.T) {
 	}
 }
 
-// TestPushAsync は、作業用の goroutine の結果で重ねる口が、操作がすべて AfterDraw の部品を、作業場の上にだけ重ねることを確かめる（filer §4）。
+// TestPushAsync は、作業用の goroutine の結果で重ねる入口が、操作がすべて AfterDraw の部品を、ワークスペースの上にだけ重ねることを確認する（filer §4）。
 func TestPushAsync(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, nil, tree(t))
@@ -59,11 +59,11 @@ func TestPushAsync(t *testing.T) {
 	}
 }
 
-// focusSig は、道筋と、重ねた部品の内容。
+// focusSig は、経路と、重ねた部品の内容。
 func focusSig(a *App) string { return fmt.Sprintf("%v %+v", a.FocusPath(), a.Modals()) }
 
 // TestGateProperty は、すべての役割で、画面を描く前に届いた AfterDraw の操作が何も変えないことと、
-// 道筋・重ねた部品の内容をどの状態でも求められることを確かめる（U2）。
+// 経路・重ねた部品の内容をどの状態でも求められることを確認する（U2）。
 func TestGateProperty(t *testing.T) {
 	t.Parallel()
 	covered := map[Role]bool{RoleWorkspace: true, RolePane: true} // 閲覧の画面は AfterDraw の操作を持たない（TestGateDeclared）
@@ -89,8 +89,8 @@ func TestGateProperty(t *testing.T) {
 	}
 }
 
-// TestFocusPath は、重ねた部品が作業場への操作を止めること、役割を指定した操作がその部品にだけ届くこと、
-// 部品を下ろして下の部品が現れたときに門を掛け直すことを確かめる（filer §4）。
+// TestFocusPath は、重ねた部品がワークスペースへの操作を止めること、役割を指定した操作がその部品にだけ届くこと、
+// 部品を下ろして下の部品が現れたときにゲートを再設定することを確認する（filer §4）。
 func TestFocusPath(t *testing.T) {
 	t.Parallel()
 	root := tree(t)
@@ -99,7 +99,7 @@ func TestFocusPath(t *testing.T) {
 		t.Fatalf("browse path %v", got)
 	}
 	cursor := h.pane(0).Cursor()
-	h.act(Action{Kind: ActDown, Role: RoleWorkspace}) // 作業場は移動を受け付けない（ペインへは渡さない）
+	h.act(Action{Kind: ActDown, Role: RoleWorkspace}) // ワークスペースは移動を受け付けない（ペインへは渡さない）
 	if h.pane(0).Cursor() != cursor {
 		t.Error("an action for the workspace reached the pane")
 	}
@@ -114,12 +114,12 @@ func TestFocusPath(t *testing.T) {
 		t.Fatalf("path with the exec confirmation %v", got)
 	}
 	h.a.Drawn()
-	h.do(ActQuit) // 作業場の操作は、重ねた部品の下へ渡らない
+	h.do(ActQuit) // ワークスペースの操作は、重ねた部品の下へ渡らない
 	if h.a.Quit() {
 		t.Error("q reached the workspace under the exec confirmation")
 	}
 
-	// 下ろして現れた部品は、描き直すまで確定しない。
+	// 下ろして現れた部品は、再描画するまで確定しない。
 	h.a.push(&execComp{name: "y"}, 0)
 	h.a.settleFocus()
 	h.a.Drawn()
@@ -138,7 +138,7 @@ func TestFocusPath(t *testing.T) {
 	}
 }
 
-// TestStaleFlowResults は、終わった・中止した流れ宛ての結果が、何も変えないことを確かめる（持ち主の ID で届け先を決める。filer §4）。
+// TestStaleFlowResults は、終わった・中止した流れ宛ての結果が、何も変えないことを確認する（所有者の ID で届け先を決める。filer §4）。
 func TestStaleFlowResults(t *testing.T) {
 	t.Parallel()
 	h := gateCopy(t, tree(t), false)
@@ -152,7 +152,7 @@ func TestStaleFlowResults(t *testing.T) {
 	}
 }
 
-// TestOneFlowAtATime は、v0.1 ではファイル操作の流れが同時に 1 つだけであることを確かめる（filer §7）。
+// TestOneFlowAtATime は、v0.1 ではファイル操作の流れが同時に 1 つだけであることを確認する（filer §7）。
 func TestOneFlowAtATime(t *testing.T) {
 	t.Parallel()
 	h := gateCopy(t, tree(t), true) // 計画を作っている途中
@@ -161,7 +161,7 @@ func TestOneFlowAtATime(t *testing.T) {
 	}
 }
 
-// fakeRunner は、fsops の流れでない、止められる実行（進捗と中止の確認の部品が、流れの型に縛られていないことを確かめる）。
+// fakeRunner は、fsops の流れでない、止められる実行（進捗と中止の確認の部品が、流れの型に縛られていないことを確認する）。
 type fakeRunner struct {
 	stopped bool
 }
@@ -176,7 +176,7 @@ func (r *fakeRunner) state() runState {
 	return runRunning
 }
 
-// TestRunnerComponents は、進捗と中止の確認の部品が、runner だけを見て動くことを確かめる（filer §4、§16 の X3）。
+// TestRunnerComponents は、進捗と中止の確認の部品が、runner だけを見て動くことを確認する（filer §4、§16 の X3）。
 func TestRunnerComponents(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, nil, tree(t))
@@ -205,7 +205,7 @@ func TestRunnerComponents(t *testing.T) {
 	}
 }
 
-// TestPlanningCancelStopsPlan は、計画を作っている間に中止したら、NewPlan に渡した ctx を止めることを確かめる（filer U5、§4 の「持ち主と ID」）。
+// TestPlanningCancelStopsPlan は、計画を作っている間に中止したら、NewPlan に渡した ctx を止めることを確認する（filer U5、§4 の「所有者と ID」）。
 // 止めないと、画面は閲覧に戻っても、fsops の走査が最後まで続く。
 func TestPlanningCancelStopsPlan(t *testing.T) {
 	t.Parallel()

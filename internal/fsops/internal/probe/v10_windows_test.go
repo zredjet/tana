@@ -9,8 +9,8 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// TestV10 は、ごみ箱に入れた項目の $I ファイルの形式を確かめる（SPEC §20 V10）。
-// 想定: 版番号 8 バイト（2）、元のサイズ 8 バイト、削除日時（FILETIME）8 バイト、パスの文字数 4 バイト、UTF-16 の元のパス。
+// TestV10 は、ごみ箱に入れた項目の $I ファイルの形式を確認する（SPEC §20 V10）。
+// 想定: バージョン番号 8 バイト（2）、元のサイズ 8 バイト、削除日時（FILETIME）8 バイト、パスの文字数 4 バイト、UTF-16 の元のパス。
 // FSOPS_TEST_TRASH=1 のときだけ実行する。ごみ箱の中は読むだけで、変更しない。
 func TestV10(t *testing.T) {
 	testfs.RequireTrash(t)
@@ -23,7 +23,7 @@ func TestV10(t *testing.T) {
 		size int64
 	}{
 		{"file", "v10/file-日本語.txt", int64(len(data))},
-		{"dir", "v10/dir", -1}, // フォルダのサイズは記録する（中身の合計と想定）
+		{"dir", "v10/dir", -1}, // フォルダのサイズは記録する（内容の合計と想定）
 	}
 	testfs.Build(t, root, testfs.Tree{
 		"v10/file-日本語.txt": testfs.File(data),

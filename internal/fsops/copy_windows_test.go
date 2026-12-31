@@ -33,7 +33,7 @@ func attrs(t *testing.T, path string) uint32 {
 }
 
 // TestCopyWindowsSymlinkKind は、Windows のシンボリックリンクのファイル用・フォルダ用の区別が、
-// コピー元のリンクの属性のまま保たれることを確かめる（§14.2、§18.4「リンク」）。
+// コピー元のリンクの属性のまま保たれることを確認する（§14.2、§18.4「リンク」）。
 // リンク先がコピー先にない相対リンクでも、フォルダ用のままになる。
 func TestCopyWindowsSymlinkKind(t *testing.T) {
 	t.Parallel()
@@ -61,7 +61,7 @@ func TestCopyWindowsSymlinkKind(t *testing.T) {
 	}
 }
 
-// TestCopyWindowsAttributes は、読み取り専用属性と隠し属性がファイル・フォルダとも保持されることを確かめる（§15）。
+// TestCopyWindowsAttributes は、読み取り専用属性と隠し属性がファイル・フォルダとも保持されることを確認する（§15）。
 func TestCopyWindowsAttributes(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -94,7 +94,7 @@ func TestCopyWindowsAttributes(t *testing.T) {
 }
 
 // TestCopyZoneIdentifier は、Zone.Identifier が保持されることと、代替データストリームを扱えないコピー先（exFAT・FAT32）では
-// データは無事で KindMetadata の警告になることを確かめる（§15、V6）。
+// データは無事で KindMetadata の警告になることを確認する（§15、V6）。
 func TestCopyZoneIdentifier(t *testing.T) {
 	t.Parallel()
 	const zone = "[ZoneTransfer]\r\nZoneId=3\r\n"
@@ -137,7 +137,7 @@ func TestCopyZoneIdentifier(t *testing.T) {
 }
 
 // TestCopyZoneIdentifierLinkSwap は、メタデータの設定で照合した一時ファイルが、Zone.Identifier を書く前に別名へ移され、
-// その名前がリンクに置き換えられても、リンクの先に Zone.Identifier を書かないことを確かめる（I4、§15）。
+// その名前がリンクに置き換えられても、リンクの先に Zone.Identifier を書かないことを確認する（I4、§15）。
 func TestCopyZoneIdentifierLinkSwap(t *testing.T) {
 	t.Parallel()
 	const zone = "[ZoneTransfer]\r\nZoneId=3\r\n"

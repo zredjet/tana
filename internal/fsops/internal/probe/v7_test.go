@@ -1,4 +1,4 @@
-// Package probe は、SPEC §20 の要検証事項を確かめるテスト（プローブ）を置く。
+// Package probe は、SPEC §20 の要検証事項を確認するテスト（プローブ）を置く。
 //
 // プローブは fsops の実装を使わず、OS の API（x/sys、LazyDLL）を直接呼んで動作を調べる。
 // 結果は t.Logf で "Vn:" で始まる行として出力する。CI では go test -v で実行してログを残す。
@@ -16,7 +16,7 @@ import (
 )
 
 // TestV7CrossVolume は、FSOPS_CROSSVOL_DIR が一時フォルダと別のボリュームにあり、
-// そこへの os.Rename がボリューム違いのエラーになることを確かめる（SPEC §20 V7、§18.2）。
+// そこへの os.Rename がボリューム違いのエラーになることを確認する（SPEC §20 V7、§18.2）。
 // CI では、ボリュームの作成・マウント（Windows: diskpart の VHD、macOS: hdiutil）の後に実行する。
 func TestV7CrossVolume(t *testing.T) {
 	cross := testfs.CrossVolDir(t)

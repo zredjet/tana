@@ -62,7 +62,7 @@ func (c *nameComp) view(*App) View {
 // Esc で待つのをやめられる。結果は届いたときに反映する（filer U5）。
 func (c *nameComp) commands() commandTable {
 	idle := func() bool { return c.busy == 0 }
-	return editCommands(func() *lineedit.Editor { return c.edit }, idle, func() { c.err = "" /* 名前を直し始めたら、前のエラーを消す */ }).with(commandTable{
+	return editCommands(func() *lineedit.Editor { return c.edit }, idle, func() { c.err = "" /* 名前を修正し始めたら、前のエラーを消す */ }).with(commandTable{
 		ActCancel: {GateFree, func(a *App, _ Action) []Cmd { a.pop(); return nil }},
 		ActSubmit: {GateFree, func(a *App, _ Action) []Cmd {
 			if !idle() {
@@ -113,8 +113,8 @@ func (a *App) submitName(c *nameComp) []Cmd {
 
 // named は、名前の変更・フォルダの作成の結果を反映する。
 // エラーは入力欄の下に出し、入力欄は閉じない。待つのをやめていれば、メッセージ行に出す（filer §8.7）。
-// 成功しても失敗しても、項目のあるフォルダを表示しているペインを読み直す（失敗した場合も、途中の状態を見せるため）。
-// 名前を変えたフォルダそのもの（とその中）を表示しているペインも読み直す（元のパスは消えたので、開ける祖先を表示する。filer §6）。
+// 成功しても失敗しても、項目のあるフォルダを表示しているペインを再読み込みする（失敗した場合も、途中の状態を見せるため）。
+// 名前を変えたフォルダそのもの（とその中）を表示しているペインも再読み込みする（元のパスは消えたので、開ける祖先を表示する。filer §6）。
 func (a *App) named(m named) []Cmd {
 	var waiting *mounted // 結果を待っている入力欄（待つのをやめていれば nil）
 	for _, x := range a.modals {

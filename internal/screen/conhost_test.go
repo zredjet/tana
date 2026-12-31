@@ -26,7 +26,7 @@ func conhostWidth(cluster string) int {
 	return w
 }
 
-// TestConhostCombiningResidue は、conhost で結合文字を広く描いたはみ出しが、その行を描き直した後に残らないことを確かめる（T6）。
+// TestConhostCombiningResidue は、conhost で結合文字を広く描いたはみ出しが、その行を再描画した後に残らないことを確認する（T6）。
 // フェーズ18の手動の確認で、Yazi 風の表示のプレビューの列に、NFD の名前の末尾（txt）が残った。
 func TestConhostCombiningResidue(t *testing.T) {
 	t.Parallel()
@@ -56,7 +56,7 @@ func conhostMark(r rune) int {
 	return 1
 }
 
-// TestConhostCombiningResidueAtEnd は、結合文字を含む書記素クラスタで終わる名前（後ろが空白）のはみ出しが、描き直した後に残らないことを確かめる。
+// TestConhostCombiningResidueAtEnd は、結合文字を含む書記素クラスタで終わる名前（後ろが空白）のはみ出しが、再描画した後に残らないことを確認する。
 // conhost は結合文字を 1 つずつ別の桁に描くので、アクセントを重ねた文字は 3 桁はみ出し、直後の 1 つを書き直すだけでは残る。
 func TestConhostCombiningResidueAtEnd(t *testing.T) {
 	t.Parallel()
@@ -84,8 +84,8 @@ func TestConhostCombiningResidueAtEnd(t *testing.T) {
 var markPool = append(append([]string(nil), pool...),
 	"が", "é̂̃", "葛\U000e0100", "กิ", "\U0001f600︎", "ä", "ぱ゙")
 
-// FuzzConhostMarks は、結合文字を別の桁に描く端末（conhost）でも、描き直しを繰り返した後に、
-// 違いうる書記素クラスタのない行が格子と一致し、ずれのある行でもほかの領域（右のペイン）に広がらないことを確かめる（T6）。
+// FuzzConhostMarks は、結合文字を別の桁に描く端末（conhost）でも、再描画を繰り返した後に、
+// 違いうる書記素クラスタのない行が格子と一致し、ずれのある行でもほかの領域（右のペイン）に広がらないことを確認する（T6）。
 func FuzzConhostMarks(f *testing.F) {
 	f.Add([]byte{0, 0, 29, 1, 0, 0, 0, 1, 0})
 	f.Add([]byte{1, 0, 30, 30, 2, 1, 0, 0, 1, 1, 2, 3, 0})

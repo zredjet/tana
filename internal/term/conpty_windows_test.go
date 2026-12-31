@@ -18,12 +18,12 @@ import (
 // conptyChildEnv は、疑似コンソールの中で動かす子のテストに、結果のファイルのパスを渡す環境変数。
 const conptyChildEnv = "TANA_TERM_CONPTY_CHILD"
 
-// TestPseudoConsole は、Windows の疑似コンソール（CreatePseudoConsole）の中で term を動かし、次のことを確かめる（VT3。tui §8）。
+// TestPseudoConsole は、Windows の疑似コンソール（CreatePseudoConsole）の中で term を動かし、次のことを確認する（VT3。tui §8）。
 //   - 開始したときのコンソールモード（VT の入力モードなど）と、終了した後にコンソールモードが開始前と同じこと（T1）
 //   - 書いた入力が、keys に渡すバイト列として届くこと（Ctrl+C はキーとして届く。T3）
 //   - 疑似コンソールの大きさを変えると、大きさの変更が届くこと
 //
-// 子のプロセス（このテストのバイナリの TestPseudoConsoleChild）を疑似コンソールに付けて動かし、結果をファイルに書かせる。
+// 子プロセス（このテストのバイナリの TestPseudoConsoleChild）を疑似コンソールに付けて動かし、結果をファイルに書かせる。
 func TestPseudoConsole(t *testing.T) {
 	if os.Getenv(conptyChildEnv) != "" {
 		t.Skip("running as the child")
@@ -50,7 +50,7 @@ func TestPseudoConsole(t *testing.T) {
 		windows.CloseHandle(outR)
 		t.Skipf("CreatePseudoConsole is not available: %v", err)
 	}
-	// 疑似コンソールは渡したハンドルを複製して持つので、こちらの分は閉じる。
+	// 疑似コンソールは渡したハンドルを複製して持つので、こちらのハンドルは閉じる。
 	windows.CloseHandle(inR)
 	windows.CloseHandle(outW)
 
@@ -280,7 +280,7 @@ func writeAll(t *testing.T, h windows.Handle, b []byte) {
 }
 
 // waitLines は、子の結果のファイルの行が cond を満たすまで待つ。timeout までに満たさなければ失敗する。
-// 子は別のプロセスなので、ファイルを読み直して待つ。
+// 子は別のプロセスなので、ファイルを再読み込みして待つ。
 func waitLines(t *testing.T, path string, timeout time.Duration, cond func([]string) bool) []string {
 	t.Helper()
 	deadline := time.Now().Add(timeout)

@@ -12,8 +12,8 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// holdPending は、別のプロセス（ウイルス対策ソフトなど）の代わりに、p を開いたまま、印を付けるだけのハンドルで従来の方式（FileDispositionInfo）の
-// 削除の印を付ける（p は削除待ちになり、ほかのハンドルが閉じるまで名前が残る。V26）。markDelete が偽なら印を付けず、開いたままにするだけ。
+// holdPending は、別のプロセス（ウイルス対策ソフトなど）の代わりに、p を開いたまま、マークを付けるだけのハンドルで従来の方式（FileDispositionInfo）の
+// 削除マークを付ける（p は削除待ちになり、ほかのハンドルが閉じるまで名前が残る。V26）。markDelete が偽ならマークを付けず、開いたままにするだけ。
 // 返す関数で開いていたハンドルを閉じる（何度呼んでもよい。テストの終了時にも閉じる）。
 func holdPending(t *testing.T, p string, markDelete bool) (release func()) {
 	t.Helper()
@@ -41,11 +41,11 @@ func holdPending(t *testing.T, p string, markDelete bool) (release func()) {
 	return release
 }
 
-// TestDeletePendingByOther は、ほかのプロセスが開いたまま削除の印を付けた（削除待ちの）ファイルを、「権限がありません」ではなく
-// 使用中（KindLocked）として扱い、§17.1 のとおりやり直すことを確かめる（§17、§17.1、V26）。
+// TestDeletePendingByOther は、ほかのプロセスが開いたまま削除マークを付けた（削除待ちの）ファイルを、「権限がありません」ではなく
+// 使用中（KindLocked）として扱い、§17.1 のとおり再試行することを確認する（§17、§17.1、V26）。
 func TestDeletePendingByOther(t *testing.T) {
 	t.Parallel()
-	// フォルダの中の削除待ちのファイル: 待つ間にそのプロセスが閉じれば、やり直しで消えていて、フォルダも削除できる（Done）。
+	// フォルダの中の削除待ちのファイル: 待つ間にそのプロセスが閉じれば、再試行で消えていて、フォルダも削除できる（Done）。
 	t.Run("inside a folder, released while waiting", func(t *testing.T) {
 		t.Parallel()
 		root := testfs.TempDir(t)
@@ -90,9 +90,9 @@ func TestDeletePendingByOther(t *testing.T) {
 	})
 }
 
-// TestDeleteFolderWithPendingChildren は、exFAT・FAT32（削除の印が従来の方式になり、ほかのハンドルが開いていると名前が残る。V23）で、
+// TestDeleteFolderWithPendingChildren は、exFAT・FAT32（削除マークが従来の方式になり、ほかのハンドルが開いていると名前が残る。V23）で、
 // ほかのプロセスが開いているファイルを含むフォルダを完全削除すると、フォルダの削除の「空ではありません」を使用中（KindLocked）として
-// やり直し、そのプロセスが閉じれば Done になることを確かめる（§13.2、§17.1、V26）。
+// 再試行、そのプロセスが閉じれば Done になることを確認する（§13.2、§17.1、V26）。
 func TestDeleteFolderWithPendingChildren(t *testing.T) {
 	t.Parallel()
 	for _, env := range []string{testfs.FAT32Env, testfs.ExFATEnv} {
@@ -100,7 +100,7 @@ func TestDeleteFolderWithPendingChildren(t *testing.T) {
 			t.Parallel()
 			root := testfs.EnvDir(t, env)
 			testfs.Build(t, root, testfs.Tree{"tree/held.txt": testfs.File("h"), "tree/other.txt": testfs.File("o")})
-			release := holdPending(t, filepath.Join(root, "tree", "held.txt"), false) // 開いているだけ（印は fsops が付ける）
+			release := holdPending(t, filepath.Join(root, "tree", "held.txt"), false) // 開いているだけ（マークは fsops が付ける）
 			li := newLockInjector(nil)
 			var waitedFor []string
 			li.onWait = func(p string, _ int) { waitedFor = append(waitedFor, p); release() }

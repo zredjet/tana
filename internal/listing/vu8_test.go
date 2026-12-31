@@ -33,7 +33,7 @@ func entries100k() []fsops.Entry {
 	return out
 }
 
-// BenchmarkBuild100k は、10 万件の項目を作って並べ替える時間を測る（filer VU8）。
+// BenchmarkBuild100k は、10 万件の項目を作って並べ替える時間を計測する（filer VU8）。
 func BenchmarkBuild100k(b *testing.B) {
 	entries := entries100k()
 	dir := filepath.Join(root(), "big")
@@ -43,7 +43,7 @@ func BenchmarkBuild100k(b *testing.B) {
 }
 
 // TestVU8 は、10 万件のファイルがあるフォルダの列挙・並べ替えにかかる時間とメモリを記録する（filer VU8）。
-// 10 万件のファイルを作るので、TANA_VU8=1 のときだけ動かす。結果は t.Log に出す。描画の時間は tui のテストで測る。
+// 10 万件のファイルを作るので、TANA_VU8=1 のときだけ動かす。結果は t.Log に出す。描画の時間は tui のテストで計測する。
 func TestVU8(t *testing.T) {
 	if os.Getenv("TANA_VU8") != "1" {
 		t.Skip("set TANA_VU8=1 to measure a folder with 100,000 files")

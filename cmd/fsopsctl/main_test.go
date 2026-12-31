@@ -52,7 +52,7 @@ func runCLI(t *testing.T, args ...string) (int, string, string) {
 	return code, out.String(), errOut.String()
 }
 
-// TestPlanDoesNotChange は、plan が計画と衝突を表示するだけで、何も変更しないことを確かめる。
+// TestPlanDoesNotChange は、plan が計画と衝突を表示するだけで、何も変更しないことを確認する。
 func TestPlanDoesNotChange(t *testing.T) {
 	root := tempDir(t)
 	write(t, filepath.Join(root, "src", "a.txt"), "new")
@@ -71,7 +71,7 @@ func TestPlanDoesNotChange(t *testing.T) {
 	}
 }
 
-// TestCopyConflicts は、-on-conflict の一括指定と、使えない決定になる衝突がスキップのまま表示されることを確かめる。
+// TestCopyConflicts は、-on-conflict の一括指定と、使えない決定になる衝突がスキップのまま表示されることを確認する。
 func TestCopyConflicts(t *testing.T) {
 	root := tempDir(t)
 	write(t, filepath.Join(root, "src", "a.txt"), "new")
@@ -101,7 +101,7 @@ func TestCopyConflicts(t *testing.T) {
 	}
 }
 
-// TestMoveRelativePaths は、相対パスを絶対パスにして移動することを確かめる。
+// TestMoveRelativePaths は、相対パスを絶対パスにして移動することを確認する。
 func TestMoveRelativePaths(t *testing.T) {
 	root := tempDir(t)
 	write(t, filepath.Join(root, "src", "a.txt"), "a")
@@ -118,7 +118,7 @@ func TestMoveRelativePaths(t *testing.T) {
 	}
 }
 
-// TestDeleteNeedsYes は、delete が -yes なしでは何もしないことを確かめる。
+// TestDeleteNeedsYes は、delete が -yes なしでは何もしないことを確認する。
 func TestDeleteNeedsYes(t *testing.T) {
 	root := tempDir(t)
 	p := filepath.Join(root, "a.txt")
@@ -133,7 +133,7 @@ func TestDeleteNeedsYes(t *testing.T) {
 	}
 }
 
-// TestTrashUnavailable は、ごみ箱が使えない環境（Linux）で、完全削除に切り替えずに表示し、ファイルが残ることを確かめる。
+// TestTrashUnavailable は、ごみ箱が使えない環境（Linux）で、完全削除に切り替えずに表示し、ファイルが残ることを確認する。
 // 開発者のごみ箱を汚さないよう、ごみ箱が使える OS では実行しない。
 func TestTrashUnavailable(t *testing.T) {
 	if runtime.GOOS != "linux" {
@@ -148,7 +148,7 @@ func TestTrashUnavailable(t *testing.T) {
 	}
 }
 
-// TestUsage は、使い方の誤りで終了コード 2 になることを確かめる。
+// TestUsage は、使い方の誤りで終了コード 2 になることを確認する。
 func TestUsage(t *testing.T) {
 	for _, args := range [][]string{nil, {"unknown"}, {"copy", "a"}, {"plan"}, {"plan", "x"}, {"copy", "-dest", "d", "-on-conflict=bad", "a"}} {
 		if code, _, _ := runCLI(t, args...); code != exitUsage {
@@ -157,7 +157,7 @@ func TestUsage(t *testing.T) {
 	}
 }
 
-// TestOptionAfterOperand は、対象の後ろに書いたオプションを対象のパスとして扱わず、使い方の誤りにすることを確かめる
+// TestOptionAfterOperand は、対象の後ろに書いたオプションを対象のパスとして扱わず、使い方の誤りにすることを確認する
 // （flag パッケージは最初の対象で解析を止めるため。delete -yes a.txt -v で、-v という名前のファイルを消さないように）。
 func TestOptionAfterOperand(t *testing.T) {
 	root := tempDir(t)
@@ -179,7 +179,7 @@ func TestOptionAfterOperand(t *testing.T) {
 	}
 }
 
-// TestProgressToNonTerminal は、標準エラー出力が端末でないとき、進捗を 1 行ずつ書き、制御文字（\r、エスケープシーケンス）を出さないことを確かめる。
+// TestProgressToNonTerminal は、標準エラー出力が端末でないとき、進捗を 1 行ずつ書き、制御文字（\r、エスケープシーケンス）を出さないことを確認する。
 func TestProgressToNonTerminal(t *testing.T) {
 	root := tempDir(t)
 	write(t, filepath.Join(root, "src", "a.txt"), "a")

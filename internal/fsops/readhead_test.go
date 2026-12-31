@@ -10,14 +10,14 @@ import (
 	"github.com/zredjet/tana/internal/fsops/internal/testfs"
 )
 
-// TestReadHead は、ファイルの先頭を max バイトまで読み、大きさを返すことを確かめる（§14.4）。読むだけで変更しない。
+// TestReadHead は、ファイルの先頭を max バイトまで読み、大きさを返すことを確認する（§14.4）。読むだけで変更しない。
 func TestReadHead(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
 	testfs.Build(t, root, testfs.Tree{
 		"a.txt":   testfs.File("hello world"),
 		"empty":   testfs.File(""),
-		"日本語.txt": testfs.File("中身"),
+		"日本語.txt": testfs.File("内容"),
 	})
 	before := testfs.Take(t, root)
 	for _, tt := range []struct {
@@ -31,7 +31,7 @@ func TestReadHead(t *testing.T) {
 		{"a.txt", 1 << 30, "hello world", 11}, // 大きな max でも、ファイルの大きさを超えて確保しない
 		{"a.txt", 0, "", 11},
 		{"empty", 10, "", 0},
-		{"日本語.txt", 64, "中身", 6},
+		{"日本語.txt", 64, "内容", 6},
 	} {
 		h, err := ReadHead(filepath.Join(root, tt.name), tt.max)
 		if err != nil || string(h.Data) != tt.want || h.Size != tt.size || h.NotLocal {
@@ -43,7 +43,7 @@ func TestReadHead(t *testing.T) {
 	}
 }
 
-// TestReadHeadErrors は、通常のファイル以外・ないもの・正しくない指定の分類を確かめる。
+// TestReadHeadErrors は、通常のファイル以外・ないもの・正しくない指定の分類を確認する。
 func TestReadHeadErrors(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -67,7 +67,7 @@ func wantOpErrorReadHead(t *testing.T, err error, k Kind, path string) {
 	wantOpError(t, err, "readhead", k, path)
 }
 
-// TestReadHeadLinks は、リンクを辿って読むことを確かめる（利用者がリンクのファイルを選んだ場合）。
+// TestReadHeadLinks は、リンクを辿って読むことを確認する（利用者がリンクのファイルを選んだ場合）。
 func TestReadHeadLinks(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -96,8 +96,8 @@ func TestReadHeadLinks(t *testing.T) {
 	wantOpErrorReadHead(t, err, KindNotFound, filepath.Join(root, "dangling"))
 }
 
-// TestReadHeadFIFO は、FIFO を開いて止まらずに KindUnsupportedType にすることを確かめる（§14.4）。
-// 止まったときにテストが終わらなくならないよう、別の goroutine で呼んで上限を置く（上限は失敗を知らせるためだけのもの）。
+// TestReadHeadFIFO は、FIFO を開いて止まらずに KindUnsupportedType にすることを確認する（§14.4）。
+// 止まったときにテストが終わらなくならないよう、別の goroutine で呼んで上限を置く（上限は失敗を通知するためだけのもの）。
 func TestReadHeadFIFO(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -115,7 +115,7 @@ func TestReadHeadFIFO(t *testing.T) {
 	}
 }
 
-// TestReadHeadPaths は、長いパスと、Win32 の正規化で変わる名前を、取り違えずに読むことを確かめる（§8.2、U4）。
+// TestReadHeadPaths は、長いパスと、Win32 の正規化で変わる名前を、取り違えずに読むことを確認する（§8.2、U4）。
 func TestReadHeadPaths(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -133,7 +133,7 @@ func TestReadHeadPaths(t *testing.T) {
 	}
 }
 
-// TestReadHeadPermission は、読めないファイルを KindPermission にすることを確かめる（Unix）。
+// TestReadHeadPermission は、読めないファイルを KindPermission にすることを確認する（Unix）。
 func TestReadHeadPermission(t *testing.T) {
 	t.Parallel()
 	if runtime.GOOS == "windows" {

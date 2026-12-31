@@ -10,7 +10,7 @@ import (
 // procRtlGetLastNtStatus は、直前に失敗した呼び出しの NT ステータスを返す ntdll の関数（x/sys にない）。
 var procRtlGetLastNtStatus = windows.NewLazySystemDLL("ntdll.dll").NewProc("RtlGetLastNtStatus")
 
-// statusDeletePending は、削除の印が付いていて、ほかのハンドルが閉じるまで名前が残っていることを表す NT ステータス（V26）。
+// statusDeletePending は、削除マークが付いていて、ほかのハンドルが閉じるまで名前が残っていることを表す NT ステータス（V26）。
 const statusDeletePending = 0xC0000056
 
 // callDeletePending は fn を呼び、ERROR_ACCESS_DENIED で失敗したら、その原因が削除待ち（STATUS_DELETE_PENDING）かも返す（§17、V26）。
@@ -34,7 +34,7 @@ func deletePendingErr(op, path string, err error) *OpError {
 	return &OpError{Op: op, Path: path, Kind: KindLocked, Err: err}
 }
 
-// deletePending は、p（\\?\ 形式）が削除待ちかを、1 回の呼び出し（GetFileAttributes）で確かめる（§17、V26）。
+// deletePending は、p（\\?\ 形式）が削除待ちかを、1 回の呼び出し（GetFileAttributes）で確認する（§17、V26）。
 // os の関数は失敗した後にも中で別の呼び出しをするので、その後の NT ステータスでは見分けられないため。
 func deletePending(p string) bool {
 	p16, err := windows.UTF16PtrFromString(p)

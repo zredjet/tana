@@ -71,7 +71,7 @@ func (mv *mover) moved(src string) {
 }
 
 // moveItem は、同一ボリュームの移動（MethodRename）のトップレベルの 1 項目を処理する（§11.1）。i は Items() の添字。
-// トップレベルの項目のリネームがボリューム違いのエラーで失敗したら、§11.2 の方式でやり直す。
+// トップレベルの項目のリネームがボリューム違いのエラーで失敗したら、§11.2 の方式で再試行する。
 func (ex *executor) moveItem(i int, it Item) ItemResult {
 	res := ItemResult{Src: it.Src, Dst: it.Dst}
 	pc := ex.conflictIdx.top[i]
@@ -89,7 +89,7 @@ func (ex *executor) moveItem(i int, it Item) ItemResult {
 		return res
 	}
 	e.name = filepath.Base(it.Src)
-	// 移動先のフォルダ（DestDir）を、計画時と同じもの（fileID）であることを確かめて開き、項目の処理が終わるまで持つ（§13.1）。
+	// 移動先のフォルダ（DestDir）を、計画時と同じもの（fileID）であることを確認して開き、項目の処理が終わるまで持つ（§13.1）。
 	dd, err := openDestRoot(ex.plan.req.DestDir, ex.plan.destID)
 	if err != nil {
 		res.Outcome, res.Err = OutcomeFailed, destErr(&OpError{Op: "move", Path: it.Src, Dest: it.Dst, Kind: KindOf(err), Err: err})
@@ -117,7 +117,7 @@ func (ex *executor) moveItem(i int, it Item) ItemResult {
 		res.Dst, out, oe = mv.rename(nil, it.Src, it.Dst, e, pc, dd)
 	}
 	if oe != nil && oe.Kind == KindCrossDevice {
-		return ex.copyThenRemove(i, it) // §11.1: トップレベルの項目は §11.2 の方式でやり直す
+		return ex.copyThenRemove(i, it) // §11.1: トップレベルの項目は §11.2 の方式で再試行する
 	}
 	res.Details = mv.details
 	switch {
@@ -137,7 +137,7 @@ func (ex *executor) moveItem(i int, it Item) ItemResult {
 
 // rename は、エントリ e（src）を dst へリネームで移動する（§11.1）。pc は計画時に検出した衝突（なければ nil。マージ以外）。
 // parent が nil ならパスで、そうでなければ開いたフォルダ parent からの相対で移動する（§13.1）。
-// 移動先は、確かめて開いた移動先のフォルダ dd の中の名前として扱う（総点検の穴 4）。
+// 移動先は、確認して開いた移動先のフォルダ dd の中の名前として扱う（総点検の指摘 4）。
 // 衝突なしは排他リネーム、上書きは §9.3 の事前確認の後に置換リネーム、自動リネームは §9.2 の候補への排他リネーム。
 // 実際の移動先のパスと結果を返す。ボリューム違いのエラーは KindCrossDevice のまま返す（呼び出し側が扱う）。
 func (mv *mover) rename(parent *secDir, src, dst string, e dirEntry, pc *planned, dd *secDir) (string, Outcome, *OpError) {
@@ -158,7 +158,7 @@ func (mv *mover) rename(parent *secDir, src, dst string, e dirEntry, pc *planned
 		}
 		return withUserPaths(renameBetween(parent, from, dd, filepath.Base(d), replace), src, d)
 	}
-	// 使用中で失敗したら、上書きの確認からやり直す（§17.1）。
+	// 使用中で失敗したら、上書きの確認から再試行する（§17.1）。
 	locks := mv.ex.locks
 	var final string
 	var out Outcome
@@ -189,11 +189,11 @@ func (mv *mover) rename(parent *secDir, src, dst string, e dirEntry, pc *planned
 	return final, OutcomeDone, nil
 }
 
-// merge は、フォルダ e（src）を既存のフォルダ dst へマージ移動する（§11.1）。中身を 1 件ずつ移動し、内側の衝突はそれぞれの決定に従う。
-// src には §13.1 の方法で入り（リンクに置き換えられていれば入らない。I4）、中身は開いたフォルダからの相対で移動する。
-// マージ先の dst も、移動先のフォルダ ddParent の中で §13.1 の方法で開いて計画時の fileID と照合し、中身はそのハンドルの中へ移動する
-// （照合した後にリンクへ置き換えられても、リンクの先へ移動しない。総点検の穴 4）。
-// 最後に移動元のフォルダが空なら §13.2 の方法で削除する。中身の結果は Details に記録し、フォルダ自体の結果と、
+// merge は、フォルダ e（src）を既存のフォルダ dst へマージ移動する（§11.1）。内容を 1 件ずつ移動し、内側の衝突はそれぞれの決定に従う。
+// src には §13.1 の方法で入り（リンクに置き換えられていれば入らない。I4）、内容は開いたフォルダからの相対で移動する。
+// マージ先の dst も、移動先のフォルダ ddParent の中で §13.1 の方法で開いて計画時の fileID と照合し、内容はそのハンドルの中へ移動する
+// （照合した後にリンクへ置き換えられても、リンクの先へ移動しない。総点検の指摘 4）。
+// 最後に移動元のフォルダが空なら §13.2 の方法で削除する。内容の結果は Details に記録し、フォルダ自体の結果と、
 // 移動元のフォルダを削除できたか（removed）を返す。
 func (mv *mover) merge(parent *secDir, src, dst string, e dirEntry, pc *planned, ddParent *secDir) (out Outcome, oe *OpError, removed bool) {
 	mv.ex.opt.hooks.openDest(dst)
@@ -252,7 +252,7 @@ func (mv *mover) merge(parent *secDir, src, dst string, e dirEntry, pc *planned,
 		remove = func() error { return parent.remove(e, false) }
 		restat = func() (dirEntry, error) { return parent.stat(e.name) }
 	}
-	// 削除と同じ方法で分類する（置き換えられていれば KindSourceChanged）。使用中の間はやり直す（§17.1）。
+	// 削除と同じ方法で分類する（置き換えられていれば KindSourceChanged）。使用中の間は再試行する（§17.1）。
 	_, oe = removeWithRetry(mv.ex.locks, src, e, remove, restat)
 	if oe == nil {
 		return OutcomeDone, nil, true

@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// TestGraphemeBreakTest は、Unicode の GraphemeBreakTest.txt のすべての行で、書記素クラスタの分け方が一致することを確かめる（tui §4）。
+// TestGraphemeBreakTest は、Unicode の GraphemeBreakTest.txt のすべての行で、書記素クラスタの分け方が一致することを確認する（tui §4）。
 func TestGraphemeBreakTest(t *testing.T) {
 	t.Parallel()
 	f, err := os.Open("ucd/GraphemeBreakTest.txt")

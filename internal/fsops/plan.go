@@ -64,7 +64,7 @@ func (pl *planner) run(req Request) error {
 		pl.sizeLimit = fileSizeLimitPath(r.DestDir) // §6.4 の、ファイルの大きさの上限の警告に使う
 		pl.plan.space = &spaceInfo{dest: r.DestDir, owned: map[ConflictID]int64{}}
 	}
-	writes := false // 書き込みを伴う項目がある（§6.4 の空き容量を測る）
+	writes := false // 書き込みを伴う項目がある（§6.4 の空き容量を計測する）
 	for i, src := range r.Sources {
 		if err := pl.errCanceled(); err != nil {
 			return err
@@ -276,14 +276,14 @@ func (pl *planner) count(i int, it Item) (files int, bytes int64, err error) {
 	return w.files, w.bytes, err
 }
 
-// walker は、1 項目の中身を数え、衝突を検出する走査（§6.3、§13.1）。
+// walker は、1 項目の内容を数え、衝突を検出する走査（§6.3、§13.1）。
 type walker struct {
 	pl         *planner
 	item       int
 	countBytes bool
 	skipMounts bool       // 完全削除: マウントポイントの中を数えず、警告する（§13.1）
 	space      bool       // §6.4 の書き込むバイト数を記録する（コピー、ボリュームをまたぐ移動）
-	owner      ConflictID // 今走査している中身を書くかを決める衝突（いちばん内側の、衝突のあるフォルダ。なければ 0）
+	owner      ConflictID // 今走査している内容を書くかを決める衝突（いちばん内側の、衝突のあるフォルダ。なければ 0）
 	files      int
 	bytes      int64
 }
@@ -336,7 +336,7 @@ func (w *walker) conflict(src, dst string, srcInfo EntryInfo, parent ConflictID,
 	return !self && srcInfo.Type == TypeDir && dstInfo.Type == TypeDir, c.ID
 }
 
-// walk は、フォルダ src の中身を数える。dst が空でなければ、dst の同名のエントリとの衝突も調べる（parent はその親の衝突）。
+// walk は、フォルダ src の内容を数える。dst が空でなければ、dst の同名のエントリとの衝突も調べる（parent はその親の衝突）。
 // リンク・ジャンクション・特殊なファイルには入り込まない（§13.1、I4）。
 func (w *walker) walk(src, dst string, parent ConflictID) error {
 	entries, err := readDir(src)
@@ -366,7 +366,7 @@ func (w *walker) walk(src, dst string, parent ConflictID) error {
 			d := filepath.Join(dst, e.name)
 			dirConflict, id := w.conflict(childSrc, d, e.info, parent, false)
 			if id != 0 {
-				owner = id // このエントリ（とフォルダなら中身）を書くかは、この衝突の決定で決まる
+				owner = id // このエントリ（とフォルダなら内容）を書くかは、この衝突の決定で決まる
 			}
 			if dirConflict {
 				childDst, cid = d, id
@@ -390,7 +390,7 @@ func (w *walker) walk(src, dst string, parent ConflictID) error {
 	return nil
 }
 
-// measureFreeSpace は、コピー先ボリュームの空き容量を測って記録する（§6.4。書き込むバイト数との比較は Warnings が決定に応じて行う）。
+// measureFreeSpace は、コピー先ボリュームの空き容量を計測して記録する（§6.4。書き込むバイト数との比較は Warnings が決定に応じて行う）。
 // 測れなければ、その理由を Warnings に加える。
 func (pl *planner) measureFreeSpace(dest string) {
 	free, err := freeSpace(dest)

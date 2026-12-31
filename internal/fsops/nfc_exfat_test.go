@@ -13,7 +13,7 @@ import (
 
 // macOS の exFAT では、NFC の名前で作られたファイル（Windows などで作られたもの）を、列挙（ReadDir）が NFD の名前で返し、
 // その名前では削除・リネームできない（ENOENT。Lstat と読み込みはできる。V17）。fsops は名前を変換して探し直さない（I6、§8.5）。
-// その場合に、データを失わず、黙って成功扱いにもせず、KindNotFound の失敗として報告することを確かめる（総点検の穴 9）。
+// その場合に、データを失わず、黙って成功扱いにもせず、KindNotFound の失敗として報告することを確認する（総点検の指摘 9）。
 
 // nfcExFAT は、macOS の exFAT のフォルダを返す（ほかの OS では Skip）。
 func nfcExFAT(t *testing.T) string {
@@ -38,7 +38,7 @@ func writeNFC(t *testing.T, dir, data string) string {
 	return p
 }
 
-// TestNFCOnExFATDelete は、完全削除で、NFC の名前のファイルを消せなくても、ファイルが残り、KindNotFound の失敗として報告されることを確かめる。
+// TestNFCOnExFATDelete は、完全削除で、NFC の名前のファイルを消せなくても、ファイルが残り、KindNotFound の失敗として報告されることを確認する。
 func TestNFCOnExFATDelete(t *testing.T) {
 	t.Parallel()
 	root := nfcExFAT(t)
@@ -72,7 +72,7 @@ func realNames(t *testing.T, dir string) []string {
 }
 
 // TestNFCOnExFATCopy は、exFAT からのコピーで、NFC の名前のファイルが、列挙が返した名前（バイト単位でそのまま。I6）でコピーされ、
-// 内容が一致することを確かめる。
+// 内容が一致することを確認する。
 func TestNFCOnExFATCopy(t *testing.T) {
 	t.Parallel()
 	root := nfcExFAT(t)
@@ -97,7 +97,7 @@ func TestNFCOnExFATCopy(t *testing.T) {
 }
 
 // TestNFCOnExFATMove は、exFAT からのボリュームをまたぐ移動と、exFAT の中のマージ移動で、NFC の名前のファイルを移動元から消せなくても、
-// データを失わず（ボリュームをまたぐ移動では移動先にもある）、失敗として報告されることを確かめる。
+// データを失わず（ボリュームをまたぐ移動では移動先にもある）、失敗として報告されることを確認する。
 func TestNFCOnExFATMove(t *testing.T) {
 	t.Parallel()
 	root := nfcExFAT(t)

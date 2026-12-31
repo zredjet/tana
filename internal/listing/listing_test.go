@@ -21,7 +21,7 @@ func names(items []Item) []string {
 	return out
 }
 
-// TestHidden は、隠しファイルの規則を確かめる（filer §6）。属性はどの OS でも見て、名前の . は dotHidden のときだけ見る。
+// TestHidden は、隠しファイルの規則を確認する（filer §6）。属性はどの OS でも見て、名前の . は dotHidden のときだけ見る。
 func TestHidden(t *testing.T) {
 	t.Parallel()
 	attr := entry("a", fsops.TypeFile)
@@ -45,7 +45,7 @@ func TestHidden(t *testing.T) {
 	}
 }
 
-// TestBuildOrder は、並び順を確かめる（filer §6）。.. → フォルダ・ジャンクション → リンク → その他。それぞれの中は名前のキーの順。
+// TestBuildOrder は、並び順を確認する（filer §6）。.. → フォルダ・ジャンクション → リンク → その他。それぞれの中は名前のキーの順。
 func TestBuildOrder(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(root(), "x")
@@ -70,7 +70,7 @@ func TestBuildOrder(t *testing.T) {
 	}
 }
 
-// TestBuildRoot は、ボリュームのルートでは .. を出さないことを確かめる。
+// TestBuildRoot は、ボリュームのルートでは .. を出さないことを確認する。
 func TestBuildRoot(t *testing.T) {
 	t.Parallel()
 	items := Build(root(), []fsops.Entry{entry("a", fsops.TypeFile)}, false)
@@ -82,7 +82,7 @@ func TestBuildRoot(t *testing.T) {
 	}
 }
 
-// TestSortKey は、名前の比較を確かめる。大文字小文字をそろえ、正規化し、数字の並びを数値として比べる（filer §6）。
+// TestSortKey は、名前の比較を確認する。大文字小文字をそろえ、正規化し、数字の並びを数値として比べる（filer §6）。
 func TestSortKey(t *testing.T) {
 	t.Parallel()
 	for _, want := range [][]string{
@@ -108,7 +108,7 @@ func TestSortKey(t *testing.T) {
 	}
 }
 
-// TestSortKeyTieBreak は、キーが同じ名前（大文字小文字・正規化だけが違う）を、元の名前のバイト順で決まった順に並べることを確かめる。
+// TestSortKeyTieBreak は、キーが同じ名前（大文字小文字・正規化だけが違う）を、元の名前のバイト順で決まった順に並べることを確認する。
 // 名前そのものは変えない（U4）。
 func TestSortKeyTieBreak(t *testing.T) {
 	t.Parallel()
@@ -124,7 +124,7 @@ func TestSortKeyTieBreak(t *testing.T) {
 	}
 }
 
-// TestBuildKeepsNames は、Build が名前・種類・属性・エラーをそのまま持つことを確かめる（U4）。
+// TestBuildKeepsNames は、Build が名前・種類・属性・エラーをそのまま持つことを確認する（U4）。
 func TestBuildKeepsNames(t *testing.T) {
 	t.Parallel()
 	bad := fsops.Entry{Name: "bad\xff\u202e", Info: fsops.EntryInfo{Type: fsops.TypeFile, Size: 42}, ReadOnly: true}

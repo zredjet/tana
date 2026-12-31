@@ -4,7 +4,7 @@ package fsops
 
 import "testing"
 
-// TestCheckPathUnix は §8.1 の検査（Unix）を確かめる。
+// TestCheckPathUnix は §8.1 の検査（Unix）を確認する。
 func TestCheckPathUnix(t *testing.T) {
 	t.Parallel()
 	ok := []struct{ in, want string }{

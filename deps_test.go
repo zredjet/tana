@@ -22,7 +22,7 @@ type directionRule struct {
 	allowed []string
 }
 
-// directionRules は、パッケージの間の依存の向き（tui §3、filer §4）。パッケージを作るフェーズで、そのパッケージの行を足す。
+// directionRules は、パッケージの間の依存の向き（tui §3、filer §4）。パッケージを作るフェーズで、そのパッケージの行を追加する。
 var directionRules = []directionRule{
 	// term は x/sys だけを使い、ほかの土台のパッケージとファイラーのパッケージを import しない（tui §3）。
 	{"internal/term", []string{"golang.org/x/sys"}},
@@ -212,7 +212,7 @@ func TestDirectionViolations(t *testing.T) {
 
 // TestDependencies は、対応するすべての GOOS・GOARCH（amd64、arm64）と CGO_ENABLED の組み合わせで、
 // リポジトリのすべてのパッケージ（テストを含む）の依存が許可リストの中にあること（filer §4）と、
-// directionRules の依存の向きを守っていること（tui §3）を確かめる。
+// directionRules の依存の向きを守っていること（tui §3）を確認する。
 func TestDependencies(t *testing.T) {
 	t.Parallel()
 	gobin, err := exec.LookPath("go")

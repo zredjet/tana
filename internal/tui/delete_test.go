@@ -143,7 +143,7 @@ func TestGoldenDelete(t *testing.T) {
 	golden(t, "delete-names-120x40", sc.draw(120, 40))
 }
 
-// TestDeleteKeys は、完全削除の確認のキーを確かめる（filer §8.6。U2）。確定は y だけで、貼り付けた y と Enter では確定しない。
+// TestDeleteKeys は、完全削除の確認のキーを確認する（filer §8.6。U2）。確定は y だけで、貼り付けた y と Enter では確定しない。
 func TestDeleteKeys(t *testing.T) {
 	t.Parallel()
 	ran := false
@@ -182,7 +182,7 @@ func TestDeleteKeys(t *testing.T) {
 	}
 }
 
-// TestGoldenTrashDialog は、Windows でごみ箱へ移動中に進捗が変わらないときの知らせを描く（filer §8.4）。
+// TestGoldenTrashDialog は、Windows でごみ箱へ移動中に進捗が変わらないときの通知を描く（filer §8.4）。
 func TestGoldenTrashDialog(t *testing.T) {
 	t.Parallel()
 	clock := now
@@ -236,7 +236,7 @@ func TestGoldenName(t *testing.T) {
 	golden(t, "newdir-80x24", sc.draw(80, 24))
 }
 
-// TestRunFilerDelete は、イベントループと本物の fsops で、完全削除が、確認を描いた後の y で最後まで動くことを確かめる。
+// TestRunFilerDelete は、イベントループと本物の fsops で、完全削除が、確認を描いた後の y で最後まで動くことを確認する。
 func TestRunFilerDelete(t *testing.T) {
 	t.Parallel()
 	root, err := filepath.EvalSymlinks(t.TempDir())
@@ -278,7 +278,7 @@ func TestRunFilerDelete(t *testing.T) {
 	}
 }
 
-// TestDeleteNothingRunnable は、完全削除の対象がすべて実行できないとき、「次の n 項目を完全に削除します」と出さないことを確かめる。
+// TestDeleteNothingRunnable は、完全削除の対象がすべて実行できないとき、「次の n 項目を完全に削除します」と出さないことを確認する。
 func TestDeleteNothingRunnable(t *testing.T) {
 	t.Parallel()
 	sc := newSceneWith(t, func(c *app.Config) {
@@ -299,7 +299,7 @@ func TestDeleteNothingRunnable(t *testing.T) {
 	}
 }
 
-// TestResultTitleFits は、結果の画面の見出し（2 つのパスと、その間の「 -> 」）が、長いパスでも 80 桁に収まることを確かめる（filer §9.2）。
+// TestResultTitleFits は、結果の画面の見出し（2 つのパスと、その間の「 -> 」）が、長いパスでも 80 桁に収まることを確認する（filer §9.2）。
 func TestResultTitleFits(t *testing.T) {
 	t.Parallel()
 	long := strings.Repeat("x/", 40) // 1 文字の要素を並べる（切り詰めた後の幅が、割り当てた幅いっぱいになる）

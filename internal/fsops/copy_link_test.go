@@ -52,8 +52,8 @@ func linkTree(t *testing.T, root string) {
 	testfs.Build(t, root, tree)
 }
 
-// TestCopyTreeWithLinks は、リンクを含むツリーのコピーで、リンクの先の中身を複製せず（I4）、
-// シンボリックリンクはリンク先の文字列をそのまま使って作り、ジャンクション・特殊なファイルは複製しないことを確かめる（§14.2、§18.4 の I4・メタデータ）。
+// TestCopyTreeWithLinks は、リンクを含むツリーのコピーで、リンクの先の内容を複製せず（I4）、
+// シンボリックリンクはリンク先の文字列をそのまま使って作り、ジャンクション・特殊なファイルは複製しないことを確認する（§14.2、§18.4 の I4・メタデータ）。
 // リンク先の更新日時・権限も変わらない。
 func TestCopyTreeWithLinks(t *testing.T) {
 	t.Parallel()
@@ -102,7 +102,7 @@ func TestCopyTreeWithLinks(t *testing.T) {
 }
 
 // TestCopyLinkSkip は、LinkSkip ではシンボリックリンクを複製せず Skipped（KindLinkSkipped）にし、利用者が選んだ方針なので
-// エラーとは扱わない（フォルダは Done、Status は Completed）ことを確かめる（§14.2）。
+// エラーとは扱わない（フォルダは Done、Status は Completed）ことを確認する（§14.2）。
 func TestCopyLinkSkip(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -130,7 +130,7 @@ func TestCopyLinkSkip(t *testing.T) {
 	wantFiles(t, filepath.Join(root, "dest"), map[string]string{"tree/a.txt": "a"})
 }
 
-// TestCopyTopLevelLinks は、トップレベルの項目のリンク・特殊なファイルの扱いと、シンボリックリンクの自動リネームを確かめる（§14.2、§9.2）。
+// TestCopyTopLevelLinks は、トップレベルの項目のリンク・特殊なファイルの扱いと、シンボリックリンクの自動リネームを確認する（§14.2、§9.2）。
 func TestCopyTopLevelLinks(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -167,7 +167,7 @@ func TestCopyTopLevelLinks(t *testing.T) {
 	}
 }
 
-// TestCopySymlinkConflictAfterPlan は、シンボリックリンクを作る直前に同名のファイルが現れても上書きしないことを確かめる（I1）。
+// TestCopySymlinkConflictAfterPlan は、シンボリックリンクを作る直前に同名のファイルが現れても上書きしないことを確認する（I1）。
 func TestCopySymlinkConflictAfterPlan(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -189,8 +189,8 @@ func TestCopySymlinkConflictAfterPlan(t *testing.T) {
 	wantFiles(t, dest, map[string]string{"link": "appeared", "tree/inner": "appeared"})
 }
 
-// TestCopySymlinkCreateFails は、シンボリックリンクの作成が失敗しても（フックで注入）、その項目だけが失敗し、ほかは続くことを確かめる（§18.4「リンク」、V8）。
-// Windows では ERROR_PRIVILEGE_NOT_HELD を注入して KindLinkUnsupported になることを確かめる。
+// TestCopySymlinkCreateFails は、シンボリックリンクの作成が失敗しても（フックで注入）、その項目だけが失敗し、ほかは続くことを確認する（§18.4「リンク」、V8）。
+// Windows では ERROR_PRIVILEGE_NOT_HELD を注入して KindLinkUnsupported になることを確認する。
 func TestCopySymlinkCreateFails(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)
@@ -212,7 +212,7 @@ func TestCopySymlinkCreateFails(t *testing.T) {
 	wantFiles(t, dest, map[string]string{"tree/a.txt": "a", "next.txt": "n"})
 }
 
-// TestCopySymlinkToFATVolumes は、exFAT・FAT32 へのシンボリックリンクのコピーを確かめる（V20）。
+// TestCopySymlinkToFATVolumes は、exFAT・FAT32 へのシンボリックリンクのコピーを確認する（V20）。
 // Windows では作れず（ERROR_INVALID_FUNCTION）KindLinkUnsupported で失敗し、ほかは続く。macOS では作れる。
 func TestCopySymlinkToFATVolumes(t *testing.T) {
 	t.Parallel()
@@ -243,7 +243,7 @@ func TestCopySymlinkToFATVolumes(t *testing.T) {
 }
 
 // TestMoveLinkSkipKeepsSource は、ボリュームをまたぐ移動で LinkSkip によりリンクを複製しなかったら、移動元のリンクが残るので
-// フォルダを Partial（KindLinkSkipped）にし、移動元に手を付けないことを確かめる（§14.2、§11.2 の手順 2）。
+// フォルダを Partial（KindLinkSkipped）にし、移動元に手を付けないことを確認する（§14.2、§11.2 の手順 2）。
 func TestMoveLinkSkipKeepsSource(t *testing.T) {
 	t.Parallel()
 	root := testfs.TempDir(t)

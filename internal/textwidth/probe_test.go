@@ -81,13 +81,13 @@ var replacedCases = map[string]struct {
 
 // adoptedWidth は、主な 3 端末の実測がそろっているのに、textwidth がほかの値を採るものと、その理由。
 var adoptedWidth = map[string]string{
-	"emoji-u18":  "Unicode 18.0 の絵文字。Unicode の表では W（2）。どの端末も表が追いついておらず 1。「違いうる」印を付ける",
+	"emoji-u18":  "Unicode 18.0 の絵文字。Unicode の表では W（2）。どの端末も表が追いついておらず 1。「違いうる」フラグを付ける",
 	"emoji-u18b": "同上",
 }
 
-// TestAgainstProbeResults は、フェーズ12・13の実測（docs/probe-results）を期待値として、幅の規則を確かめる（tui §4）。
+// TestAgainstProbeResults は、フェーズ12・13の実測（docs/probe-results）を期待値として、幅の規則を確認する（tui §4）。
 //   - 主な 3 端末の実測がそろっていて、置き換えないものは、表示幅が実測と一致する（adoptedWidth を除く）。
-//   - 実測が割れているものは、置き換えるか、「幅が端末によって違いうる」印を付ける。
+//   - 実測が割れているものは、置き換えるか、「幅が端末によって違いうる」フラグを付ける。
 //   - 置き換えるものは replacedCases にあり、表示する形の幅は、その形の実測と一致する。
 func TestAgainstProbeResults(t *testing.T) {
 	t.Parallel()
@@ -202,7 +202,7 @@ func isASCII(s string) bool {
 }
 
 // TestVariesConhostMarks は、conhost の幅がほかの 3 端末と違った、結合文字を含む書記素クラスタに、
-// 幅が違いうる印が付くことを確かめる（tui §4。conhost は結合文字を別の桁に描く。screen はこの印で行を書き直す）。
+// 幅が違いうるフラグが付くことを確認する（tui §4。conhost は結合文字を別の桁に描く。screen はこのマークで行を書き直す）。
 func TestVariesConhostMarks(t *testing.T) {
 	conhost := loadProbe(t, "conhost")
 	main := loadProbe(t, "windows-terminal")
